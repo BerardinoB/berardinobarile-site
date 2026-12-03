@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inner Atlas · a field guide to human behaviour</title>
+  <meta name="description" content="Ask about attraction, emotions, motivation, status, habits and meaning, in English or Italian. Answers are built only from a collection of talks on human behaviour, and it tells you when a topic isn't covered.">
+  <meta property="og:title" content="Inner Atlas · a field guide to human behaviour">
+  <meta property="og:description" content="Ask why we do what we do, in English or Italian. Answers are built only from a collection of talks on human behaviour, and it says when a topic isn't covered.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f3ede2">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/">
+  <meta property="og:url" content="https://berardinobarile.it/inner-atlas/">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#ask" data-i18n="skip">Skip to the question box</a>
+
+  <header class="top">
+    <a class="brand" href="#" data-i18n-aria="brandAria" aria-label="Inner Atlas, back to top">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav data-i18n-aria="navAria" aria-label="Sections">
+        <a href="#ask" data-i18n="navAsk">Ask</a>
+        <a href="#territories" data-i18n="navTerr">Territories</a>
+        <a href="#how" data-i18n="navHow">How it works</a>
+      </nav>
+      <div class="lang" role="group" data-i18n-aria="langAria" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="contours" id="contours" aria-hidden="true" focusable="false"></svg>
+      <div class="hero-inner">
+        <p class="eyebrow" data-i18n="eyebrow">A field guide to human behaviour</p>
+        <h1 id="hero-title" data-i18n-html="heroTitle">Why do we <em>do</em> what&nbsp;we&nbsp;do?</h1>
+        <p class="lede" data-i18n="lede">Ask about attraction, love and commitment, fear and rejection, status, motivation, habits and meaning. Answers are built only from a collection of talks on human behaviour. If your topic isn't in that collection, it tells you instead of guessing.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#ask" data-focus-input data-i18n="ctaAsk">Ask a question</a>
+          <a class="btn ghost" href="#map-panel" data-i18n="ctaMap">Explore the map</a>
+        </div>
+        <dl class="stats" id="stats">
+          <div><dt data-i18n="statConcepts">concepts</dt><dd data-count="concepts">5,471</dd></div>
+          <div><dt data-i18n="statIdeas">ideas</dt><dd data-count="claims">6,418</dd></div>
+          <div><dt data-i18n="statLinks">links</dt><dd data-count="relations">3,531</dd></div>
+          <div><dt data-i18n="statTerr">territories</dt><dd data-count="topics">12</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="studio" id="ask" aria-labelledby="ask-title">
+      <div class="conversation card">
+        <div class="card-head">
+          <div>
+            <h2 id="ask-title" data-i18n="askTitle">Ask the atlas</h2>
+            <p class="status" id="status"><span class="dot" aria-hidden="true"></span><span id="status-text"></span></p>
+          </div>
+          <button class="btn small ghost" id="new-conv" type="button" hidden data-i18n="newConv">New conversation</button>
+        </div>
+
+        <div class="thread" id="thread" data-i18n-aria="threadAria" aria-label="Conversation">
+          <div class="welcome" id="welcome">
+            <p data-i18n="welcome">Start anywhere. Follow-ups work too: “why?”, “give me an example”, “and for women?”.</p>
+            <ul class="prompts" id="prompts" data-i18n-aria="promptsAria" aria-label="Example questions"></ul>
+          </div>
+        </div>
+
+        <form class="ask-form" id="ask-form" autocomplete="off">
+          <label for="question" class="visually-hidden" data-i18n="questionLabel">Your question</label>
+          <textarea id="question" name="question" rows="1" maxlength="600" data-i18n-placeholder="placeholder" placeholder="Why does rejection hurt so much?" required></textarea>
+          <button class="send" id="send" type="submit" data-i18n-aria="sendAria" aria-label="Ask">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p class="fineprint" data-i18n="fineprint">General information, not therapy. Questions and answers are stored anonymously (no cookies, no IP addresses) to improve the atlas.</p>
+      </div>
+
+      <aside class="map-panel card" id="map-panel" aria-labelledby="map-title">
+        <div class="card-head">
+          <div>
+            <h2 id="map-title" data-i18n="mapTitle">The map of ideas</h2>
+            <p class="sub" data-i18n="mapSub">A sample of the most connected concepts, coloured by territory. Tap one to ask about it; when an answer uses one of them, it lights up.</p>
+          </div>
+        </div>
+        <div class="map-wrap" id="map-wrap">
+          <canvas id="map" role="img" data-i18n-aria="mapAria" aria-label="A map of connected psychology concepts. Use the concept list below to ask about one."></canvas>
+          <div class="tip" id="tip" role="tooltip" hidden></div>
+        </div>
+        <ul class="legend" id="legend" data-i18n-aria="legendAria" aria-label="Territories"></ul>
+        <details class="concept-list">
+          <summary data-i18n="browse">Browse the mapped concepts</summary>
+          <ul id="concept-buttons"></ul>
+        </details>
+      </aside>
+    </section>
+
+    <section class="territories" id="territories" aria-labelledby="terr-title">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="terrEyebrow">The territories</p>
+        <h2 id="terr-title" data-i18n="terrTitle">Twelve regions of the inner map</h2>
+        <p data-i18n="terrIntro">Each territory groups the ideas that keep meeting each other. Pick one to start a conversation there.</p>
+      </div>
+      <ol class="terr-grid" id="terr-grid"></ol>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="howEyebrow">How it works</p>
+        <h2 id="how-title" data-i18n="howTitle">Where the answers come from</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">i</span>
+          <h3 data-i18n="step1Title">Gathered</h3>
+          <p data-i18n="step1">Long-form talks on human behaviour were transcribed and cleaned: ads, introductions and every speaker's name removed, the remaining wording left untouched.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">ii</span>
+          <h3 data-i18n="step2Title">Mapped</h3>
+          <p data-i18n="step2">Each idea was extracted with the exact words that support it, then linked to concepts and to other ideas: what causes what, what contrasts with what.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">iii</span>
+          <h3 data-i18n="step3Title">Answered</h3>
+          <p data-i18n="step3">Your question is compared with every idea in the collection, not only the concepts drawn on the map. An AI model writes the answer and is told to use only what that search finds, and to say when nothing fits. It can still get things wrong, so check anything important.</p>
+        </li>
+      </ol>
+      <p class="care" data-i18n-html="care">If you are going through a hard time, please talk to someone you trust or a qualified professional. In an emergency call <strong>112</strong> in Europe or <strong>911</strong> in the US.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><span data-i18n="madeBy">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-i18n="footNote">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
