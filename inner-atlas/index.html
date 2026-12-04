@@ -47,6 +47,10 @@
         <p class="lede" data-i18n="lede">Ask about attraction, love and commitment, fear and rejection, status, motivation, habits and meaning. Answers are built only from a collection of talks on human behaviour. If your topic isn't in that collection, it tells you instead of guessing.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#ask" data-focus-input data-i18n="ctaAsk">Ask a question</a>
+          <button class="btn ghost" id="voice-cta" type="button" hidden>
+            <svg class="mic-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="ctaVoice">Talk with the Atlas</span>
+          </button>
           <a class="btn ghost" href="#map-panel" data-i18n="ctaMap">Explore the map</a>
         </div>
         <dl class="stats" id="stats">
@@ -75,13 +79,37 @@
           </div>
         </div>
 
+        <section class="voice-panel" id="voice-panel" hidden data-i18n-aria="voiceBarAria" aria-label="Voice conversation">
+          <div class="voice-live">
+            <span class="voice-ring" id="voice-ring" aria-hidden="true"></span>
+            <div class="voice-text">
+              <p class="voice-status" id="voice-status" role="status" aria-live="polite"></p>
+              <p class="voice-timer" id="voice-timer" hidden></p>
+            </div>
+            <button class="voice-close" id="voice-close" type="button" hidden data-i18n-aria="voiceClose" aria-label="Close the voice panel">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="notice voice-notice" id="voice-notice" aria-live="polite" hidden></p>
+          <div class="voice-controls" id="voice-controls" hidden>
+            <button class="btn small ghost" id="voice-mute" type="button" aria-pressed="false"><span data-i18n="voiceMute">Mute microphone</span></button>
+            <button class="btn small ghost" id="voice-stop" type="button" data-i18n="voiceStop">Stop the voice</button>
+            <button class="btn small primary" id="voice-end" type="button" data-i18n="voiceEndBtn">End</button>
+          </div>
+          <p class="voice-fine" data-i18n="voiceFine">The voice answers only from the atlas. What you say is transcribed and saved anonymously, like typed questions. In a noisy room, headphones work best. Up to 10 minutes per conversation.</p>
+        </section>
+
         <form class="ask-form" id="ask-form" autocomplete="off">
           <label for="question" class="visually-hidden" data-i18n="questionLabel">Your question</label>
           <textarea id="question" name="question" rows="1" maxlength="600" data-i18n-placeholder="placeholder" placeholder="Why does rejection hurt so much?" required></textarea>
+          <button class="mic" id="voice-btn" type="button" hidden aria-pressed="false" data-i18n-aria="voiceStart" aria-label="Talk with the Atlas by voice">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <button class="send" id="send" type="submit" data-i18n-aria="sendAria" aria-label="Ask">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </form>
+        <p class="voice-note" id="voice-note" hidden data-i18n="voiceUnavailable">Talking by voice isn't available right now. Typing still works.</p>
         <p class="fineprint" data-i18n="fineprint">General information, not therapy. Questions and answers are stored anonymously (no cookies, no IP addresses) to improve the atlas.</p>
       </div>
 
@@ -147,5 +175,6 @@
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="voice.js"></script>
 </body>
 </html>

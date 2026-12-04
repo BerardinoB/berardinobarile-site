@@ -19,6 +19,7 @@
   const state = { atlas: null, it: null, conv: null, busy: false, online: null, status: ["", "checking"],
                   nodeByName: new Map(), lang: pickLang() };
   const T = (key) => I18N[state.lang][key];
+  const langListeners = [];  // voice.js re-renders its own live text here
 
   /* ------------------------------------------------------------ language */
   function pickLang() {
@@ -53,6 +54,7 @@
       renderConceptButtons(state.atlas);
       MapView.draw();
     }
+    langListeners.forEach((fn) => { try { fn(lang); } catch (_) { /* a listener must not break the page */ } });
   }
 
   // Italian names and descriptions come from data/atlas.it.json; English is the original.
@@ -353,6 +355,75 @@
     ask(question);
   }
 
+  // A small microphone drawn before a question that was spoken rather than typed.
+  function micGlyph() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "mic-glyph");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    for (const d of ["M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z", "M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"]) {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      svg.append(p);
+    }
+    return svg;
+  }
+
+  // One question and its (still empty) answer in the thread. Without a question only the answer shows.
+  function openTurn(question, opts = {}) {
+    $("welcome").hidden = true;
+    $("new-conv").hidden = false;
+    const answer = el("div", { className: "a writing" });
+    answer.setAttribute("aria-live", "polite");
+    answer.setAttribute("aria-busy", "true");
+    const meta = el("div", { className: "meta" });
+    const kids = [];
+    if (question) {
+      const q = el("p", { className: "q" });
+      if (opts.spoken) q.append(micGlyph(), el("span", { className: "visually-hidden", textContent: T("spokenMark") + " " }));
+      q.append(question);
+      kids.push(q);
+    }
+    const turn = el("article", { className: opts.spoken ? "turn spoken" : "turn" }, [...kids, answer, meta]);
+    thread.append(turn);
+    paragraphs(answer, "");
+    scrollDown(true);
+    if (window.matchMedia("(max-width: 960px)").matches) turn.scrollIntoView({ block: "nearest" });
+    return { turn, answer, meta };
+  }
+
+  function closeTurn(answer) {
+    answer.classList.remove("writing");
+    answer.setAttribute("aria-busy", "false");
+  }
+
+  // The concept chips under an answer, and the map lighting up; or the "not in the atlas" badge.
+  function fillMeta(meta, done) {
+    const concepts = done.concepts || [];
+    const labels = done.labels || [];
+    if (concepts.length) {
+      meta.append(el("span", { className: "label", textContent: T("drawnFrom") }));
+      const seen = new Set();
+      concepts.forEach((name, i) => {
+        const node = state.nodeByName.get(name.toLowerCase());
+        // the server's label is in the language the question was sent in; the map's label is the page's
+        const label = (node && node.label) || labels[i] || name;
+        if (seen.has(label.toLowerCase())) return;  // two concepts can share one translation
+        seen.add(label.toLowerCase());
+        const chip = el("button", { type: "button", className: "chip" }, [
+          el("i", { style: `background:${node ? COLORS[node.g % COLORS.length] : "#6e6878"}` }), label]);
+        chip.addEventListener("click", () => ask(T("tellMore")(label)));
+        meta.append(chip);
+      });
+      MapView.light(concepts);
+    } else if (done.status === "off_scope" || done.status === "not_covered") {
+      meta.append(el("span", { className: "badge", textContent: T("notCovered") }));
+      MapView.light([]);
+    }
+  }
+
   async function ask(question) {
     question = question.replace(/\s+/g, " ").trim();
     if (!question || state.busy) return;
@@ -360,18 +431,7 @@
     send.disabled = true;
     input.value = "";
     autosize();
-    $("welcome").hidden = true;
-    $("new-conv").hidden = false;
-
-    const answer = el("div", { className: "a writing" });
-    answer.setAttribute("aria-live", "polite");
-    answer.setAttribute("aria-busy", "true");
-    const meta = el("div", { className: "meta" });
-    const turn = el("article", { className: "turn" }, [el("p", { className: "q", textContent: question }), answer, meta]);
-    thread.append(turn);
-    paragraphs(answer, "");
-    scrollDown(true);
-    if (window.matchMedia("(max-width: 960px)").matches) turn.scrollIntoView({ block: "nearest" });
+    const { answer, meta } = openTurn(question);
 
     let text = "", done = null, failure = null;
     try {
@@ -415,34 +475,13 @@
       failure = "offline";
     }
 
-    answer.classList.remove("writing");
-    answer.setAttribute("aria-busy", "false");
+    closeTurn(answer);
     if (failure && !text) {
       const keys = { offline: "errOffline", busy: "errBusy", limit: "errLimit", "site-limit": "errSite" };
       answer.replaceChildren(el("p", { className: "notice", textContent: T(keys[failure] || "errOther") }));
       if (failure === "offline") { state.online = false; checkHealth(); }
     } else if (done) {
-      const concepts = done.concepts || [];
-      const labels = done.labels || [];
-      if (concepts.length) {
-        meta.append(el("span", { className: "label", textContent: T("drawnFrom") }));
-        const seen = new Set();
-        concepts.forEach((name, i) => {
-          const node = state.nodeByName.get(name.toLowerCase());
-          // the server's label is in the language the question was sent in; the map's label is the page's
-          const label = (node && node.label) || labels[i] || name;
-          if (seen.has(label.toLowerCase())) return;  // two concepts can share one translation
-          seen.add(label.toLowerCase());
-          const chip = el("button", { type: "button", className: "chip" }, [
-            el("i", { style: `background:${node ? COLORS[node.g % COLORS.length] : "#6e6878"}` }), label]);
-          chip.addEventListener("click", () => ask(T("tellMore")(label)));
-          meta.append(chip);
-        });
-        MapView.light(concepts);
-      } else if (done.status === "off_scope" || done.status === "not_covered") {
-        meta.append(el("span", { className: "badge", textContent: T("notCovered") }));
-        MapView.light([]);
-      }
+      fillMeta(meta, done);
     }
     scrollDown();
     state.busy = false;
@@ -473,6 +512,47 @@
 
   document.querySelectorAll(".lang button").forEach((b) =>
     b.addEventListener("click", () => { if (b.dataset.lang !== state.lang) applyLang(b.dataset.lang); }));
+
+  /* ------------------------------------------------------------ bridge for voice.js */
+  window.AtlasPage = {
+    state: {
+      get lang() { return state.lang; },
+      get conv() { return state.conv; },
+      set conv(v) { state.conv = v || null; },
+    },
+    T,
+    reduceMotion,
+    ask,
+    checkOnline: checkHealth,
+    light: (concepts) => MapView.light(concepts || []),
+    onLang: (fn) => { langListeners.push(fn); },
+    // A spoken (or any) turn that is filled from outside: append pieces of the answer as they
+    // arrive, then finish it with a done-like object {concepts, labels, status} or null.
+    addTurn(question, opts = {}) {
+      const t = openTurn(String(question || "").replace(/\s+/g, " ").trim(), opts);
+      let text = "", open = true;
+      return {
+        node: t.turn,
+        get open() { return open; },
+        get text() { return text; },
+        append(piece) {
+          piece = String(piece || "");
+          if (!open || !piece.trim()) return;
+          if (text && !/\s$/.test(text) && !/^\s/.test(piece)) text += " ";
+          text += piece;
+          paragraphs(t.answer, text.trim());
+          scrollDown();
+        },
+        finish(done) {
+          if (!open) return;
+          open = false;
+          closeTurn(t.answer);
+          if (done) fillMeta(t.meta, done);
+          scrollDown();
+        },
+      };
+    },
+  };
 
   drawContours();
   applyLang(state.lang);
