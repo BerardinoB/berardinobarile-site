@@ -357,26 +357,58 @@
     text = String(text == null ? "" : text);
     if (!text.trim()) return;
     if (who === "you") {
-      if (cur) cur.finish(null);
+      const q = cur && cur.open && !String(cur.text || "").trim() && cur.node && cur.node.querySelector(".q");
+      if (q) {
+        // They carried on before any answer was said: the server asks both parts as one
+        // question, so they stay one turn here too.
+        q.append(" " + text);
+        pendingDone = null;
+        if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+        linesShown += 1;
+        return;
+      }
+      finishCur();
       cur = page.addTurn(text, { spoken: true });
       linesShown += 1;
     } else if (who === "voice") {
       if (!cur || !cur.open) cur = page.addTurn("", { spoken: true });
       cur.append(text);
       linesShown += 1;
+      if (pendingDone) scheduleFinish();
     }
+  }
+
+  // The 'atlas' summary comes as soon as the Atlas has written its answer, while the voice
+  // is still saying it sentence by sentence: the map lights up at once, and the turn is
+  // closed (chips under it) once the voice has said the rest, or when the next question comes.
+  let pendingDone = null, finishTimer = null;
+
+  function scheduleFinish() {
+    if (finishTimer) clearTimeout(finishTimer);
+    finishTimer = setTimeout(() => {
+      finishTimer = null;
+      if (speaking()) { scheduleFinish(); return; }
+      finishCur();
+    }, 1500);
+  }
+
+  function finishCur() {
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+    if (cur) cur.finish(pendingDone ? pendingDone.done : null);
+    pendingDone = null;
+    cur = null;
   }
 
   function onAtlas(msg) {
     const concepts = (Array.isArray(msg.concepts) ? msg.concepts : []).map(String);
     const labels = (Array.isArray(msg.labels) ? msg.labels : []).map(String);
     const status = String(msg.status || "");
+    const done = status === "social" ? null : { concepts, labels, status };
+    if (concepts.length && status !== "social") page.light(concepts);
     if (cur) {
-      cur.finish(status === "social" ? null : { concepts, labels, status });
-    } else if (concepts.length && status !== "social") {
-      page.light(concepts);
+      pendingDone = { done };
+      scheduleFinish();
     }
-    cur = null;
   }
 
   /* ------------------------------------------------------------ the microphone */
@@ -519,7 +551,7 @@
     if (key || text) showNotice(key, text);
     live = false;
     setPhase(isError ? "error" : "ended");
-    if (cur) { cur.finish(null); cur = null; }
+    finishCur();
     flush();
     stopMic();
     resetRing();
@@ -581,7 +613,7 @@
     ui.btn.focus({ preventScroll: true });
   });
   // A new conversation clears the thread: the next spoken line starts a fresh turn.
-  $("new-conv").addEventListener("click", () => { if (cur) { cur.finish(null); cur = null; } });
+  $("new-conv").addEventListener("click", () => { pendingDone = null; finishCur(); });
 
   renderButtons();
   checkVoice();
