@@ -43,7 +43,10 @@
   let outTap = null, micTap = null, tapBuf = null, raf = null, tick = null;
   let playHead = 0, playing = [], lastPiece = 0;
   let LEAD = 0.12, LEAD_MAX = 0.3;
-  let maxSeconds = 600, deadline = 0;
+  let maxSeconds = 1800, deadline = 0;
+  // The time limit: a written warning 5 minutes and 1 minute before the end, and a
+  // message saying the time ran out when the server ends the conversation for it.
+  let warned5 = false, warned1 = false, timeUp = false, byVisitor = false;
   let cur = null;                // the turn the voice is answering in
   let linesShown = 0;            // you/voice lines written in this conversation
   let noticeKey = null;          // the notice, when it is one of our own strings
@@ -83,7 +86,10 @@
 
   function renderTimer(force) {
     if (!deadline || !live) { ui.timer.hidden = true; ui.timer.dataset.m = ""; return; }
-    const m = Math.max(0, Math.ceil((deadline - performance.now()) / 60000));
+    const left = (deadline - performance.now()) / 1000;
+    if (!ended && left <= 60 && !warned1) { warned1 = warned5 = true; showNotice("voiceWarn1"); }
+    else if (!ended && left <= 300 && left > 60 && !warned5) { warned5 = true; showNotice("voiceWarn5"); }
+    const m = Math.max(0, Math.ceil(left / 60));
     if (!force && ui.timer.dataset.m === String(m)) return;
     ui.timer.dataset.m = String(m);
     ui.timer.textContent = T("voiceLeft")(m);
@@ -340,6 +346,7 @@
       case "atlas": onAtlas(msg); break;
       case "conv": if (msg.conv) page.state.conv = String(msg.conv); break;
       case "flush": flush(); break;
+      case "time_up": timeUp = true; break;   // the server ends it next: the time ran out
       case "error": end(null, msg.text || "", true); break;
       default: break;
     }
@@ -459,6 +466,7 @@
       return;
     }
     retry = 0; deadline = 0;
+    warned5 = warned1 = timeUp = byVisitor = false;
     linesShown = 0; cur = null; LEAD = 0.12; LEAD_MAX = 0.3; playHead = 0; playing = [];
     setPhase("connecting");
     renderButtons();
@@ -535,7 +543,7 @@
       end(key, null, true);
       return;
     }
-    maxSeconds = Number(info.max_seconds) > 0 ? Number(info.max_seconds) : 600;
+    maxSeconds = Number(info.max_seconds) > 0 ? Number(info.max_seconds) : 1800;
     wsUrl = info.ws + (info.ws.indexOf("?") >= 0 ? "&" : "?") + "load=" + randomId();
     if (!reduceMotion) raf = requestAnimationFrame(animate);
     tick = setInterval(() => { renderStatus(); renderTimer(); }, 250);
@@ -547,6 +555,10 @@
     ended = true;
     if (finished) return;
     finished = true;
+    // Ended by the server at the time limit (its message, or the page's own clock says
+    // the time is up; the server's clock starts a moment earlier than the page's)
+    if (!key && !text && !isError && !byVisitor &&
+        (timeUp || (deadline && deadline - performance.now() < 20000))) key = "voiceTimeUp";
     if (quitTimer) { clearTimeout(quitTimer); quitTimer = null; }
     if (key || text) showNotice(key, text);
     live = false;
@@ -583,6 +595,7 @@
   // if that does not happen soon.
   function endByVisitor() {
     if (!live) return;
+    byVisitor = true;
     if (ws && ws.readyState === 1) {
       send({ type: "quit" });
       ended = true;
