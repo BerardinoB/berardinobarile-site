@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not a woman who takes, but a man who gives · Inner Atlas</title>
+  <meta name="description" content="Why the refrain that she takes and takes is better framed as a man who gives and gives: responsibility, fear of saying no, scarcity mentality, and cultivating abundance.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Not a woman who takes, but a man who gives · Inner Atlas">
+  <meta property="og:description" content="The problem is not a woman who takes and takes. It is a man who gives and gives.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/not-a-woman-who-takes-but-a-man-who-gives.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/not-a-woman-who-takes-but-a-man-who-gives.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/not-a-woman-who-takes-but-a-man-who-gives.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Relationships · boundaries</p>
+      <h1 id="article-title">Not a woman who takes, but a man who <em>gives</em></h1>
+      <p class="article-deck">"She takes and takes" is a refrain heard from time to time. The problem is not that there is a woman who takes and takes and takes. The problem is that there is a man who gives and gives and gives.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>6 minute read</span>
+        <span>The ideas of one talk</span>
+        <span>Kept close to the original</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">"She takes and takes" is a refrain heard from some men. They are resentful and bitter because, from their perspective, the women in their lives just seem to strip them of their resources, whether that is their money, their time, their attention or their commitment, and offer little to nothing in return.</p>
+
+        <p>This predictably leads these men to feel unappreciated and disrespected in the transaction, because, like it or not, there is a value exchange underlying any relationship. Pretty much every fight that couples have centres on the perception that one person has been giving a lot more than he or she is receiving. Why would that matter if relationships were primarily based on love? Of course, people generally selectively emphasise the value they give and selectively de-emphasise the value they receive. But this perceived lack of parity is basically the source of most relationship conflict.</p>
+
+        <h2 id="reframe">Reframing the complaint</h2>
+        <p>When a man says he is with a woman who just takes and takes and takes from him, one way to reframe the problem is to answer: "That sounds awful. Do you need help filing a police report?" If he looks baffled, the follow-up is: "Well, you say she is taking from you, so presumably that is against your will and consent, in which case that is robbery, and you should definitely go to the police."</p>
+
+        <p>At this point the man tends to walk back his complaint and clarify that the woman in question is not actually stealing from him. The point of the exercise is to bring his interpretation of the facts closer to reality. The problem is not that there is a woman who takes and takes and takes. <strong>The problem is that there is a man who gives and gives and gives.</strong></p>
+
+        <div class="pullquote">The problem is not a woman who takes and takes. It is a man who gives and gives.</div>
+
+        <h2 id="responsibility">Frame problems as your responsibility</h2>
+        <p>It is really important for people, men and women, to frame problems so that they are their own responsibility, because people are only able to respond to problems that are their responsibility.</p>
+
+        <p>When a man frames the problem as "a woman takes and takes", on some level he is keeping alive a picture of himself as the victim of a woman's insatiable greed and selfishness. And what can a victim really do, except roll over and hope against hope that the abuser or oppressor will stop, which very rarely, if ever, happens?</p>
+
+        <p>So the problem is not that this woman takes and takes and takes. After all, how would she be allowed to do that without the man's participation and consent? In fact, most people, given the opportunity, will take and take and take, especially if what they want is presented as freely offered, which is typically the case in romantic relationships. Why would someone not take something they want that seems to be freely given? There is no real point in piling on women for this. It is more or less human nature to take what you want when it is presented that way.</p>
+
+        <h2 id="why-give">Why men give what they do not want to give</h2>
+        <p>The real issue is that these men keep giving, and they are giving things that, in their heart of hearts, they do not really want to give. That is what leads to the bitterness and resentment. Men do this for a few fundamental reasons.</p>
+
+
+        <h3>Fear of saying no</h3>
+        <p>First and foremost, men give and give because they are afraid of saying no to the woman in question. Saying no can lead to tears, to tantrums, to withdrawal, to revenge. Most people, not just women, do not like being told no. And if people have not been told no often enough, or do not have enough self-discipline, which is true of a lot of people, you may have to deal with some costly interpersonal reactions. Men also do not like dealing with the emotions that come up in them when facing an upset or distraught woman, so they act in ways that avoid contact with those emotions as much as possible.</p>
+
+        <p>The question to ask is: what matters more, preventing a woman from crying for a while, or giving up the resource in question? If it is the former, the resource must not be all that valuable. If it is the latter, that can help a man stay focused and motivated to protect his resources. Let her cry. Let her feel disappointed. She is entitled to her feelings.</p>
+
+        <p>Keep in mind that most women do not actually cry when told no from the start. They cry when told yes and then told no. If you want to make a child cry, first give it a lollipop and then take the lollipop away. That leads to a bigger tantrum than simply refusing the candy in the first place.</p>
+
+        <div class="pullquote">Most women do not cry when told no from the start. They cry when told yes and then told no.</div>
+
+        <h3>Scarcity mentality</h3>
+        <p>In most cases, when a man gives what he does not really want to give because he fears the emotional consequences of holding back, it is because he suffers to some degree from <strong>scarcity mentality</strong>. These men are not only afraid of the woman becoming upset; they are afraid of her becoming upset and leaving. And they are afraid of her leaving because they believe they will be left with nothing, and that however one-sided the current situation they are reluctantly consenting to may be, it is better than nothing.</p>
+
+        <p>However, as is so often the case with the rationalisations behind suboptimal decisions, this is a <strong>false dichotomy</strong>. There are more than two options, and it is in a man's interest to cultivate that optionality in his life.</p>
+
+        <h2 id="abundance">Cultivating abundance</h2>
+        <p>Every successful man is successful to the extent that he has been able to cultivate abundance in his life: an abundance of friends, an abundance of money, an abundance of opportunity. Women are no different. Considering a man without options to be successful with women is a bit like considering a man without discretionary income to be successful with money.</p>
+
+        <p>It is hard, if not impossible, to fake the confidence and security that come with abundance. But once you have it, it completely changes your relationships. As Theodore Roosevelt advised, you can speak softly and carry a big stick. There is no need to rub it in a woman's face; that is just ungentlemanly. If you have real abundance, she will know. A man like Leonardo DiCaprio does not need to remind the women he dates that plenty of other women would be happy to be in their position. They are well aware of it, and that awareness motivates them to show up to the relationship as the best possible version of themselves.</p>
+
+        <p>True wealth, true abundance, is something that precedes you. As such, it solves a lot of problems before they even arise.</p>
+
+        <h2 id="examine">Examine why you give</h2>
+        <p>Men who seem to find themselves with women who take and take and take should examine themselves and ask why they feel they have to give and give and give. Work on your interpersonal boundaries and keep an eye on the underlying value proposition while cultivating abundance. Do this and you may be able to build a relationship you would be enthusiastic about maintaining.</p>
+
+        <p class="article-footnote"><strong>Inner Atlas note:</strong> This page sets out the ideas of one talk as faithfully as possible, without the speaker's personal remarks or advertising. The talk speaks to men about women; its statements about what men and women tend to do are its generalisations, not facts about any individual. Setting a boundary here means choosing what you give, not punishing anyone. If a relationship involves fear, threats or violence, treat it as a safety issue and seek help.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#reframe">Reframing the complaint</a>
+            <a href="#responsibility">Your responsibility</a>
+            <a href="#why-give">Why men give</a>
+            <a href="#abundance">Cultivating abundance</a>
+            <a href="#examine">Examine why you give</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>People are only able to respond to problems that are their responsibility.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Relazioni · confini</p>
+      <h1 id="it-article-title">Non una donna che prende, ma un uomo che <em>dà</em></h1>
+      <p class="article-deck">«Lei prende e prende» è un ritornello che si sente ogni tanto. Il problema non è che c'è una donna che prende, prende e prende. Il problema è che c'è un uomo che dà, dà e dà.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>6 minuti di lettura</span>
+        <span>Le idee di un intervento</span>
+        <span>Vicino all'originale</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">«Lei prende e prende» è un ritornello che si sente da alcuni uomini. Sono pieni di risentimento e amarezza perché, dal loro punto di vista, le donne della loro vita sembrano solo spogliarli delle loro risorse, che si tratti di soldi, tempo, attenzione o impegno, e offrire poco o niente in cambio.</p>
+
+        <p>Prevedibilmente, questi uomini finiscono per sentirsi non apprezzati e non rispettati nello scambio, perché, che piaccia o no, sotto ogni relazione c'è uno scambio di valore. Quasi ogni litigio di coppia ruota intorno alla percezione che uno dei due stia dando molto più di quanto riceve. Perché dovrebbe importare, se le relazioni si basassero soprattutto sull'amore? Certo, in genere le persone mettono in risalto in modo selettivo il valore che danno e sminuiscono in modo selettivo il valore che ricevono. Ma questa mancanza di equilibrio percepita è in sostanza la fonte della maggior parte dei conflitti di coppia.</p>
+
+        <h2 id="it-reframe">Riformulare la lamentela</h2>
+        <p>Quando un uomo dice di stare con una donna che non fa che prendere, prendere e prendere da lui, un modo per riformulare il problema è rispondere: «Sembra terribile. Ti serve aiuto per sporgere denuncia?». Se lui sembra spiazzato, si prosegue: «Be', dici che lei ti sta prendendo delle cose, quindi immagino contro la tua volontà e senza il tuo consenso, e in quel caso è una rapina, e dovresti assolutamente andare alla polizia».</p>
+
+        <p>A quel punto l'uomo tende a ritirare la lamentela e a chiarire che in realtà la donna in questione non gli sta rubando niente. Lo scopo dell'esercizio è avvicinare alla realtà la sua interpretazione dei fatti. Il problema non è che c'è una donna che prende, prende e prende. <strong>Il problema è che c'è un uomo che dà, dà e dà.</strong></p>
+
+        <div class="pullquote">Il problema non è una donna che prende e prende. È un uomo che dà e dà.</div>
+
+        <h2 id="it-responsibility">Formula i problemi come una tua responsabilità</h2>
+        <p>È davvero importante che le persone, uomini e donne, formulino i problemi in modo che siano una propria responsabilità, perché si può rispondere solo ai problemi che sono una propria responsabilità.</p>
+
+        <p>Quando un uomo formula il problema come «una donna prende e prende», a un certo livello tiene viva un'immagine di sé come vittima dell'avidità insaziabile e dell'egoismo di una donna. E che cosa può fare davvero una vittima, se non arrendersi e sperare contro ogni speranza che chi la maltratta o la opprime smetta, cosa che succede molto raramente, se mai succede?</p>
+
+        <p>Quindi il problema non è che questa donna prende, prende e prende. Dopotutto, come le sarebbe permesso farlo senza la partecipazione e il consenso dell'uomo? In realtà la maggior parte delle persone, se ne ha l'occasione, prende, prende e prende, soprattutto se ciò che vuole viene presentato come offerto liberamente, cosa tipica nelle relazioni sentimentali. Perché qualcuno non dovrebbe prendere qualcosa che desidera e che sembra dato liberamente? Non ha molto senso prendersela con le donne per questo. È più o meno nella natura umana prendere ciò che si vuole quando viene presentato in quel modo.</p>
+
+        <h2 id="it-why-give">Perché gli uomini danno ciò che non vogliono dare</h2>
+        <p>Il vero problema è che questi uomini continuano a dare, e danno cose che, nel profondo, non vogliono davvero dare. È questo che porta all'amarezza e al risentimento. Gli uomini lo fanno per alcuni motivi fondamentali.</p>
+
+
+        <h3>La paura di dire di no</h3>
+        <p>Prima di tutto, gli uomini danno e danno perché hanno paura di dire di no alla donna in questione. Dire di no può portare a lacrime, a scenate, a chiusura, a vendetta. Alla maggior parte delle persone, non solo alle donne, non piace sentirsi dire di no. E se le persone non si sono sentite dire di no abbastanza spesso, o non hanno abbastanza autodisciplina, cosa vera per molte persone, potresti dover affrontare reazioni che costano care nei rapporti. Agli uomini inoltre non piace affrontare le emozioni che provano davanti a una donna turbata o sconvolta, quindi si comportano in modo da evitare il più possibile il contatto con quelle emozioni.</p>
+
+        <p>La domanda da porsi è: che cosa conta di più, impedire a una donna di piangere per un po', o cedere la risorsa in questione? Se conta di più la prima cosa, la risorsa non deve essere poi così preziosa. Se conta di più la seconda, questo può aiutare un uomo a restare concentrato e motivato a proteggere le proprie risorse. Lasciala piangere. Lasciala sentirsi delusa. Ha diritto ai suoi sentimenti.</p>
+
+        <p>Tieni presente che la maggior parte delle donne in realtà non piange quando le si dice di no fin dall'inizio. Piange quando le si dice di sì e poi di no. Se vuoi far piangere un bambino, prima dagli un lecca-lecca e poi toglieglielo. La scenata sarà più grande che se gli avessi semplicemente negato la caramella fin dall'inizio.</p>
+
+        <div class="pullquote">La maggior parte delle donne non piange quando le si dice di no fin dall'inizio. Piange quando le si dice di sì e poi di no.</div>
+
+        <h3>La mentalità della scarsità</h3>
+        <p>Nella maggior parte dei casi, quando un uomo dà ciò che non vuole davvero dare perché teme le conseguenze emotive del trattenersi, è perché soffre in qualche misura della <strong>mentalità della scarsità</strong>. Questi uomini non hanno solo paura che la donna si arrabbi; hanno paura che si arrabbi e se ne vada. E hanno paura che se ne vada perché credono che resterebbero senza niente, e che per quanto sia sbilanciata la situazione attuale a cui acconsentono a malincuore, è meglio di niente.</p>
+
+        <p>Tuttavia, come succede spesso con le giustificazioni che sostengono decisioni non ottimali, questo è un <strong>falso dilemma</strong>. Le opzioni sono più di due, ed è nell'interesse di un uomo coltivare queste possibilità nella propria vita.</p>
+
+        <h2 id="it-abundance">Coltivare l'abbondanza</h2>
+        <p>Ogni uomo di successo ha successo nella misura in cui è riuscito a coltivare l'abbondanza nella sua vita: abbondanza di amici, abbondanza di denaro, abbondanza di opportunità. Con le donne non è diverso. Considerare di successo con le donne un uomo senza alternative è un po' come considerare di successo con il denaro un uomo senza reddito disponibile.</p>
+
+        <p>È difficile, se non impossibile, fingere la sicurezza di sé e la tranquillità che vengono dall'abbondanza. Ma una volta ottenuta, cambia completamente le tue relazioni. Come consigliava Theodore Roosevelt, puoi parlare piano e portare un grosso bastone. Non c'è bisogno di sbatterlo in faccia a una donna; sarebbe poco signorile. Se hai una vera abbondanza, lei lo saprà. Un uomo come Leonardo DiCaprio non ha bisogno di ricordare alle donne con cui esce che molte altre donne sarebbero felici di essere al loro posto. Lo sanno benissimo, e questa consapevolezza le spinge a presentarsi nella relazione nella migliore versione di sé.</p>
+
+        <p>La vera ricchezza, la vera abbondanza, è qualcosa che ti precede. Per questo risolve molti problemi prima ancora che nascano.</p>
+
+        <h2 id="it-examine">Chiediti perché dai</h2>
+        <p>Gli uomini che sembrano ritrovarsi con donne che prendono, prendono e prendono dovrebbero esaminare se stessi e chiedersi perché sentono di dover dare, dare e dare. Lavora sui tuoi confini nei rapporti con gli altri e tieni d'occhio lo scambio di valore che c'è sotto, mentre coltivi l'abbondanza. Fallo e forse riuscirai a costruire una relazione che saresti entusiasta di mantenere.</p>
+
+        <p class="article-footnote"><strong>Nota dell'Inner Atlas:</strong> questa pagina riporta le idee di un intervento nel modo più fedele possibile, senza le osservazioni personali di chi parla e senza pubblicità. L'intervento si rivolge agli uomini e parla delle donne; le sue affermazioni su ciò che tendono a fare uomini e donne sono generalizzazioni, non fatti su singole persone. Mettere un confine qui significa scegliere che cosa dai, non punire qualcuno. Se in una relazione ci sono paura, minacce o violenza, trattala come una questione di sicurezza e chiedi aiuto: in Italia il 1522 è gratuito e attivo 24 ore su 24, e in caso di emergenza chiama il 112.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-reframe">Riformulare la lamentela</a>
+            <a href="#it-responsibility">Una tua responsabilità</a>
+            <a href="#it-why-give">Perché gli uomini danno</a>
+            <a href="#it-abundance">Coltivare l'abbondanza</a>
+            <a href="#it-examine">Chiediti perché dai</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Si può rispondere solo ai problemi che sono una propria responsabilità.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Not a woman who takes, but a man who gives · Inner Atlas",
+              desc: "Why the refrain that she takes and takes is better framed as a man who gives and gives: responsibility, fear of saying no, scarcity mentality, and cultivating abundance." },
+        it: { title: "Non una donna che prende, ma un uomo che dà · Inner Atlas",
+              desc: "Perché la lamentela che lei prende e prende si formula meglio come un uomo che dà e dà: responsabilità, paura di dire di no, mentalità della scarsità e coltivare l'abbondanza." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
