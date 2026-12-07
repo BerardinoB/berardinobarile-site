@@ -9,6 +9,7 @@
   const I18N = window.ATLAS_I18N;
   const LANGS = ["en", "it"];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PHONE = window.matchMedia("(max-width: 640px)");  // same breakpoint as the phone-only CSS
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, kids = []) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -288,6 +289,7 @@
 
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
+      if (PHONE.matches) return this.drawPhoneLabels(P, lit, focus, anyLit);
       nodes.forEach((n, i) => {
         const show = lit.has(i) || (this.hover && this.hover.i === i) || (!anyLit && !focus && n.w >= 13) || (focus && focus.has(i));
         if (!show) return;
@@ -302,6 +304,36 @@
         ctx.fillStyle = "#22202b";
         ctx.fillText(label, x, ty);
       });
+      ctx.globalAlpha = 1;
+    },
+    // Phones only: the same labels piled on top of each other in the small map, so draw the
+    // important ones first (lit, touched, biggest) and skip any label that would overlap one already drawn.
+    drawPhoneLabels(P, lit, focus, anyLit) {
+      const { ctx, nodes } = this;
+      const hoverI = this.hover ? this.hover.i : -1;
+      const order = nodes.map((n, i) => i).filter((i) => lit.has(i) || i === hoverI || (focus && focus.has(i)) || (!anyLit && !focus && nodes[i].w >= 13));
+      const rank = (i) => (lit.has(i) || i === hoverI ? 1e6 : 0) + nodes[i].w;
+      order.sort((a, b) => rank(b) - rank(a));
+      const boxes = [];
+      for (const i of order) {
+        const n = nodes[i];
+        const big = lit.has(i) || i === hoverI;
+        const size = big ? 14 : 11.5;
+        ctx.font = `italic ${big ? 500 : 400} ${size}px Fraunces, Georgia, serif`;
+        const label = n.label || n.name;
+        const tw = ctx.measureText(label).width;
+        const y = P[i][1];
+        const x = Math.min(Math.max(P[i][0], tw / 2 + 4), this.w - tw / 2 - 4);  // keep the whole word inside the map
+        const ty = y + this.radius(n) + 3;
+        const box = [x - tw / 2 - 3, ty - 1, x + tw / 2 + 3, ty + size + 2];
+        if (!big && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+        boxes.push(box);
+        ctx.globalAlpha = big ? 1 : 0.86;
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(251,248,242,.94)"; ctx.lineJoin = "round";
+        ctx.strokeText(label, x, ty);
+        ctx.fillStyle = "#22202b";
+        ctx.fillText(label, x, ty);
+      }
       ctx.globalAlpha = 1;
     },
   };
