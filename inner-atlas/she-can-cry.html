@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>She can cry · Inner Atlas</title>
+  <meta name="description" content="Why a woman has a right to her tears and you usually do not have to do anything: the thumbscrew, reinforcement, mountain weather, dad sense, and when action is actually needed.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="She can cry · Inner Atlas">
+  <meta property="og:description" content="She is allowed to cry, and you do not have to do anything about it.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/she-can-cry.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/she-can-cry.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/she-can-cry.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Relationships · emotions</p>
+      <h1 id="article-title">She can <em>cry</em></h1>
+      <p class="article-deck">She is allowed to cry, and you do not have to do anything about it. In most cases the right response to a woman's tears is to let her feel her feelings.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>7 minute read</span>
+        <span>The ideas of one talk</span>
+        <span>Kept close to the original</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">She can cry. She is allowed to. And you do not have to do anything about it. She has a right to her emotions. If she were happy, peaceful or satisfied, you would not feel the need to do anything about it. She has a right to feel happy, peaceful and satisfied, and trying to change those emotions when they are present tacitly argues that there is something wrong with feeling them. There is nothing wrong with them. She has a right to feel however she wants.</p>
+
+        <p>By the same token, she has a right to feel sad. Trying to change that emotion when it is present tacitly argues that there is something wrong with feeling sad, and there is nothing wrong with feeling sad. If she wants to feel sad, you do not need to do anything about it.</p>
+
+        <h2 id="men">Why so many men feel they must act</h2>
+        <p>And yet so many men feel that they do have to do something about it. There are few things more distressing for a man than seeing a woman he cares about, his wife, his sister, his daughter, crying. Her tears can fill him with so much guilt, pain and discomfort, whatever the reason she is crying, that some men will do literally anything in their power to get her to stop. They will offer her the world. They will do a funny little dance. They will promise to do things they have never honestly wanted to do in their lives. They will make commitments far beyond their level of interest or investment.</p>
+
+        <h2 id="thumbscrew">The thumbscrew</h2>
+        <p>Most people have what can be called a <strong>thumbscrew</strong>: an emotion that, for whatever reason, they find particularly hard to tolerate, and which is therefore where they are most vulnerable to emotional manipulation. For many men, the thumbscrew is a crying woman, or more accurately, the guilt and discomfort that arise in them when they see a crying woman.</p>
+
+        <p>It is useful for all men to come to terms with a woman's distress, but it is absolutely essential for the men who have this thumbscrew. Why? Because offering some kind of benefit when a woman cries, whether by giving her something she wants (positive reinforcement) or removing something she does not want (negative reinforcement), will absolutely make it more likely that she cries more in the future. This happens whether or not the woman is intentionally manipulative, because reinforcement does not have to be conscious in order to work. As always, we have to be very careful about what we choose to reinforce in a relationship.</p>
+
+        <h2 id="nothing">The usual right response: nothing</h2>
+        <p>In the vast majority of cases, the appropriate response to a woman's tears is <strong>nothing</strong>. You do not have to do a thing. Just let her feel her feelings. Your emotions are your responsibility, and her emotions are her responsibility. She is an adult. You do not have to rush in and help an adult regulate her emotions; it is worth asking where that impulse comes from in you. This holds even if she is bad at regulating her emotions. After all, how else is she going to learn? Emotional self-regulation is something every adult, man or woman, needs to learn to do for themselves.</p>
+
+        <div class="pullquote">Your action should be based on your own moral values and responsibilities, not her emotions.</div>
+
+        <p>When a woman cries, you do not have to do anything. Your action should be based on your own moral values and responsibilities, not on her emotions. No one has ever died from sadness. People have died from the actions their sadness drove them to take, but no one has died from experiencing the feeling itself.</p>
+
+        <h2 id="weather">She is going to be okay</h2>
+        <p>All this means she is going to be okay. Women cry for all kinds of reasons. In many cases, the distress that comes up in you at seeing her cry may be greater than whatever distress she is feeling that brings her to tears. Just wait.</p>
+
+        <p>Some women are like the weather on a mountain: they change every fifteen minutes. Warm and sunny in the morning, violent and stormy in the afternoon, freezing cold at night. Believing that whatever weather you are experiencing on a mountain will last is foolish. <strong>Do not mistake the weather for the climate.</strong> When you meet bad weather on a mountain, there is generally nothing you can do about it. But if you just hold tight a little, the situation will very likely soon change into something else, and the more intense the weather, the faster it changes.</p>
+
+        <p>Again, in most cases you do not have to do anything. You do not have to be callous or mocking. You do not have to explain why she has nothing to feel sad about; that definitely will not work. And you certainly do not have to move heaven and earth to remove the perceived source of her unhappiness. Just let her cry.</p>
+
+        <h2 id="dad-sense">Dad sense</h2>
+        <p>Of course, every once in a while it will be appropriate to act when a woman cries. The best way to tell whether this is one of those times is to cultivate what can be called <strong>dad sense</strong>.</p>
+
+        <p>Every man who has raised small children knows it. A little girl is skipping around the yard without a care in the world, and then suddenly she falls and skins her knee. She starts crying, kind of to capture her dad's attention, whether she is aware of it or not, because she does not know whether she is seriously hurt. She is looking at her dad's reaction to know how she should feel about her own sensations. Dad has to judge very quickly what is going on and whether action is needed. If she has only skinned her knee, most dads will likely say something like: "Oh, it's okay, sweetie. You're all right. We all fall down from time to time. Come on, let's get back up. You're doing good." In many cases that reaction, which is largely a non-reaction to her tears, helps her regulate her emotional state appropriately, and she dries her eyes and goes back to playing. If dad decides that action is necessary, he can give the appropriate response and put things right. But that is actually fairly rare.</p>
+
+        <p>The scariest thing for a dad is not a crash followed by a cry. It is a crash followed by nothing at all. This is important to remember with a crying woman: the biggest pains and the most urgent crises are not the ones that come with tears. If she is crying, and especially if she is crying in your presence, it may not actually be that bad. It is unlikely to be a life-changing emotional wound that would require you to move mountains to put right.</p>
+
+        <div class="pullquote">There are no tears for the deepest hurts.</div>
+
+        <h2 id="questions">When to act</h2>
+        <p>When a woman you care about is crying, use your dad sense and ask:</p>
+
+        <ul class="signal-list">
+          <li><strong>Is there actually a problem here?</strong> If not, take no action.</li>
+          <li><strong>If so, is the problem rooted in my behaviour?</strong> Did I do something I said I would not do? Did I not do something I said I would do?</li>
+          <li><strong>Is this problem my responsibility regardless?</strong></li>
+        </ul>
+
+        <p>If the answer to all of these is no, take no action. If the answer to any of them is yes, take appropriate action.</p>
+
+        <p>Suppose she is disappointed. If you did not commit to doing or not doing something, who disappointed her? Suppose she does not like something about you. If you are not doing anything hurtful or morally reprehensible, whose fault is that? She picked you. And she is free not to like everything about you. Neither person has a responsibility to change simply to suit the other's preferences.</p>
+
+        <p>Does she want to spend more time with you? What a beautiful testament to her affection. What would you want her to say instead: "Whatever, I could go either way if I ever see you again"? It is a sign of her love; why would you want to take that from her?</p>
+
+        <p>When confronted with a crying woman, use your dad sense. But in general, the best response is simply to let her cry.</p>
+
+        <h2 id="inside">Look at what comes up in you</h2>
+        <p>Pay attention to whatever comes up inside you. If needed, examining why you find a crying woman so distressing and intolerable might be an interesting line of inquiry. You could learn something very important about yourself.</p>
+
+        <p class="article-footnote"><strong>Inner Atlas note:</strong> This page sets out the ideas of one talk as faithfully as possible, without the speaker's personal remarks or advertising. The talk speaks to men about women; its statements about what men and women tend to do are its generalisations, not facts about any individual. It is about ordinary tears, not emergencies: if someone is in danger, talks about harming themselves, or there is violence, act and get help.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#men">Why men feel they must act</a>
+            <a href="#thumbscrew">The thumbscrew</a>
+            <a href="#nothing">The usual right response</a>
+            <a href="#weather">She is going to be okay</a>
+            <a href="#dad-sense">Dad sense</a>
+            <a href="#questions">When to act</a>
+            <a href="#inside">What comes up in you</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>Your emotions are your responsibility, and her emotions are her responsibility.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Relazioni · emozioni</p>
+      <h1 id="it-article-title">Lei può <em>piangere</em></h1>
+      <p class="article-deck">Lei ha il diritto di piangere, e tu non devi fare niente al riguardo. Nella maggior parte dei casi la risposta giusta alle lacrime di una donna è lasciarle vivere ciò che prova.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>7 minuti di lettura</span>
+        <span>Le idee di un intervento</span>
+        <span>Vicino all'originale</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Lei può piangere. Ne ha il diritto. E tu non devi fare niente al riguardo. Ha diritto alle sue emozioni. Se fosse felice, serena o soddisfatta, non sentiresti il bisogno di fare qualcosa. Ha diritto a sentirsi felice, serena e soddisfatta, e cercare di cambiare queste emozioni quando ci sono significa sostenere implicitamente che ci sia qualcosa di sbagliato nel provarle. Non c'è niente di sbagliato. Ha diritto a sentirsi come vuole.</p>
+
+        <p>Allo stesso modo, ha diritto a sentirsi triste. Cercare di cambiare quell'emozione quando c'è significa sostenere implicitamente che ci sia qualcosa di sbagliato nel sentirsi tristi, e non c'è niente di sbagliato nel sentirsi tristi. Se vuole sentirsi triste, non devi fare niente al riguardo.</p>
+
+        <h2 id="it-men">Perché tanti uomini sentono di dover intervenire</h2>
+        <p>Eppure tantissimi uomini sentono di dover fare qualcosa. Poche cose sono più angoscianti per un uomo che vedere piangere una donna a cui tiene: la moglie, la sorella, la figlia. Le sue lacrime possono riempirlo di così tanta colpa, dolore e disagio, qualunque sia il motivo per cui piange, che alcuni uomini faranno letteralmente qualsiasi cosa in loro potere per farla smettere. Le offriranno il mondo. Faranno un balletto buffo. Prometteranno di fare cose che non hanno mai sinceramente voluto fare in vita loro. Prenderanno impegni ben oltre il loro livello di interesse o di investimento.</p>
+
+        <h2 id="it-thumbscrew">Lo schiacciapollici</h2>
+        <p>La maggior parte delle persone ha quello che si può chiamare uno <strong>schiacciapollici</strong>: un'emozione che, per qualche motivo, trova particolarmente difficile da sopportare, e che quindi è il punto in cui è più vulnerabile alla manipolazione emotiva. Per molti uomini lo schiacciapollici è una donna che piange, o più precisamente il senso di colpa e il disagio che nascono in loro quando vedono una donna piangere.</p>
+
+        <p>È utile per tutti gli uomini fare pace con la sofferenza di una donna, ma è assolutamente essenziale per gli uomini che hanno questo schiacciapollici. Perché? Perché offrire un qualche vantaggio quando una donna piange, dandole qualcosa che desidera (rinforzo positivo) o togliendo qualcosa che non desidera (rinforzo negativo), renderà senz'altro più probabile che in futuro pianga di più. Succede che la donna sia intenzionalmente manipolatrice o no, perché il rinforzo non ha bisogno di essere consapevole per funzionare. Come sempre, bisogna stare molto attenti a ciò che si sceglie di rinforzare in una relazione.</p>
+
+        <h2 id="it-nothing">La risposta giusta di solito: niente</h2>
+        <p>Nella stragrande maggioranza dei casi, la risposta appropriata alle lacrime di una donna è <strong>niente</strong>. Non devi fare assolutamente nulla. Lasciale vivere ciò che prova. Le tue emozioni sono una tua responsabilità, e le sue emozioni sono una sua responsabilità. È un'adulta. Non devi precipitarti ad aiutare un'adulta a regolare le proprie emozioni; vale la pena chiedersi da dove venga in te quell'impulso. Vale anche se lei non è brava a regolare le proprie emozioni. Dopotutto, in quale altro modo imparerà? Regolare le proprie emozioni è qualcosa che ogni adulto, uomo o donna, deve imparare a fare da sé.</p>
+
+        <div class="pullquote">Le tue azioni dovrebbero basarsi sui tuoi valori morali e sulle tue responsabilità, non sulle sue emozioni.</div>
+
+        <p>Quando una donna piange, non devi fare niente. Le tue azioni dovrebbero basarsi sui tuoi valori morali e sulle tue responsabilità, non sulle sue emozioni. Nessuno è mai morto di tristezza. Alcune persone sono morte per le azioni a cui la tristezza le ha spinte, ma nessuno è morto per aver provato il sentimento in sé.</p>
+
+        <h2 id="it-weather">Starà bene</h2>
+        <p>Tutto questo significa che starà bene. Le donne piangono per ogni genere di motivo. In molti casi, l'angoscia che nasce in te vedendola piangere può essere più grande di qualunque sofferenza la stia portando alle lacrime. Aspetta e basta.</p>
+
+        <p>Alcune donne sono come il tempo in montagna: cambiano ogni quindici minuti. Calde e soleggiate al mattino, violente e tempestose al pomeriggio, gelide di notte. Credere che il tempo che trovi in montagna in un dato momento durerà è da sciocchi. <strong>Non confondere il tempo con il clima.</strong> Quando in montagna trovi brutto tempo, di solito non puoi farci niente. Ma se tieni duro ancora un po', molto probabilmente la situazione cambierà presto in qualcos'altro, e più il tempo è intenso, più in fretta cambia.</p>
+
+        <p>Di nuovo, nella maggior parte dei casi non devi fare niente. Non devi essere insensibile o canzonatorio. Non devi spiegarle perché non ha motivo di essere triste; di sicuro non funzionerà. E di certo non devi smuovere cielo e terra per eliminare quella che lei percepisce come la causa della sua infelicità. Lasciala piangere.</p>
+
+        <h2 id="it-dad-sense">Il senso del papà</h2>
+        <p>Certo, ogni tanto sarà opportuno agire quando una donna piange. Il modo migliore per capire se è uno di quei momenti è coltivare quello che si può chiamare il <strong>senso del papà</strong>.</p>
+
+        <p>Ogni uomo che ha cresciuto dei bambini piccoli lo conosce. Una bambina saltella in giardino senza un pensiero al mondo, e all'improvviso cade e si sbuccia un ginocchio. Comincia a piangere, quasi per attirare l'attenzione del papà, che ne sia consapevole o no, perché non sa se si è fatta male sul serio. Guarda la reazione del papà per capire come dovrebbe sentirsi riguardo a ciò che prova. Il papà deve valutare molto in fretta che cosa sta succedendo e se serve intervenire. Se si è solo sbucciata il ginocchio, probabilmente la maggior parte dei papà dirà qualcosa come: «Oh, va tutto bene, tesoro. Stai bene. Tutti cadiamo ogni tanto. Dai, rialziamoci. Stai andando bene». In molti casi quella reazione, che è in gran parte una non-reazione alle sue lacrime, la aiuta a regolare in modo adeguato il suo stato emotivo, e lei si asciuga gli occhi e torna a giocare. Se il papà decide che serve intervenire, può dare la risposta adatta e rimettere le cose a posto. Ma in realtà succede abbastanza di rado.</p>
+
+        <p>La cosa più spaventosa per un papà non è un tonfo seguito da un pianto. È un tonfo seguito dal nulla. È importante ricordarlo con una donna che piange: i dolori più grandi e le crisi più urgenti non sono quelli accompagnati dalle lacrime. Se piange, e soprattutto se piange davanti a te, potrebbe non essere poi così grave. È improbabile che sia una ferita emotiva che le cambia la vita e che richieda di spostare le montagne per rimediare.</p>
+
+        <div class="pullquote">Non ci sono lacrime per le ferite più profonde.</div>
+
+        <h2 id="it-questions">Quando intervenire</h2>
+        <p>Quando una donna a cui tieni piange, usa il senso del papà e chiediti:</p>
+
+        <ul class="signal-list">
+          <li><strong>C'è davvero un problema?</strong> Se no, non fare niente.</li>
+          <li><strong>Se sì, il problema nasce dal mio comportamento?</strong> Ho fatto qualcosa che avevo detto che non avrei fatto? Non ho fatto qualcosa che avevo detto che avrei fatto?</li>
+          <li><strong>Questo problema è comunque una mia responsabilità?</strong></li>
+        </ul>
+
+        <p>Se la risposta a tutte queste domande è no, non fare niente. Se la risposta a una qualsiasi di esse è sì, intervieni nel modo adatto.</p>
+
+        <p>Supponi che sia delusa. Se non ti eri impegnato a fare o a non fare qualcosa, chi l'ha delusa? Supponi che non le piaccia qualcosa di te. Se non stai facendo niente che la ferisca o di moralmente riprovevole, di chi è la colpa? Ti ha scelto lei. E può benissimo non apprezzare tutto di te. Nessuno dei due ha la responsabilità di cambiare solo per adattarsi alle preferenze dell'altro.</p>
+
+        <p>Vuole passare più tempo con te? Che bella testimonianza del suo affetto. Che cosa vorresti che dicesse invece: «Fa lo stesso, mi è indifferente se ti rivedo o no»? È un segno del suo amore; perché vorresti toglierglielo?</p>
+
+        <p>Davanti a una donna che piange, usa il senso del papà. Ma in generale la risposta migliore è semplicemente lasciarla piangere.</p>
+
+        <h2 id="it-inside">Guarda che cosa nasce in te</h2>
+        <p>Fai attenzione a qualunque cosa nasca dentro di te. Se serve, chiederti perché trovi così angosciante e insopportabile una donna che piange potrebbe essere una strada interessante da esplorare. Potresti imparare qualcosa di molto importante su di te.</p>
+
+        <p class="article-footnote"><strong>Nota dell'Inner Atlas:</strong> questa pagina riporta le idee di un intervento nel modo più fedele possibile, senza le osservazioni personali di chi parla e senza pubblicità. L'intervento si rivolge agli uomini e parla delle donne; le sue affermazioni su ciò che tendono a fare uomini e donne sono generalizzazioni, non fatti su singole persone. Riguarda le lacrime di tutti i giorni, non le emergenze: se qualcuno è in pericolo, parla di farsi del male o c'è violenza, intervieni e chiedi aiuto. In Italia: 112 per le emergenze, Telefono Amico 02 2327 2327, 1522 contro la violenza.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-men">Perché sentono di dover intervenire</a>
+            <a href="#it-thumbscrew">Lo schiacciapollici</a>
+            <a href="#it-nothing">La risposta giusta di solito</a>
+            <a href="#it-weather">Starà bene</a>
+            <a href="#it-dad-sense">Il senso del papà</a>
+            <a href="#it-questions">Quando intervenire</a>
+            <a href="#it-inside">Che cosa nasce in te</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Le tue emozioni sono una tua responsabilità, e le sue emozioni sono una sua responsabilità.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "She can cry · Inner Atlas",
+              desc: "Why a woman has a right to her tears and you usually do not have to do anything: the thumbscrew, reinforcement, mountain weather, dad sense, and when action is actually needed." },
+        it: { title: "Lei può piangere · Inner Atlas",
+              desc: "Perché una donna ha diritto alle sue lacrime e di solito non devi fare niente: lo schiacciapollici, il rinforzo, il tempo in montagna, il senso del papà e quando serve davvero intervenire." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
