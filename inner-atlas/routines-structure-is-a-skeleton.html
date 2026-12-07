@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Structure is a skeleton, not a cage · Inner Atlas</title>
+  <meta name="description" content="How sleep, food, movement, connection, intimacy and meaningful work hold up mood and performance, why losing routines can feel like depression, and how to build structure that supports you.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Structure is a skeleton, not a cage · Inner Atlas">
+  <meta property="og:description" content="Why you are only as good as your routines, and why structure holds you up rather than holds you back.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/routines-structure-is-a-skeleton.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/routines-structure-is-a-skeleton.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/routines-structure-is-a-skeleton.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Wellbeing · structure</p>
+      <h1 id="article-title">Structure is a skeleton, not a <em>cage</em></h1>
+      <p class="article-deck">We tend to credit our mood and performance to who we are: intelligence, talent, character. Much of it comes from something plainer, the routines we live inside every day. You are only as good as your routines allow you to be.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>8 minute read</span>
+        <span>Routines and mood</span>
+        <span>Practical, not clinical</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Imagine a long holiday in a place you love. No obligations, new experiences, wonderful food, the freedom to do whatever you want whenever you want. It should be the best you have felt in years. Yet a few weeks in, many people notice something unexpected: their mood starts to slip. They are having fun, but they do not feel as well inside themselves as they do in their ordinary, unremarkable life at home.</p>
+
+        <p>The explanation is not that freedom is bad. It is that much of our sense of self, our emotional regulation, our self-esteem, and our everyday satisfaction does not come from inside us alone. It comes from the <strong>structure</strong> we have built over the years and the <strong>routines</strong> we repeat every day. Knowing this intellectually is easy. Feeling it usually takes the moment that structure disappears.</p>
+
+        <div class="pullquote">What you do every day says more about how happy you are than almost anything else about you.</div>
+
+        <h2 id="pillars">What routines quietly do for you</h2>
+        <p>The supports that hold up a good mood are basic, almost boring. They work in the background, so we rarely notice them until they fail. Travel, a move, a new job, a breakup, or an illness can remove several of them at once.</p>
+
+        <div class="cycle" aria-label="Four everyday supports">
+          <div class="cycle-step">
+            <span class="cycle-number">01</span>
+            <h3>Sleep</h3>
+            <p>A steady sleep-wake cycle keeps you rested and focused. Constant changes of place and schedule break it, and attention and patience go with it.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">02</span>
+            <h3>Food</h3>
+            <p>Cooking your own meals at regular times keeps energy stable. Without a kitchen or a rhythm, eating becomes random.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">03</span>
+            <h3>Movement</h3>
+            <p>Regular exercise depends on easy, consistent access to it. Remove the gym or the usual route and the habit falls off first.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">04</span>
+            <h3>Connection</h3>
+            <p>Friends and confidants steady us. In an unfamiliar place, or among people whose language you do not speak, that support thins out.</p>
+          </div>
+        </div>
+
+        <p>Two more belong on the list: <strong>intimacy</strong>, including a satisfying sex life, and <strong>meaningful work</strong>. Together these basics regulate emotion and clarify thinking far more than most people appreciate. When they are disrupted, the change is rarely a dramatic breakdown, but it is not small either, and it can show up within about <strong>three weeks</strong>.</p>
+
+        <p>This is also a humbling lesson. Much of what feels like personal performance, being sharp, creative, steady, has less to do with fixed inner qualities and more to do with the structures you routinely find yourself in.</p>
+
+        <h2 id="consistency">Consistency you choose yourself</h2>
+        <p>A strong routine can look dull from the outside: waking at the same time every day, making the same breakfast, starting work at the same hour. The point is not that someone else demands it. An external schedule might even be easier to keep. The point is that <em>you</em> decide where you need to be at each moment of the day, and you keep that promise to yourself.</p>
+
+        <p>That kind of self-chosen consistency helps you stay "in the zone". It removes dozens of small decisions, protects energy for what matters, and lets you perform dependably at a high level, day after day, instead of only on good days.</p>
+
+        <h2 id="work">When work is a source, not a drain</h2>
+        <p>Work is usually treated as the thing we need a break from. But when work gives you meaning, connection, inspiration, and intellectual challenge, it is one of the structures that keeps you well. People in that situation often feel better at the end of the workday than at the start, and after a couple of weeks away they begin to miss it.</p>
+
+        <p>That changes the question. You do not need time away from fulfilment, connection, and stimulation. If your work provides them, you may need that work more than it needs you. If it does not, that is worth knowing too, because it means one of your main daily structures is taking more than it gives.</p>
+
+        <h2 id="mood">Routines and low mood</h2>
+        <p>If a couple of weeks without your usual structure can make you feel noticeably worse, consider what years without it might feel like, or never having built a structure at all. For many people it would feel a lot like <strong>depression</strong>: low self-esteem, a sense of purposelessness, dejection, and a general feeling of being unwell inside. It is hard for most people to feel good when nothing in their days holds them up. We do not seem to be built to do it.</p>
+
+        <p>What you do repeatedly is more responsible for your quality of life than you probably give it credit for. That makes your routines one of the first places to look when you feel low, and one of the few places where you can act today.</p>
+
+        <h2 id="basics">Check the basics first, and get help when you need it</h2>
+        <p>Before concluding that something is deeply wrong with you, rule out the things known to affect mood and thinking. A careful assessment of low mood asks about all of them:</p>
+
+        <ul class="signal-list">
+          <li><strong>Sleep:</strong> how much, how regular, how rested you feel.</li>
+          <li><strong>Nutrition:</strong> what and when you eat.</li>
+          <li><strong>Exercise:</strong> how often you move your body.</li>
+          <li><strong>Relationships:</strong> who you see, who you can confide in.</li>
+          <li><strong>Work:</strong> whether it gives you meaning or only drains you.</li>
+          <li><strong>Intimacy and sex life:</strong> whether that part of life is satisfying.</li>
+        </ul>
+
+        <p>A good professional will ask about these before anything else, and if no one asks, you can raise them yourself. Sorting them out costs little and can never hurt. If they are all in place and you still do not feel well, that is a clear sign that something else deserves attention.</p>
+
+        <div class="callout">
+          <h3>Basics are a first step, not a substitute</h3>
+          <p>Checking routines is not a reason to delay help. If low mood lasts more than two weeks, gets worse, stops you from functioning, or comes with thoughts of hurting yourself, speak to a doctor or a mental-health professional now. If you are in immediate danger, call your local emergency number.</p>
+        </div>
+
+        <h2 id="skeleton">A skeleton, not a cage</h2>
+        <p>Many people, especially young people, resist structure because they see only its restrictive side: a cage, a cell, a list of rules that takes freedom away. A better model is a <strong>skeleton</strong>. Without a skeleton you would not be free; you would be a soft heap on the floor, unable to stand or go anywhere. It is the rigid frame that lets you stand upright and makes movement possible.</p>
+
+        <table class="comparison">
+          <thead>
+            <tr><th>Structure as a skeleton</th><th>Structure seen as a cage</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="healthy">Holds you up so you can move forward.</td><td class="warning">Feels like it only holds you back.</td></tr>
+            <tr><td class="healthy">Frees attention by deciding small things in advance.</td><td class="warning">Every day starts from zero, with every choice open.</td></tr>
+            <tr><td class="healthy">Keeps sleep, food, movement, and people in place on bad days too.</td><td class="warning">The basics depend on mood, so they vanish when mood drops.</td></tr>
+            <tr><td class="healthy">Habits gradually carry you, with less effort over time.</td><td class="warning">Every step forward needs fresh motivation.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="build">Building the frame</h2>
+        <p>Think of a postal worker: the mail is delivered in rain, heat, or a bad mood. Routines work the same way. You keep them <strong>in spite of your feelings</strong>, not only when you feel like it. When it is hard to carry on, support the habit, so that the habit can support you. It may be hard at the start, but it is probably hard anyway, so there is little to lose.</p>
+
+        <ul class="defense-list">
+          <li><strong>Anchor the day.</strong> Pick a fixed wake-up time and a fixed start to your main activity. Everything else can organise itself around those two points.</li>
+          <li><strong>Protect the basics first.</strong> Sleep, regular meals, and movement come before optimisation, productivity tricks, or new goals.</li>
+          <li><strong>Keep people on the calendar.</strong> Regular contact with friends should not depend on spare time appearing by chance.</li>
+          <li><strong>Plan for disruption.</strong> When travel or a big change breaks your structure, keep a small portable version: the same wake time, a short workout, one regular call home.</li>
+          <li><strong>Watch the three-week mark.</strong> If you feel worse a few weeks into a change, look at which routines fell away before blaming yourself.</li>
+          <li><strong>Act before you feel like it.</strong> Motivation usually follows the action. Waiting to feel ready keeps the structure from ever forming.</li>
+        </ul>
+
+        <div class="reflection">
+          <h3>A quiet set of questions</h3>
+          <p>Ask yourself:</p>
+          <ul>
+            <li>What do I actually do every day, and what would someone guess about my mood from that list?</li>
+            <li>Which of sleep, food, movement, connection, intimacy, and work is weakest in my life right now?</li>
+            <li>Does my work give me energy, or only take it?</li>
+            <li>Which part of my routine disappears first when life gets busy or I travel?</li>
+            <li>Do I see structure as something that holds me back, or something that holds me up?</li>
+          </ul>
+        </div>
+
+        <p class="article-footnote"><strong>Inner Atlas note:</strong> This page offers general information about routines and wellbeing. It describes tendencies, not rules for every person, and it is not a diagnosis or a treatment plan. Depression has many causes; routines are one important piece, not the whole picture.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#pillars">What routines do for you</a>
+            <a href="#consistency">Consistency you choose</a>
+            <a href="#work">Work as a source</a>
+            <a href="#mood">Routines and low mood</a>
+            <a href="#basics">Check the basics first</a>
+            <a href="#skeleton">A skeleton, not a cage</a>
+            <a href="#build">Building the frame</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>Support the habit, so the habit can support you.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Benessere · struttura</p>
+      <h1 id="it-article-title">La struttura è uno scheletro, non una <em>gabbia</em></h1>
+      <p class="article-deck">Tendiamo ad attribuire il nostro umore e il nostro rendimento a ciò che siamo: intelligenza, talento, carattere. Gran parte viene da qualcosa di più semplice, le abitudini dentro cui viviamo ogni giorno. Vali quanto le tue abitudini ti permettono di valere.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>8 minuti di lettura</span>
+        <span>Abitudini e umore</span>
+        <span>Pratico, non clinico</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Immagina una lunga vacanza in un posto che ami. Nessun obbligo, esperienze nuove, cibo meraviglioso, la libertà di fare ciò che vuoi quando vuoi. Dovresti sentirti meglio che mai. Eppure, dopo qualche settimana, molte persone notano qualcosa di inatteso: l'umore comincia a calare. Si divertono, ma dentro non stanno bene come nella loro vita normale e ordinaria di casa.</p>
+
+        <p>La spiegazione non è che la libertà faccia male. È che gran parte del senso di sé, della capacità di regolare le emozioni, dell'autostima e della soddisfazione di tutti i giorni non viene solo da dentro di noi. Viene dalla <strong>struttura</strong> costruita negli anni e dalle <strong>abitudini</strong> che ripetiamo ogni giorno. Saperlo a livello razionale è facile. Sentirlo, di solito, richiede il momento in cui quella struttura sparisce.</p>
+
+        <div class="pullquote">Ciò che fai ogni giorno dice di quanto sei felice più di quasi qualunque altra cosa di te.</div>
+
+        <h2 id="it-pillars">Che cosa fanno per te le abitudini, in silenzio</h2>
+        <p>I sostegni che reggono un buon umore sono elementari, quasi noiosi. Lavorano in sottofondo, quindi raramente ce ne accorgiamo finché non cedono. Un viaggio, un trasloco, un lavoro nuovo, una separazione o una malattia possono toglierne diversi in un colpo solo.</p>
+
+        <div class="cycle" aria-label="Quattro sostegni quotidiani">
+          <div class="cycle-step">
+            <span class="cycle-number">01</span>
+            <h3>Sonno</h3>
+            <p>Un ritmo sonno-veglia stabile ti tiene riposato e concentrato. Cambi continui di luogo e di orari lo spezzano, e con lui se ne vanno attenzione e pazienza.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">02</span>
+            <h3>Cibo</h3>
+            <p>Cucinare i propri pasti a orari regolari mantiene l'energia stabile. Senza una cucina o un ritmo, mangiare diventa casuale.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">03</span>
+            <h3>Movimento</h3>
+            <p>L'attività fisica regolare dipende dall'averla a portata di mano, sempre. Togli la palestra o il percorso abituale e l'abitudine è la prima a saltare.</p>
+          </div>
+          <div class="cycle-step">
+            <span class="cycle-number">04</span>
+            <h3>Legami</h3>
+            <p>Amici e confidenti ci tengono in equilibrio. In un luogo sconosciuto, o tra persone di cui non parli la lingua, quel sostegno si assottiglia.</p>
+          </div>
+        </div>
+
+        <p>Nella lista ne vanno aggiunti altri due: l'<strong>intimità</strong>, compresa una vita sessuale soddisfacente, e un <strong>lavoro che abbia senso</strong>. Insieme, queste basi regolano le emozioni e schiariscono il pensiero molto più di quanto si creda. Quando saltano, il cambiamento raramente è un crollo drammatico, ma non è nemmeno piccolo, e può farsi sentire nel giro di circa <strong>tre settimane</strong>.</p>
+
+        <p>È anche una lezione di umiltà. Molto di ciò che sembra rendimento personale, essere lucidi, creativi, stabili, dipende meno da qualità interiori fisse e più dalle strutture in cui ci si trova abitualmente.</p>
+
+        <h2 id="it-consistency">Una costanza che scegli tu</h2>
+        <p>Una routine solida può sembrare noiosa vista da fuori: svegliarsi ogni giorno alla stessa ora, preparare la stessa colazione, cominciare a lavorare sempre alla stessa ora. Il punto non è che qualcun altro lo pretenda. Un orario imposto da fuori potrebbe perfino essere più facile da rispettare. Il punto è che sei <em>tu</em> a decidere dove devi essere in ogni momento della giornata, e mantieni quella promessa con te stesso.</p>
+
+        <p>Una costanza scelta così aiuta a restare concentrati e immersi in ciò che si fa. Elimina decine di piccole decisioni, conserva energia per ciò che conta e ti permette di rendere bene in modo affidabile, giorno dopo giorno, e non solo nelle giornate buone.</p>
+
+        <h2 id="it-work">Quando il lavoro è una fonte, non un peso</h2>
+        <p>Di solito il lavoro è la cosa da cui abbiamo bisogno di staccare. Ma quando il lavoro ti dà senso, legami, ispirazione e stimoli intellettuali, è una delle strutture che ti fanno stare bene. Chi si trova in questa situazione spesso si sente meglio alla fine della giornata lavorativa che all'inizio, e dopo un paio di settimane lontano comincia a sentirne la mancanza.</p>
+
+        <p>Questo cambia la domanda. Non hai bisogno di una pausa dalla realizzazione, dai legami e dagli stimoli. Se il tuo lavoro te li dà, potresti avere più bisogno tu di quel lavoro che lui di te. Se non te li dà, vale la pena saperlo, perché significa che una delle tue strutture principali ti toglie più di quanto ti dia.</p>
+
+        <h2 id="it-mood">Abitudini e umore basso</h2>
+        <p>Se bastano un paio di settimane senza la solita struttura per farti stare sensibilmente peggio, pensa a come potrebbero essere anni senza, o non averla mai costruita. Per molte persone sarebbe molto simile alla <strong>depressione</strong>: bassa autostima, senso di inutilità, scoraggiamento e una sensazione generale di malessere interiore. Per la maggior parte delle persone è difficile stare bene quando niente, nelle loro giornate, le sostiene. Non sembriamo fatti per riuscirci.</p>
+
+        <p>Ciò che fai ripetutamente pesa sulla qualità della tua vita più di quanto probabilmente gli riconosci. Per questo le abitudini sono uno dei primi posti da guardare quando ti senti giù, e uno dei pochi su cui puoi agire già oggi.</p>
+
+        <h2 id="it-basics">Controlla prima le basi, e chiedi aiuto quando serve</h2>
+        <p>Prima di concludere che in te ci sia qualcosa di profondamente sbagliato, escludi le cose che si sa influenzano umore e pensiero. Una valutazione attenta dell'umore basso le esamina tutte:</p>
+
+        <ul class="signal-list">
+          <li><strong>Sonno:</strong> quanto, con quale regolarità, quanto ti senti riposato.</li>
+          <li><strong>Alimentazione:</strong> che cosa mangi e quando.</li>
+          <li><strong>Attività fisica:</strong> quanto spesso muovi il corpo.</li>
+          <li><strong>Relazioni:</strong> chi vedi, con chi puoi confidarti.</li>
+          <li><strong>Lavoro:</strong> se ti dà senso o ti svuota soltanto.</li>
+          <li><strong>Intimità e vita sessuale:</strong> se quella parte della vita è soddisfacente.</li>
+        </ul>
+
+        <p>Un buon professionista ti chiederà di queste cose prima di tutto il resto, e se nessuno te ne chiede, puoi parlarne tu. Sistemarle costa poco e non può fare male. Se sono tutte a posto e continui a non stare bene, è un segnale chiaro che qualcos'altro merita attenzione.</p>
+
+        <div class="callout">
+          <h3>Le basi sono un primo passo, non un sostituto</h3>
+          <p>Controllare le abitudini non è un motivo per rimandare un aiuto. Se l'umore basso dura più di due settimane, peggiora, ti impedisce di fare le cose di tutti i giorni o si accompagna a pensieri di farti del male, parlane subito con un medico o con un professionista della salute mentale. In Italia <strong>Telefono Amico</strong> risponde allo <strong>02 2327 2327</strong>; in caso di pericolo immediato chiama il <strong>112</strong>.</p>
+        </div>
+
+        <h2 id="it-skeleton">Uno scheletro, non una gabbia</h2>
+        <p>Molte persone, soprattutto giovani, rifiutano la struttura perché ne vedono solo il lato restrittivo: una gabbia, una cella, un elenco di regole che toglie libertà. Un modello migliore è lo <strong>scheletro</strong>. Senza scheletro non saresti libero; saresti un ammasso molle sul pavimento, incapace di stare in piedi o di andare da qualche parte. È proprio l'impalcatura rigida che ti permette di stare eretto e rende possibile il movimento.</p>
+
+        <table class="comparison">
+          <thead>
+            <tr><th>La struttura come scheletro</th><th>La struttura vista come gabbia</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="healthy">Ti sostiene, così puoi andare avanti.</td><td class="warning">Sembra che serva solo a trattenerti.</td></tr>
+            <tr><td class="healthy">Libera attenzione decidendo in anticipo le piccole cose.</td><td class="warning">Ogni giorno riparte da zero, con ogni scelta aperta.</td></tr>
+            <tr><td class="healthy">Tiene al loro posto sonno, cibo, movimento e persone anche nei giorni no.</td><td class="warning">Le basi dipendono dall'umore, quindi spariscono quando l'umore cala.</td></tr>
+            <tr><td class="healthy">Le abitudini a poco a poco ti portano avanti, con sempre meno fatica.</td><td class="warning">Ogni passo avanti richiede una motivazione nuova.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="it-build">Costruire l'impalcatura</h2>
+        <p>Pensa a un postino: la posta viene consegnata con la pioggia, con il caldo o di cattivo umore. Le abitudini funzionano allo stesso modo. Le mantieni <strong>nonostante quello che senti</strong>, non solo quando ne hai voglia. Quando è difficile andare avanti, sostieni l'abitudine, così l'abitudine potrà sostenere te. All'inizio può essere duro, ma probabilmente è duro comunque, quindi c'è poco da perdere.</p>
+
+        <ul class="defense-list">
+          <li><strong>Ancora la giornata.</strong> Scegli un'ora fissa per svegliarti e un inizio fisso per la tua attività principale. Tutto il resto può organizzarsi intorno a quei due punti.</li>
+          <li><strong>Proteggi prima le basi.</strong> Sonno, pasti regolari e movimento vengono prima di ottimizzazioni, trucchi di produttività o nuovi obiettivi.</li>
+          <li><strong>Metti le persone in calendario.</strong> Vedere regolarmente gli amici non dovrebbe dipendere dal tempo libero che capita per caso.</li>
+          <li><strong>Preparati agli scossoni.</strong> Quando un viaggio o un grande cambiamento rompe la tua struttura, tienine una piccola versione portatile: la stessa ora di sveglia, un breve allenamento, una telefonata fissa a casa.</li>
+          <li><strong>Osserva la soglia delle tre settimane.</strong> Se dopo qualche settimana di cambiamento ti senti peggio, guarda quali abitudini sono saltate prima di dare la colpa a te stesso.</li>
+          <li><strong>Agisci prima di averne voglia.</strong> La motivazione di solito segue l'azione. Aspettare di sentirsi pronti impedisce alla struttura di formarsi.</li>
+        </ul>
+
+        <div class="reflection">
+          <h3>Qualche domanda da farsi in silenzio</h3>
+          <p>Chiediti:</p>
+          <ul>
+            <li>Che cosa faccio davvero ogni giorno, e che cosa capirebbe qualcuno del mio umore da quella lista?</li>
+            <li>Tra sonno, cibo, movimento, legami, intimità e lavoro, qual è il punto più debole della mia vita adesso?</li>
+            <li>Il mio lavoro mi dà energia, o me la toglie soltanto?</li>
+            <li>Quale parte della mia routine sparisce per prima quando ho molto da fare o sono in viaggio?</li>
+            <li>Vedo la struttura come qualcosa che mi trattiene, o come qualcosa che mi sostiene?</li>
+          </ul>
+        </div>
+
+        <p class="article-footnote"><strong>Nota dell'Inner Atlas:</strong> questa pagina offre informazioni generali su abitudini e benessere. Descrive tendenze, non regole valide per ogni persona, e non è una diagnosi né un piano di cura. La depressione ha molte cause; le abitudini sono un tassello importante, non tutto il quadro.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-pillars">Che cosa fanno le abitudini</a>
+            <a href="#it-consistency">Una costanza che scegli tu</a>
+            <a href="#it-work">Il lavoro come fonte</a>
+            <a href="#it-mood">Abitudini e umore basso</a>
+            <a href="#it-basics">Prima le basi</a>
+            <a href="#it-skeleton">Uno scheletro, non una gabbia</a>
+            <a href="#it-build">Costruire l'impalcatura</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Sostieni l'abitudine, così l'abitudine potrà sostenere te.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Structure is a skeleton, not a cage · Inner Atlas",
+              desc: "How sleep, food, movement, connection, intimacy and meaningful work hold up mood and performance, why losing routines can feel like depression, and how to build structure that supports you." },
+        it: { title: "La struttura è uno scheletro, non una gabbia · Inner Atlas",
+              desc: "Come sonno, cibo, movimento, legami, intimità e un lavoro che abbia senso sostengono umore e rendimento, perché perdere le abitudini può somigliare alla depressione e come costruire una struttura che ti sostenga." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
