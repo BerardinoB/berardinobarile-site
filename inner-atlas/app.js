@@ -450,12 +450,28 @@
         meta.append(chip);
       });
       MapView.light(concepts);
+      fillArticles(meta, done.articles);
     } else if (done.status === "off_scope" || done.status === "not_covered") {
       meta.append(el("span", { className: "badge", textContent: T("notCovered") }));
       MapView.light([]);
     }
   }
 
+  // "Go deeper": the site's articles on the talk this answer drew on, as buttons that open them.
+  // Only plain page names from this site are accepted, so the server can never send a visitor elsewhere.
+  function fillArticles(meta, articles) {
+    const ok = (Array.isArray(articles) ? articles : [])
+      .filter((a) => a && /^[a-z0-9-]+\.html$/.test(String(a.page || "")));
+    if (!ok.length) return;
+    const row = el("div", { className: "deeper" }, [el("span", { className: "label", textContent: T("goDeeper") })]);
+    ok.forEach((a) => {
+      const link = el("a", { className: "article-link", href: `${a.page}?lang=${state.lang}` }, [
+        el("span", { className: "article-link-kicker", textContent: T("readArticle") }),
+        el("span", { className: "article-link-title", textContent: String(a.title || a.page) })]);
+      row.append(link);
+    });
+    meta.append(row);
+  }
   async function ask(question) {
     question = question.replace(/\s+/g, " ").trim();
     if (!question || state.busy) return;

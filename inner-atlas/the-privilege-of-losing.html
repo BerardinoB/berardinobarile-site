@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The privilege of losing · Inner Atlas</title>
+  <meta name="description" content="Why losing has hidden gains that keep people from winning: sympathy, emotional support, a future goal, freedom from pressure and accountability, and a stable life.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="The privilege of losing · Inner Atlas">
+  <meta property="og:description" content="The cost of winning is the willingness to sacrifice the privilege of losing.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/the-privilege-of-losing.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/the-privilege-of-losing.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/the-privilege-of-losing.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Success · motivation</p>
+      <h1 id="article-title">The privilege of <em>losing</em></h1>
+      <p class="article-deck">Winning has a price that few people name: giving up the hidden gains of losing. Sympathy, support, a future to dream about, freedom from pressure and a stable life can quietly keep people from succeeding.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>7 minute read</span>
+        <span>The ideas of one talk</span>
+        <span>Kept close to the original</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">The title may look like a contradiction. Isn't privilege a good thing, and isn't losing a bad thing? How could it be good to lose? It turns out that losing comes with a host of secondary gains, and those gains can make it rather difficult for certain people to succeed.</p>
+        <h2 id="cost">The cost of winning</h2>
+        <p>Anyone who wants to win in life, to reach their goals and achieve success, must be willing to pay the costs that come with it.</p>
+        <p>One of these costs is <strong>overpaying</strong>. To win, you typically have to pay more than your competition either can or will: more time, energy, money, effort and sacrifice. As a consequence you will likely go above and beyond the value of whatever you hope to secure, and there might not be a way around that.</p>
+        <div class="pullquote">Overpaying is the cost of winning, and the more competitive the field, the more you will likely have to overpay.</div>
+        <p>But there is another cost that must be paid in order to win.</p>
+        <div class="pullquote">The cost of winning is the willingness to sacrifice the privilege of losing.</div>
+        <p>Many people who have yet to achieve success are in their situation because, consciously or not, they are not yet willing to give up this privilege. And the privilege has many dimensions.</p>
+        <div class="callout">
+          <h3>Five privileges of losing</h3>
+          <p>Sympathy · emotional support · a future goal to strive for · freedom from pressure and accountability · a stable life.</p>
+        </div>
+        <h2 id="sympathy">1. Sympathy</h2>
+        <p>First and foremost, the privilege of losing is sympathy in particular, and emotional support in general. Winners might get the money, the partners and the fame, but it is the losers who get the sympathy, the support and the compassion.</p>
+        <p>It takes a lot to win, and winning generally comes with a great deal of pain, struggle and sacrifice. You might think: "Those athletes, celebrities and executives are paid well enough for their troubles; I don't want to hear how hard their lives are." That reaction proves the point. Once you become a winner, for better or worse, you cannot reasonably expect sympathy or understanding for your suffering and sacrifices, because people believe, whether it is true or not, that your success should be compensation enough.</p>
+        <p>Success and suffering are almost completely independent of each other. There are successful people in mental anguish and unsuccessful people in mental anguish, and there are successful and unsuccessful people who are peaceful and happy. But that is not how most people see it, and this is why winning can be a lonely and isolating place.</p>
+        <p>As they say, <em>misery loves company</em>, because suffering is practically universal and success is not. Many people could not sympathise with success even if they wanted to, because they have not experienced it, and even more are kept by envy from even trying.</p>
+        <div class="pullquote">Many people would rather suffer in company than succeed all on their own.</div>
+        <p>This is why many people sabotage their own progress, so that they do not outgrow their current relationships.</p>
+        <h2 id="support">2. Emotional support</h2>
+        <p>Winners also generally have to give up emotional support. They are celebrated at the moment of winning, but from then on most people root for the challenger. Only a small group of fans in Kansas City wants to see the Chiefs win a third straight Super Bowl. The longer you stay on top, the more attractive the underdog becomes.</p>
+        <p>The underdog, who stays the underdog as long as he does not win, is always the more romantic cause. Not necessarily the more just or virtuous cause, but the more romantic one, and it becomes more and more associated with the good qualities people project onto it. Winning means being willing to give up those romantic associations.</p>
+        <div class="pullquote">Being the option that works is generally not as attractive as being the option that should work.</div>
+        <h2 id="future">3. A future goal to strive for</h2>
+        <p>Another privilege of losing is being able to focus, hopefully, on a goal that has yet to be reached. Once you win, your focus generally shifts from <strong>attaining</strong> to <strong>maintaining</strong>, which is not nearly as exciting or emotionally compelling. Once you are the champion there is nowhere left to go: a limited upside and a very significant downside. That can be boring on the one hand and terrifying on the other, and it is hard for people to tolerate.</p>
+        <p>If you have not yet won, you have a limited downside and a very significant upside. Striving toward the goal can give meaning, purpose and fulfilment. You can also convince yourself that you will somehow be happy, complete or justified once you get there.</p>
+        <p>Those who reach their goals and discover, after a while, that they are just as unhappy, incomplete and unjustified as before no longer have that hope to protect them. This is exactly when many successful people start to go off the rails. They can no longer believe that happiness lies on the other side of success, and since they know no other place to look, they conclude that life holds no happiness at all, and increasingly act in line with that belief.</p>
+        <h2 id="pressure">4. Freedom from pressure and accountability</h2>
+        <p>Winning comes with a good deal of pressure, responsibility and accountability. Few people hold losers accountable; it feels as if they have suffered enough, as if accountability would rub salt in their wounds. It would not. Losers who avoid accountability are often kept in their difficulties longer than necessary by these well-meaning sympathisers.</p>
+        <p>Those who have not yet succeeded can also more easily tell themselves that they would handle the pressures and responsibilities of success better than the people who actually won. The world is full of armchair quarterbacks who know exactly what they would do in the pocket, which is doubtful at best.</p>
+        <h2 id="stability">5. A stable life</h2>
+        <p>Finally, winning can completely destabilise your life. This is often why people sabotage themselves on the verge of success: the prospect becomes too dizzying and disruptive. Their lifestyle, their relationships, even their idea of who they are might be turned upside down if they suddenly rose into a higher social stratum.</p>
+        <p>So they snatch defeat from the jaws of success, preferring the hope of winning in the future to the reality of winning in the present. This also lets them believe that they could have won if they had really wanted to, and lets them take comfort in the sympathy of the people around them, many of whom are secretly relieved, or even pleased, to see them fail.</p>
+        <div class="reflection">
+          <h3>Is it worth giving up?</h3>
+          <p>Losing has many privileges, and to win, people usually have to give them up on purpose. It just might be worth doing so. Why not explore the limits of what you are truly capable of?</p>
+        </div>
+        <p class="article-footnote"><strong>Inner Atlas note:</strong> This page sets out the ideas of one talk as faithfully as possible, without the speaker's personal remarks or advertising. Its statements about winners, losers and why people hold back are its own generalisations, not facts about any individual.</p>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#cost">The cost of winning</a>
+            <a href="#sympathy">Sympathy</a>
+            <a href="#support">Emotional support</a>
+            <a href="#future">A future goal</a>
+            <a href="#pressure">Freedom from pressure</a>
+            <a href="#stability">A stable life</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>The cost of winning is the willingness to sacrifice the privilege of losing.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Successo · motivazione</p>
+      <h1 id="it-article-title">Il privilegio di <em>perdere</em></h1>
+      <p class="article-deck">Vincere ha un prezzo che pochi nominano: rinunciare ai vantaggi nascosti della sconfitta. Compassione, sostegno, un futuro da sognare, nessuna pressione e una vita stabile possono trattenere in silenzio le persone dal successo.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>7 minuti di lettura</span>
+        <span>Le idee di un intervento</span>
+        <span>Vicino all'originale</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Il titolo può sembrare una contraddizione. Il privilegio non è una cosa buona, e perdere non è una cosa cattiva? Come può essere un bene perdere? In realtà la sconfitta porta con sé una serie di vantaggi secondari, e sono proprio questi vantaggi a rendere difficile il successo per certe persone.</p>
+        <h2 id="it-cost">Il costo della vittoria</h2>
+        <p>Chi vuole vincere nella vita, raggiungere i propri obiettivi e avere successo, deve essere disposto a pagarne i costi.</p>
+        <p>Uno di questi costi è <strong>pagare troppo</strong>. Per vincere di solito devi pagare più di quanto i tuoi concorrenti possano o vogliano pagare: più tempo, energia, denaro, impegno e sacrificio. Di conseguenza finirai probabilmente per dare più di quanto valga ciò che speri di ottenere, e forse non c'è modo di evitarlo.</p>
+        <div class="pullquote">Pagare troppo è il costo della vittoria, e più il campo è competitivo, più probabilmente dovrai pagare troppo.</div>
+        <p>Ma per vincere c'è un altro costo da pagare.</p>
+        <div class="pullquote">Il costo della vittoria è la disponibilità a sacrificare il privilegio di perdere.</div>
+        <p>Molte persone che non hanno ancora raggiunto il successo si trovano dove sono perché, consapevolmente o no, non sono ancora disposte a rinunciare a questo privilegio. E il privilegio ha molte dimensioni.</p>
+        <div class="callout">
+          <h3>Cinque privilegi della sconfitta</h3>
+          <p>La compassione · il sostegno emotivo · un obiettivo futuro da inseguire · nessuna pressione né responsabilità · una vita stabile.</p>
+        </div>
+        <h2 id="it-sympathy">1. La compassione</h2>
+        <p>Prima di tutto, il privilegio di perdere è la compassione in particolare e il sostegno emotivo in generale. I vincitori avranno i soldi, i partner e la fama, ma sono i perdenti a ricevere comprensione, sostegno e compassione.</p>
+        <p>Vincere costa molto, e di solito comporta molto dolore, fatica e sacrificio. Potresti pensare: «Quegli atleti, quelle celebrità e quei dirigenti sono pagati abbastanza per i loro problemi; non voglio sentire quanto è dura la loro vita». Questa reazione dimostra il punto. Una volta che sei un vincitore, nel bene e nel male, non puoi ragionevolmente aspettarti comprensione per le tue sofferenze e i tuoi sacrifici, perché la gente crede, che sia vero o no, che il successo dovrebbe bastare come ricompensa.</p>
+        <p>Successo e sofferenza sono quasi del tutto indipendenti. Ci sono persone di successo che soffrono e persone senza successo che soffrono, e ci sono persone di successo e senza successo che vivono serene e felici. Ma non è così che la vede la maggior parte della gente, ed è per questo che vincere può essere un posto solitario e isolato.</p>
+        <p>Come si dice, <em>mal comune mezzo gaudio</em>: la sofferenza è praticamente universale, il successo no. Molti non riuscirebbero a capire il successo nemmeno se volessero, perché non l'hanno mai provato, e ancora di più sono quelli che l'invidia trattiene perfino dal provarci.</p>
+        <div class="pullquote">Molte persone preferiscono soffrire in compagnia piuttosto che avere successo da sole.</div>
+        <p>Ed è per questo che molti sabotano i propri progressi: per non lasciarsi alle spalle le relazioni che hanno.</p>
+        <h2 id="it-support">2. Il sostegno emotivo</h2>
+        <p>Di solito i vincitori devono rinunciare anche al sostegno emotivo. Vengono celebrati nel momento della vittoria, ma da lì in poi quasi tutti tifano per lo sfidante. Solo un piccolo gruppo di tifosi a Kansas City vuole vedere i Chiefs vincere il terzo Super Bowl di fila. Più a lungo resti in cima, più diventa attraente lo sfavorito.</p>
+        <p>Lo sfavorito, che resta tale finché non vince, è sempre la causa più romantica. Non necessariamente la più giusta o la più virtuosa, ma la più romantica, e finisce per associarsi sempre di più alle qualità positive che la gente gli attribuisce. Vincere significa essere disposti a rinunciare a quelle associazioni romantiche.</p>
+        <div class="pullquote">Essere l'opzione che funziona di solito non è attraente quanto essere l'opzione che dovrebbe funzionare.</div>
+        <h2 id="it-future">3. Un obiettivo futuro da inseguire</h2>
+        <p>Un altro privilegio della sconfitta è poter puntare, con speranza, a un obiettivo non ancora raggiunto. Quando vinci, invece, l'attenzione passa di solito dal <strong>conquistare</strong> al <strong>mantenere</strong>, che non è altrettanto eccitante né coinvolgente. Una volta campione non c'è più un posto dove andare: poco da guadagnare e molto da perdere. Da un lato può essere noioso, dall'altro terrificante, ed è difficile da sopportare.</p>
+        <p>Se invece non hai ancora vinto, hai poco da perdere e molto da guadagnare. Inseguire l'obiettivo può dare senso, scopo e soddisfazione. E puoi anche convincerti che, una volta arrivato, sarai in qualche modo felice, completo o giustificato.</p>
+        <p>Chi raggiunge i propri obiettivi e scopre, dopo un po', di essere infelice, incompleto e ingiustificato quanto prima, non ha più quella speranza a proteggerlo. È proprio allora che molte persone di successo cominciano a deragliare. Non possono più credere che la felicità sia dall'altra parte del successo e, non conoscendo altri posti dove cercarla, concludono che nella vita la felicità non esiste, e agiscono sempre più di conseguenza.</p>
+        <h2 id="it-pressure">4. Nessuna pressione né responsabilità</h2>
+        <p>Vincere comporta molta pressione, responsabilità e obbligo di rendere conto. Pochi chiedono conto ai perdenti; sembra che abbiano già sofferto abbastanza, come se chiedere loro conto significasse mettere il dito nella piaga. Non è così. I perdenti che evitano di rendere conto restano spesso nelle loro difficoltà più a lungo del necessario, proprio per colpa di chi li compatisce con le migliori intenzioni.</p>
+        <p>Chi non ha ancora avuto successo può anche convincersi più facilmente che saprebbe reggere la pressione e le responsabilità del successo meglio di chi ha vinto davvero. Il mondo è pieno di allenatori da divano che sanno esattamente cosa farebbero in campo, cosa quanto meno dubbia.</p>
+        <h2 id="it-stability">5. Una vita stabile</h2>
+        <p>Infine, vincere può destabilizzare completamente la tua vita. È spesso per questo che le persone si sabotano a un passo dal successo: la prospettiva diventa troppo vertiginosa e sconvolgente. Lo stile di vita, le relazioni, perfino l'idea che hanno di sé potrebbero essere stravolti se salissero all'improvviso a un livello sociale più alto.</p>
+        <p>Così trasformano un successo sicuro in una sconfitta, preferendo la speranza di vincere in futuro alla realtà di vincere nel presente. Questo permette anche di credere che avrebbero potuto vincere se l'avessero voluto davvero, e di consolarsi con la compassione di chi sta intorno, molti dei quali sono in segreto sollevati, o perfino soddisfatti, di vederli fallire.</p>
+        <div class="reflection">
+          <h3>Vale la pena rinunciarci?</h3>
+          <p>Perdere ha molti privilegi, e per vincere di solito bisogna rinunciarvi di proposito. Forse ne vale la pena. Perché non esplorare i limiti di ciò di cui sei davvero capace?</p>
+        </div>
+        <p class="article-footnote"><strong>Nota dell'Inner Atlas:</strong> questa pagina riporta le idee di un intervento nel modo più fedele possibile, senza le osservazioni personali di chi parla e senza pubblicità. Le sue affermazioni su vincitori, perdenti e sul perché le persone si trattengono sono sue generalizzazioni, non fatti su una singola persona.</p>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-cost">Il costo della vittoria</a>
+            <a href="#it-sympathy">La compassione</a>
+            <a href="#it-support">Il sostegno emotivo</a>
+            <a href="#it-future">Un obiettivo futuro</a>
+            <a href="#it-pressure">Nessuna pressione</a>
+            <a href="#it-stability">Una vita stabile</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Il costo della vittoria è la disponibilità a sacrificare il privilegio di perdere.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "The privilege of losing · Inner Atlas",
+              desc: "Why losing has hidden gains that keep people from winning: sympathy, emotional support, a future goal, freedom from pressure and accountability, and a stable life." },
+        it: { title: "Il privilegio di perdere · Inner Atlas",
+              desc: "Perché la sconfitta ha vantaggi nascosti che trattengono dal vincere: compassione, sostegno, un obiettivo futuro, nessuna pressione né responsabilità e una vita stabile." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

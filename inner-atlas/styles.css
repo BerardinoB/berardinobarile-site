@@ -164,6 +164,16 @@ h1 em { font-style: italic; font-weight: 300; color: var(--terracotta); }
 }
 .chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .chip:hover { border-color: var(--ink-3); background: #fff; }
+.turn .meta .deeper { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.article-link {
+  display: inline-flex; flex-direction: column; gap: 4px; max-width: 100%;
+  padding: 10px 16px 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--terracotta);
+  border-radius: 4px 14px 14px 4px; background: var(--card); color: var(--ink); text-decoration: none;
+}
+.article-link-kicker { font: 600 10.5px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--terracotta); }
+.article-link-title { font: 500 17px/1.25 var(--serif); }
+.article-link-title::after { content: " →"; color: var(--terracotta); }
+.article-link:hover { border-color: var(--ink-3); border-left-color: var(--terracotta-bright); background: #fff; }
 .badge { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #7a5410; background: rgba(201, 142, 43, .16); border-radius: 999px; padding: 5px 10px; }
 .notice { color: var(--ink-2); font-size: 15px; background: rgba(201, 142, 43, .12); border-radius: 12px; padding: 12px 14px; }
 
