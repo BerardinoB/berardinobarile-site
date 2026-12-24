@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antagonism and competition · Inner Atlas</title>
+  <meta name="description" content="Why the sexual marketplace, like any marketplace, rests on antagonism between the parties and on competition, and how optionality decides who holds the power.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Antagonism and competition · Inner Atlas">
+  <meta property="og:description" content="Why the sexual marketplace, like any marketplace, rests on antagonism between the parties and on competition, and how optionality decides who holds the power.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/antagonism-and-competition.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/antagonism-and-competition.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/antagonism-and-competition.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · negotiation</p>
+      <h1 id="article-title">Antagonism and <em>competition</em></h1>
+      <p class="article-deck">There are two necessary features of all marketplaces if they're actually true marketplaces, and this is true of sexual marketplaces as well. You need antagonism and you need competition.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>5 minute read</span>
+        <span>Part 4 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">There are two necessary features of all marketplaces if they're actually true marketplaces. And this is true of sexual marketplaces as well. <strong>You need antagonism and you need competition.</strong> If you have a marketplace without antagonism and free competition, you don't really have a marketplace. The same thing is true with the sexual marketplace. You need antagonism and competition. Let's talk about each one in turn very briefly.</p>
+
+      <h2 id="antagonism">What antagonism means</h2>
+      <p>Antagonism means that <strong>the interests of the parties doing business with each other are not essentially aligned.</strong> The easiest way to understand this is in a corporate sense, between labour and management. Labour and management have an antagonistic relationship. They are not friends. They could be friendly, but they're not friends.</p>
+      <p>Why? Because management always wants as much useful labour from this side for as little money as possible. And these folks want to do as little productive labour as possible for as much money as possible. The two interests are not aligned. And <strong>the more that this side gets what they want, the less this side gets what they want.</strong> It's actually a zero-sum game in many senses.</p>
+      <div class="pullquote">They could be friendly, but they're not friends.</div>
+      <p>So there are captains and passengers, and men and women, and there are antagonisms in both the roles and the sexes.</p>
+
+      <h2 id="captains-and-passengers">Captains and passengers</h2>
+      <p>The easiest way to consider the antagonisms between captains and passengers is by examining what happens when you book a flight. If you're a passenger, you probably do a lot of due diligence. You compare your options against all other options. You want to know: <em>I want the most direct flight, for the cheapest possible, for the most comfort.</em> And then you're going to choose your single best option. Why? Because <strong>a passenger can only be on one ship at a time.</strong> It's not possible for you to be on two ships at the same time.</p>
+      <p>But now see it from the airline's perspective. Are they doing due diligence on all of their passengers? Not at all. In fact, the only real diligence that airlines do is at the airport, where they put you through the metal detector. So <strong>airlines aren't trying to secure their best option. They're just trying to weed out catastrophic options.</strong> As long as you're a paying customer and don't blow up the plane, it's not a problem.</p>
+      <p>So captains want the highest paying, most obedient passengers, and want to cram as many of them as possible into the hold. And so you see that those two things are actually not aligned with each other. If the passengers demand, <em>oh, I want a little bit more leg room</em>, that means they can't have as many seats on the plane, which drives down the incentives of the airlines. So <strong>when one side gets what they want, it has to come out of the other side's ledger, and vice versa.</strong></p>
+      <div class="pullquote">Airlines aren't trying to secure their best option. They're just trying to weed out catastrophic options.</div>
+
+      <h2 id="men-and-women">Men and women</h2>
+      <p>There's also a fundamental antagonism between men and women. This is going to be an overgeneralisation, but it's very much grounded in evolutionary psychology, which is this. <strong>All things being equal, men attempt to exchange resources for sexual opportunity, and women attempt to exchange sexual opportunity for resources.</strong> That's it.</p>
+      <p>And the term resources is used here in the most general, all-encompassing sense. <strong>A resource is anything of value besides sex</strong> in this definition. So it's not necessarily money. It could be attention. It could be a house. It could be emotional validation. It could be excitement and the tingles. It could be et cetera, et cetera, et cetera.</p>
+      <p>And all things being equal, just like the passengers before they book a flight, women are going to examine their available optionalities among men, and they're going to choose their overall best option, because they're a passenger. They can only be on one ship at a time.</p>
+
+      <h2 id="competition">Competition</h2>
+      <p>Finally, another necessary feature of the sexual marketplace is competition, which is that ultimately <strong>every buyer is also a seller.</strong> So when men are looking to acquire sex, they have to be willing to exchange resources on some level. When women present the sexual opportunity in the sexual marketplace, they're selling, but they're also buying that lifestyle and the resources that come with the man. So every buyer is also a seller.</p>
+      <p>And <strong>focusing too much on just your side is a surefire way of not succeeding in the sexual marketplace.</strong> It would be like a businessman who didn't care what his customers wanted and just said, <em>well, I really care about this. I love this product. I think it's really special, and I'm going to charge an exorbitant price for it, because that's what I think it's worth.</em> But of course, if no one else agrees, you're not going to get anywhere.</p>
+      <div class="pullquote">Every buyer is also a seller.</div>
+
+      <h2 id="optionality">Optionality</h2>
+      <p>So all negotiations occur within this fundamental antagonism and in a spirit of competition. Ultimately, the very same is true in business. <strong>The best situation, if I'm dealing with you, is if I can retain all of my optionality and I can eliminate all of your optionality.</strong> That would be fantastic. That would allow me a lot of power. If I could restrict your ability to move, well, I retained all of my optionality, and vice versa. And so you see this in the business world as in relationships.</p>
+      <p>There are two ways to do this. You can either make yourself a better and better option, which allows you to command more power and influence in the negotiation, and you can restrict and take down your competition as well. <strong>And that works in business just as much as in relationships.</strong></p>
+        <a class="back-link" href="the-two-body-problem.html" data-home>Next: The two-body problem →</a>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#antagonism">What antagonism is</a>
+            <a href="#captains-and-passengers">Booking a flight</a>
+            <a href="#men-and-women">Men and women</a>
+            <a href="#competition">Every buyer sells</a>
+            <a href="#optionality">Optionality and power</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>When one side gets what they want, it has to come out of the other side's ledger and vice versa.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home>3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home aria-current="page">4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home>5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · negoziazione</p>
+      <h1 id="it-article-title">Antagonismo e <em>concorrenza</em></h1>
+      <p class="article-deck">Ci sono due caratteristiche necessarie di tutti i mercati, se sono davvero mercati, e questo vale anche per il mercato sessuale. Ti servono l'antagonismo e la concorrenza.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>5 minuti di lettura</span>
+        <span>Parte 4 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Ci sono due caratteristiche necessarie di tutti i mercati, se sono davvero mercati. E questo vale anche per il mercato sessuale. <strong>Ti servono l'antagonismo e ti serve la concorrenza.</strong> Se hai un mercato senza antagonismo e senza libera concorrenza, non hai davvero un mercato. La stessa cosa vale per il mercato sessuale. Ti servono antagonismo e concorrenza. Parliamo di ciascuno dei due, uno alla volta, molto brevemente.</p>
+
+      <h2 id="it-antagonism">Che cosa significa antagonismo</h2>
+      <p>Antagonismo significa che <strong>gli interessi delle parti che fanno affari tra loro non sono, in sostanza, allineati.</strong> Il modo più semplice per capirlo è in senso aziendale, tra lavoratori e dirigenza. Lavoratori e dirigenza hanno un rapporto antagonistico. Non sono amici. Possono essere cordiali, ma non sono amici.</p>
+      <p>Perché? Perché la dirigenza vuole sempre da questa parte quanto più lavoro utile possibile per quanti meno soldi possibile. E queste persone vogliono fare quanto meno lavoro produttivo possibile per quanti più soldi possibile. I due interessi non sono allineati. E <strong>più questa parte ottiene ciò che vuole, meno quest'altra ottiene ciò che vuole.</strong> In molti sensi è proprio un gioco a somma zero.</p>
+      <div class="pullquote">Possono essere cordiali, ma non sono amici.</div>
+      <p>Quindi ci sono capitani e passeggeri, e uomini e donne, e ci sono antagonismi sia nei ruoli sia tra i sessi.</p>
+
+      <h2 id="it-captains-and-passengers">Capitani e passeggeri</h2>
+      <p>Il modo più semplice per considerare gli antagonismi tra capitani e passeggeri è esaminare cosa succede quando prenoti un volo. Se sei un passeggero, probabilmente fai molte verifiche. Confronti le tue opzioni con tutte le altre opzioni. Vuoi sapere: <em>«Voglio il volo più diretto, al prezzo più basso possibile, con il massimo comfort.»</em> E poi sceglierai la tua singola opzione migliore. Perché? Perché <strong>un passeggero può stare su una sola nave alla volta.</strong> Non è possibile che tu stia su due navi nello stesso momento.</p>
+      <p>Ma ora guardala dal punto di vista della compagnia aerea. Fanno verifiche su tutti i loro passeggeri? Per niente. Anzi, l'unica vera verifica che fanno le compagnie aeree è in aeroporto, dove ti fanno passare dal metal detector. Quindi <strong>le compagnie aeree non cercano di assicurarsi la loro opzione migliore. Cercano solo di scartare le opzioni catastrofiche.</strong> Finché sei un cliente pagante e non fai saltare in aria l'aereo, non c'è problema.</p>
+      <p>Quindi i capitani vogliono i passeggeri che pagano di più e sono più obbedienti, e vogliono stiparne il più possibile nella stiva. E così vedi che queste due cose in realtà non sono allineate tra loro. Se i passeggeri chiedono <em>«oh, vorrei un po' più di spazio per le gambe»</em>, significa che non possono esserci altrettanti posti sull'aereo, e questo riduce gli incentivi delle compagnie aeree. Quindi <strong>quando una parte ottiene ciò che vuole, deve uscire dal bilancio dell'altra parte, e viceversa.</strong></p>
+      <div class="pullquote">Le compagnie aeree non cercano di assicurarsi la loro opzione migliore. Cercano solo di scartare le opzioni catastrofiche.</div>
+
+      <h2 id="it-men-and-women">Uomini e donne</h2>
+      <p>C'è anche un antagonismo fondamentale tra uomini e donne. Sarà una generalizzazione eccessiva, ma è molto radicata nella psicologia evoluzionistica, ed è questa. <strong>A parità di condizioni, gli uomini cercano di scambiare risorse con opportunità sessuali, e le donne cercano di scambiare opportunità sessuali con risorse.</strong> Tutto qui.</p>
+      <p>E il termine risorse qui è usato nel senso più generale e onnicomprensivo. <strong>Una risorsa è qualunque cosa di valore che non sia il sesso</strong>, in questa definizione. Quindi non sono necessariamente soldi. Potrebbe essere attenzione. Potrebbe essere una casa. Potrebbe essere una conferma emotiva. Potrebbero essere l'eccitazione e le farfalle nello stomaco. Potrebbe essere eccetera, eccetera, eccetera.</p>
+      <p>E a parità di condizioni, proprio come i passeggeri prima di prenotare un volo, le donne esamineranno le opzioni che hanno a disposizione tra gli uomini e sceglieranno la loro opzione migliore nel complesso, perché sono passeggere. Possono stare su una sola nave alla volta.</p>
+
+      <h2 id="it-competition">La concorrenza</h2>
+      <p>Infine, un'altra caratteristica necessaria del mercato sessuale è la concorrenza, cioè il fatto che in fondo <strong>ogni compratore è anche un venditore.</strong> Quindi quando gli uomini cercano di ottenere sesso, devono essere disposti a scambiare risorse a qualche livello. Quando le donne presentano l'opportunità sessuale nel mercato sessuale, stanno vendendo, ma stanno anche comprando lo stile di vita e le risorse che vengono con l'uomo. Quindi ogni compratore è anche un venditore.</p>
+      <p>E <strong>concentrarti troppo solo sulla tua parte è un modo sicuro per non avere successo nel mercato sessuale.</strong> Sarebbe come un uomo d'affari a cui non importa cosa vogliono i suoi clienti e che dice soltanto: <em>«Beh, a me questo importa davvero. Adoro questo prodotto. Penso che sia davvero speciale, e lo farò pagare un prezzo esorbitante, perché è quanto penso che valga.»</em> Ma ovviamente, se nessun altro è d'accordo, non andrai da nessuna parte.</p>
+      <div class="pullquote">Ogni compratore è anche un venditore.</div>
+
+      <h2 id="it-optionality">L'opzionalità</h2>
+      <p>Quindi tutte le trattative avvengono dentro questo antagonismo fondamentale e in uno spirito di concorrenza. In fondo, la stessa identica cosa vale negli affari. <strong>La situazione migliore, se ho a che fare con te, è poter mantenere tutta la mia opzionalità ed eliminare tutta la tua.</strong> Sarebbe fantastico. Mi darebbe molto potere. Se potessi limitare la tua libertà di movimento, beh, avrei mantenuto tutta la mia opzionalità, e viceversa. E così lo vedi nel mondo degli affari come nelle relazioni.</p>
+      <p>Ci sono due modi per farlo. Puoi renderti un'opzione sempre migliore, cosa che ti permette di avere più potere e influenza nella trattativa, e puoi anche limitare e abbattere la tua concorrenza. <strong>E questo funziona negli affari tanto quanto nelle relazioni.</strong></p>
+        <a class="back-link" href="the-two-body-problem.html" data-home>Prossimo: Il problema dei due corpi →</a>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-antagonism">Cos'è l'antagonismo</a>
+            <a href="#it-captains-and-passengers">Prenotare un volo</a>
+            <a href="#it-men-and-women">Uomini e donne</a>
+            <a href="#it-competition">Chi compra vende</a>
+            <a href="#it-optionality">Opzionalità e potere</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Quando una parte ottiene ciò che vuole, deve uscire dal bilancio dell'altra parte, e viceversa.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home>3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home aria-current="page">4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home>5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Antagonism and competition · Inner Atlas",
+              desc: "Why the sexual marketplace, like any marketplace, rests on antagonism between the parties and on competition, and how optionality decides who holds the power." },
+        it: { title: "Antagonismo e concorrenza · Inner Atlas",
+              desc: "Perché il mercato sessuale, come ogni mercato, si regge sull'antagonismo tra le parti e sulla concorrenza, e come l'opzionalità decide chi ha il potere." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

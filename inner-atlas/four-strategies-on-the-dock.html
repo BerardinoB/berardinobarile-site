@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four strategies on the dock · Inner Atlas</title>
+  <meta name="description" content="Male captains, female passengers, female captains and male passengers each optimise differently in the sexual marketplace, from building the ship to offering exclusive commitment.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Four strategies on the dock · Inner Atlas">
+  <meta property="og:description" content="Male captains, female passengers, female captains and male passengers each optimise differently in the sexual marketplace, from building the ship to offering exclusive commitment.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/four-strategies-on-the-dock.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/four-strategies-on-the-dock.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/four-strategies-on-the-dock.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · strategies</p>
+      <h1 id="article-title">Four strategies on the <em>dock</em></h1>
+      <p class="article-deck">There are role sex matches and there are role sex mismatches. Each of the four positions on the dock has its own strategy, and its own default move.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>7 minute read</span>
+        <span>Part 6 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">So what we see is that there are role sex matches and there are role sex mismatches. Still, even in today's modern age, <strong>male captains and female passengers are role sex matches.</strong> And the reason why this continues to work is because both men and women have a socially sanctioned monopolised good with which to transact.</p>
+
+      <h2 id="matches">Two monopolised goods</h2>
+      <p>On the one hand, <strong>women are the gatekeepers of sex.</strong> We've said that they get to decide if and when sex happens. And there are strong social punishments for any guy who says, <em>no, I'm going to take that away from you and I'm going to make the decision.</em> So we've said that women have a monopoly on this.</p>
+      <p>On the other hand, <strong>men are the gatekeepers of commitment.</strong> So they have a monopoly on whether they can give that exclusivity or they can move the relationship forward. And so these two people can do business with each other, because male captains transact their monopolised good, commitment, for the monopolised good, the sexual opportunity, of female passengers.</p>
+
+      <h2 id="reproduction">Reproductive realities</h2>
+      <p>And this also aligns with reproductive realities. Remember, captains want to cram as many passengers on their ship as possible. So that aligns with some of the biological reproductive imperatives of men. You make trillions of sperm a month. Why is that? You can only get your woman pregnant once a year. What a waste. So from a biological perspective, men are reproductively successful if they can pass on their genes through multiple different women, because that basically means that their offspring has a better chance of surviving to adulthood because of the genetic variability.</p>
+      <p>On the other hand, women create one egg a month. Having a bunch of passengers would be useless to her, unless they were just providing utility. From a reproductive standpoint, they're useless. And so that's why <strong>women are trying to find their single best option, and men are trying to secure the greatest number of non-terrible options.</strong></p>
+      <p>That's also why men's sexual standards are generally much lower than women's sexual standards. They're like, <em>we'll pass you through the metal detector if you don't have a bomb. Yeah, okay, come on, let's go.</em> Whereas women are much, much more picky, because they get one shot a month, and then they're off the market entirely for a year.</p>
+      <div class="pullquote">Women are trying to find their single best option, and men are trying to secure the greatest number of non-terrible options.</div>
+
+      <h2 id="male-captains">Male captains: build the ship</h2>
+      <p>So that means that we can talk about strategies for optimisation, very briefly. Male captains want to secure resources for sex with as many non-terrible options as possible. That's what they want as men, to trade resources for sex, and that's what they want to do as captains. So the way to do that is to invest in resource acquisition and lifestyle investment. <strong>Build the ship.</strong></p>
+      <p>The idea is to become the single best option to the greatest number of passengers. <strong>It's better for men to be the best option for fewer women than runner-up to everybody else.</strong> One per cent of women is still way more women than any of you could deal with in your entire lives. So even if it means being more unattractive to 99%, you want to be very, very attractive to that 1%, because women choose their single best option.</p>
+      <p>And their default strategy is to wait, because as time goes on, men generally acquire more resources, status and fame. So <strong>men will never be more disadvantaged in the sexual marketplace than they are today.</strong> Take that in.</p>
+      <div class="pullquote">Men will never be more disadvantaged in the sexual marketplace than they are today.</div>
+
+      <h2 id="female-passengers">Female passengers: act now</h2>
+      <p>Female passengers trade sex for resources with their single best options. They should invest in their physical attractiveness. They should invest in their bodies, keeping themselves fit, looking good. They want to be attractive relative to the greatest number of female competitors, even if that means that they are attractive to fewer captains. They need to be able to beat out some of those female competitors.</p>
+      <p>And <strong>their default strategy is to act</strong>, because, all things being equal, they're never going to be more advantaged in the sexual marketplace than they are today.</p>
+
+      <h2 id="female-captains">Female captains: a dollar from a million men</h2>
+      <p>Then we get female captains. This one's really interesting. If they're women, they're going to trade sex for resources. But if they're captains, they're going to try to get as many non-terrible options as possible. So what we see is the proliferation of, let's say, OnlyFans, of Instagram, of other kinds of technology to leverage a woman's sexual opportunity.</p>
+      <p>Women who do that are actually aligned with their reproductive values, because they're saying, <em>here is my sexual opportunity</em>, and they're using technology to leverage it across a broad spectrum. They're getting as much non-terrible optionality as possible by transacting their sexual opportunity for resources.</p>
+      <p>This is not new. <strong>What's new is the technology involved.</strong> A hundred years ago, women still wanted to marry a millionaire, and they would do all kinds of things to angle for that man. But for the first time, potentially, in human history, <strong>it is easier for women to get $1 from a million men than to get a million dollars from one man.</strong> I actually think that that is true. That is a huge tidal change in the sexual marketplace.</p>
+      <div class="pullquote">For the first time potentially in human history, it is easier for women to get $1 from a million men than to get a million dollars from one man.</div>
+      <p>It's the same thing that was happening a hundred years ago, a thousand years ago. Women are still trying to get a million dollars. The question is whether they get it from one guy or they get it from a million guys, and they have that optionality now. And generally, because that sexual opportunity is time-limited and decreases as a function of time and value, women can do this, and then, once they get into their 30s, they try to secure passage on the most attractive ship that will have them. So they tend to switch strategies. They start as female captains, they try to get $1 from a million, and then they try to get the best passage that they can.</p>
+
+      <h2 id="male-passengers">Male passengers: exclusive commitment</h2>
+      <p>This one's also really fascinating. So now we have male passengers. <strong>Male passengers are kind of out of luck.</strong> They might want to get on a female captain's ship, but the female captains don't want them. They're going to have very high price tags for their tickets because of marginal utility. They already have plenty of resources. Why would they exchange their sexual opportunity, which is necessarily limited and time-bounded, for just a little bit more money? So again, most male passengers are priced out of the market.</p>
+      <p>So if male passengers succeed, how do they succeed? Male passengers succeed by offering something to female captains that the male captains can't or won't. Romance. <strong>Romance is a poor man's game, because it allows him to conjure value out of nothing.</strong> It says, <em>I have something so valuable that the king can't give it to you.</em> It is selling a dream.</p>
+      <p>What the male passenger can give that the male captain won't is <strong>exclusive commitment.</strong> It's too expensive for a male captain to give exclusive commitment to any one passenger. Can you imagine you build this huge 747 and you sell one ticket? It wouldn't work. So most male captains are like, <em>that goes against my biological incentives, that goes against why I built this huge vessel over time. Why would I give that up? That doesn't make any sense.</em></p>
+      <div class="pullquote">Romance is a poor man's game, because it allows him to conjure value out of nothing.</div>
+      <p>Here's the thing: <strong>exclusivity isn't equal.</strong> If I don't have any options, I can conjure value out of nothing by offering you my exclusivity. And women really want exclusivity, if for no other reason than that it's the one thing that male captains generally don't give them.</p>
+      <p>So male passengers compensate, and they compete against male captains, through marriage. They are trading resources for sex from their single best option. That is the strategy of male passengers. And that's why, <strong>when you look at the vast majority of marriages, the man is not the most powerful person.</strong></p>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#matches">Role sex matches</a>
+            <a href="#reproduction">Reproductive realities</a>
+            <a href="#male-captains">Male captains</a>
+            <a href="#female-passengers">Female passengers</a>
+            <a href="#female-captains">Female captains</a>
+            <a href="#male-passengers">Male passengers</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>Men will never be more disadvantaged in the sexual marketplace than they are today.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home>3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home>5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home aria-current="page">6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · strategie</p>
+      <h1 id="it-article-title">Quattro strategie sul <em>molo</em></h1>
+      <p class="article-deck">Ci sono abbinamenti tra ruolo e sesso che combaciano e altri che non combaciano. Ognuna delle quattro posizioni sul molo ha la sua strategia e la sua mossa di default.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>7 minuti di lettura</span>
+        <span>Parte 6 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Quello che vediamo, quindi, è che ci sono abbinamenti tra ruolo e sesso che combaciano e altri che non combaciano. Eppure, anche nell'epoca moderna di oggi, <strong>capitani uomini e passeggere donne sono abbinamenti che combaciano.</strong> E il motivo per cui questo continua a funzionare è che sia gli uomini sia le donne hanno un bene in monopolio, riconosciuto dalla società, con cui fare scambi.</p>
+
+      <h2 id="it-matches">Due beni in monopolio</h2>
+      <p>Da una parte, <strong>le donne sono le guardiane del sesso.</strong> Abbiamo detto che sono loro a decidere se e quando il sesso avviene. E la società punisce duramente qualsiasi uomo che dica: <em>«No, questo te lo tolgo e la decisione la prendo io.»</em> Quindi abbiamo detto che le donne hanno il monopolio su questo.</p>
+      <p>Dall'altra parte, <strong>gli uomini sono i guardiani dell'impegno.</strong> Hanno quindi il monopolio sul concedere o meno l'esclusività, o sul far andare avanti la relazione. E così queste due persone possono fare affari tra loro, perché i capitani uomini scambiano il loro bene in monopolio, l'impegno, con il bene in monopolio delle passeggere donne, l'opportunità sessuale.</p>
+
+      <h2 id="it-reproduction">Le realtà riproduttive</h2>
+      <p>E questo si allinea anche con le realtà riproduttive. Ricorda, i capitani vogliono stipare sulla loro nave quanti più passeggeri possibile. E questo si allinea con alcuni imperativi biologici e riproduttivi degli uomini. Produci migliaia di miliardi di spermatozoi al mese. Perché? Puoi mettere incinta la tua donna solo una volta all'anno. Che spreco. Quindi, da un punto di vista biologico, gli uomini hanno successo riproduttivo se riescono a trasmettere i loro geni attraverso più donne diverse, perché in sostanza significa che la loro prole ha più probabilità di sopravvivere fino all'età adulta grazie alla variabilità genetica.</p>
+      <p>Dall'altra parte, le donne producono un ovulo al mese. Avere un mucchio di passeggeri le sarebbe inutile, a meno che non le offrissero semplicemente un'utilità. Dal punto di vista riproduttivo sono inutili. Ed è per questo che <strong>le donne cercano la loro unica opzione migliore, e gli uomini cercano di assicurarsi il maggior numero di opzioni non terribili.</strong></p>
+      <p>È anche per questo che in genere gli standard sessuali degli uomini sono molto più bassi di quelli delle donne. Loro fanno tipo: <em>«Ti facciamo passare dal metal detector, se non hai una bomba. Sì, ok, dai, andiamo.»</em> Le donne invece sono molto, molto più esigenti, perché hanno un colpo a disposizione al mese, e poi sono completamente fuori dal mercato per un anno.</p>
+      <div class="pullquote">Le donne cercano la loro unica opzione migliore, e gli uomini cercano di assicurarsi il maggior numero di opzioni non terribili.</div>
+
+      <h2 id="it-male-captains">Capitani uomini: costruire la nave</h2>
+      <p>Questo significa che possiamo parlare di strategie di ottimizzazione, molto brevemente. I capitani uomini vogliono assicurarsi sesso in cambio di risorse con quante più opzioni non terribili possibile. È quello che vogliono come uomini, scambiare risorse con sesso, ed è quello che vogliono fare come capitani. Il modo per farlo è investire nell'acquisizione di risorse e nello stile di vita. <strong>Costruisci la nave.</strong></p>
+      <p>L'idea è diventare l'unica opzione migliore per il maggior numero di passeggere. <strong>Per un uomo è meglio essere l'opzione migliore per meno donne che il secondo classificato per tutte le altre.</strong> L'uno per cento delle donne è comunque molte più donne di quante tu possa gestire in tutta la tua vita. Quindi, anche se significa essere meno attraente per il 99%, vuoi essere molto, molto attraente per quell'1%, perché le donne scelgono la loro unica opzione migliore.</p>
+      <p>E la loro strategia di default è aspettare, perché con il passare del tempo gli uomini in genere accumulano più risorse, status e fama. Quindi <strong>gli uomini non saranno mai più svantaggiati nel mercato sessuale di quanto lo siano oggi.</strong> Lascia che ti entri in testa.</p>
+      <div class="pullquote">Gli uomini non saranno mai più svantaggiati nel mercato sessuale di quanto lo siano oggi.</div>
+
+      <h2 id="it-female-passengers">Passeggere donne: agire ora</h2>
+      <p>Le passeggere donne scambiano sesso con risorse con le loro uniche opzioni migliori. Dovrebbero investire nella loro attrattiva fisica. Dovrebbero investire nel loro corpo, tenendosi in forma, curando l'aspetto. Vogliono essere attraenti rispetto al maggior numero di concorrenti donne, anche se questo significa piacere a meno capitani. Devono riuscire a battere alcune di quelle concorrenti.</p>
+      <p>E <strong>la loro strategia di default è agire</strong>, perché, a parità di condizioni, non saranno mai più avvantaggiate nel mercato sessuale di quanto lo siano oggi.</p>
+
+      <h2 id="it-female-captains">Capitane donne: un dollaro da un milione di uomini</h2>
+      <p>Poi abbiamo le capitane donne. Questa è davvero interessante. In quanto donne, scambieranno sesso con risorse. Ma in quanto capitane, cercheranno di avere quante più opzioni non terribili possibile. Ed ecco che vediamo la proliferazione di, diciamo, OnlyFans, di Instagram, di altri tipi di tecnologia per sfruttare l'opportunità sessuale di una donna.</p>
+      <p>Le donne che lo fanno sono in realtà allineate con i loro valori riproduttivi, perché stanno dicendo: <em>«Ecco la mia opportunità sessuale»</em>, e usano la tecnologia per sfruttarla su un ampio spettro. Ottengono quanta più opzionalità non terribile possibile scambiando la loro opportunità sessuale con risorse.</p>
+      <p>Non è una novità. <strong>La novità è la tecnologia coinvolta.</strong> Cent'anni fa le donne volevano comunque sposare un milionario, e facevano di tutto per accaparrarsi quell'uomo. Ma forse per la prima volta nella storia dell'umanità, <strong>per una donna è più facile ottenere un dollaro da un milione di uomini che un milione di dollari da un solo uomo.</strong> Io penso davvero che sia vero. È un enorme cambio di marea nel mercato sessuale.</p>
+      <div class="pullquote">Forse per la prima volta nella storia dell'umanità, per una donna è più facile ottenere un dollaro da un milione di uomini che un milione di dollari da un solo uomo.</div>
+      <p>È la stessa cosa che succedeva cent'anni fa, mille anni fa. Le donne cercano ancora di ottenere un milione di dollari. La questione è se lo ottengono da un solo uomo o da un milione di uomini, e oggi hanno questa opzionalità. E in genere, poiché quell'opportunità sessuale è limitata nel tempo e diminuisce in funzione del tempo e del valore, le donne possono fare questo, e poi, una volta arrivate ai trent'anni, cercano di assicurarsi un passaggio sulla nave più attraente che le accetti. Quindi tendono a cambiare strategia. Iniziano come capitane, cercano di ottenere un dollaro da un milione, e poi cercano di ottenere il miglior passaggio possibile.</p>
+
+      <h2 id="it-male-passengers">Passeggeri uomini: l'impegno esclusivo</h2>
+      <p>Anche questa è davvero affascinante. Ora abbiamo i passeggeri uomini. <strong>I passeggeri uomini sono piuttosto sfortunati.</strong> Potrebbero voler salire sulla nave di una capitana, ma le capitane non li vogliono. I loro biglietti avranno prezzi altissimi a causa dell'utilità marginale. Hanno già risorse in abbondanza. Perché dovrebbero scambiare la loro opportunità sessuale, che è per forza limitata e circoscritta nel tempo, con appena un po' di soldi in più? Quindi, di nuovo, la maggior parte dei passeggeri uomini è tagliata fuori dal mercato dai prezzi.</p>
+      <p>Allora, se i passeggeri uomini ci riescono, come ci riescono? I passeggeri uomini ci riescono offrendo alle capitane qualcosa che i capitani uomini non possono o non vogliono dare. Il romanticismo. <strong>Il romanticismo è il gioco dell'uomo povero, perché gli permette di creare valore dal nulla.</strong> Dice: <em>«Ho qualcosa di così prezioso che nemmeno il re può dartelo.»</em> È vendere un sogno.</p>
+      <p>Quello che il passeggero uomo può dare e il capitano uomo non darà è <strong>l'impegno esclusivo.</strong> Per un capitano è troppo costoso dare un impegno esclusivo a una sola passeggera. Ti immagini costruire questo enorme 747 e vendere un solo biglietto? Non funzionerebbe. Quindi la maggior parte dei capitani pensa: <em>«Questo va contro i miei incentivi biologici, va contro il motivo per cui ho costruito questa enorme nave nel tempo. Perché dovrei rinunciarci? Non ha nessun senso.»</em></p>
+      <div class="pullquote">Il romanticismo è il gioco dell'uomo povero, perché gli permette di creare valore dal nulla.</div>
+      <p>Il punto è questo: <strong>l'esclusività non è tutta uguale.</strong> Se non ho nessuna opzione, posso creare valore dal nulla offrendoti la mia esclusività. E le donne vogliono davvero l'esclusività, se non altro perché è l'unica cosa che i capitani uomini in genere non danno loro.</p>
+      <p>Quindi i passeggeri uomini compensano, e competono con i capitani uomini, attraverso il matrimonio. Scambiano risorse con sesso con la loro unica opzione migliore. Questa è la strategia dei passeggeri uomini. Ed è per questo che, <strong>se guardi la stragrande maggioranza dei matrimoni, l'uomo non è la persona più potente.</strong></p>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-matches">Ruolo e sesso</a>
+            <a href="#it-reproduction">Realtà riproduttive</a>
+            <a href="#it-male-captains">Capitani uomini</a>
+            <a href="#it-female-passengers">Passeggere donne</a>
+            <a href="#it-female-captains">Capitane donne</a>
+            <a href="#it-male-passengers">Passeggeri uomini</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Gli uomini non saranno mai più svantaggiati nel mercato sessuale di quanto lo siano oggi.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home>3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home>5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home aria-current="page">6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Four strategies on the dock · Inner Atlas",
+              desc: "Male captains, female passengers, female captains and male passengers each optimise differently in the sexual marketplace, from building the ship to offering exclusive commitment." },
+        it: { title: "Quattro strategie sul molo · Inner Atlas",
+              desc: "Capitani, passeggere, capitane e passeggeri ottimizzano ciascuno in modo diverso nel mercato sessuale, dal costruire la nave all'offrire un impegno esclusivo." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

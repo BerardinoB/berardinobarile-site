@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What passengers check · Inner Atlas</title>
+  <meta name="description" content="How passengers inspect the ship, test the captain and examine the itinerary, and what a captain can fix at each stage of the funnel.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="What passengers check · Inner Atlas">
+  <meta property="og:description" content="How passengers inspect the ship, test the captain and examine the itinerary, and what a captain can fix at each stage of the funnel.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/what-passengers-check.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/what-passengers-check.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/what-passengers-check.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · passengers</p>
+      <h1 id="article-title">What passengers <em>check</em></h1>
+      <p class="article-deck">Passengers don't need to do anything to be passengers, but they have three prerogatives: to inspect the ship, test the captain and examine the itinerary.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>12 minute read</span>
+        <span>Part 3 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">On the other hand, there's the passengers. Now, passengers don't need to do anything to be passengers, because everyone's a passenger by default. However, they do have three prerogatives. Call them prerogatives because captains have to do the things just described to become captains. Passengers don't have to do these things, but they have the right to do them if they so choose.</p>
+
+      <h2 id="prerogatives">The three prerogatives</h2>
+      <p>And as we'll see, these prerogatives actually dovetail very nicely with the captain's challenges. <strong>Every challenge that the captain has to overcome is actually a response to one of the prerogatives of a passenger.</strong></p>
+      <p>And what are the three prerogatives? They are to <em>inspect the ship</em>, <em>test the captain</em> and <em>examine the itinerary</em>. That's what all passengers get to do. They get to inspect the ship, test the captain and examine the itinerary.</p>
+      <p>So let's talk about this, because most of you, I'm going to assume, are captains, and you're looking to bring passengers on board. So <strong>your ability to do that is really your ability to reassure passengers on these three prerogatives.</strong> And if you're having trouble attracting passengers onto your ship, there are solutions. You just need to find at what point in the funnel you're having difficulty.</p>
+
+      <h2 id="inspect">Inspecting the ship</h2>
+      <p>So here's the interesting thing: a lot of the inspection of a ship happens way before the passenger gets on the ship. Remember, the passengers are walking around the dock. So the very first thing that a passenger is going to notice is the vessel. This looms large. It's way bigger than the captain. And there are big three-masted ships, and there are submarines, and there are ferry boats. There's all kinds of ships in the harbour.</p>
+      <p>And the first litmus test for a passenger is: does that ship look seaworthy? Does that ship look comfortable? Does that ship look interesting or exciting to board? And if not, that passenger is just going to keep walking.</p>
+      <p>Now, here's the other thing: passengers don't have unlimited time. They have places they want to go. So they actually can't examine thoroughly every ship in the port. So one of the proxies that they use to test the seaworthiness of the ship is <strong>the size of the crowd in front of any given boat.</strong> This is not a guarantee that that's a good ship, but basically the thinking is: <em>well, I don't really have time to do the due diligence, but someone in that crowd must have had the time</em>, which is not necessarily true. <em>And since there's so many people in front, that must be a boat worth checking out.</em></p>
+      <p>So first they examine the vessel, then they examine the size of the crowd in front of the ship. A ship that looks great but has nobody in front of it, it's fishy, isn't it? It's like, why isn't anybody lining up for that fantastic-looking ship? It's suspicious. That's just how it is.</p>
+      <p>And then once they get close to the crowd, because they're like, <em>I like this ship and there's a crowd, so there must be something here</em>, they begin to listen to the captain. They look at him. They listen to his words and his tone. And then if they like what they hear and they like what they see, they make their presence known. And then there might be an interaction with the captain, and then the passenger eventually gets to board the ship and kick the proverbial tires and take a look under the hood to make sure everything is okay.</p>
+      <div class="pullquote">The vast majority of the inspection occurs before the passenger gets on the ship and before the captain is even aware that the passenger is there.</div>
+      <p>The passenger will only make their presence known once all those other tests are passed.</p>
+
+      <h2 id="funnel">Fixing the funnel</h2>
+      <p>So if captains are having trouble attracting passengers on board, you have to figure out at what stage of the funnel it is.</p>
+      <h3>The vessel</h3>
+      <p>It could be they don't like your ship. It's not interesting or comfortable in terms of its optics. So if that's the case, <strong>you need to invest in your lifestyle.</strong> And that doesn't necessarily mean make more money, though of course who wouldn't want more money? It's better to have it than not. It means you have to cultivate an emotionally compelling lifestyle and be able to communicate that in a clear and understandable way to your audience.</p>
+      <p>This is like business. One of the amazing things about women and relationships is that <strong>if it works in business, it typically works with women</strong>, because they're actually the same enterprise. Both business and relationships are about trying to procure value from other people. It's a game of procuring value. Relationships are the medium in which value is transacted.</p>
+      <p>We need relationships because we need things from other people. So people are an opportunity, because you might have things that I want, but you're also a risk and a threat, because you might not give them to me. So we have to learn how to navigate that. And the best way that we've come up with is basically bartering: people come into relationships to exchange <strong>unequal things of comparable value.</strong> Unequal things of comparable value. I'm not going to give you what you have; you already have it. That's why they're unequal. But they have to have comparable valuations.</p>
+      <p>So that happens in business. That's how you form strategic partnerships. You can do something that I can't, and what you can do will add value to my business, and vice versa. The same is true for relationships. So you have to provide a value proposition.</p>
+      <h3>The crowd</h3>
+      <p>So the second thing: if you're having trouble attracting passengers, it could be that you need a crowd in front of your boat. The easiest way to do this, and it's not easy, but it's easier than most things, all things being equal, is to be <strong>visibly competent.</strong> Visibly competent.</p>
+      <p>One of the reasons why women post their bodies on Instagram is because women maintain optionality by being visibly attractive. Because, all things being equal, men are going to respond to cues of attractiveness, reproductive fertility, youth and so on. And so if she's publishing that, she's going to be generating a funnel, a constant stream of attention towards her.</p>
+      <p>Men can't really do that. Men can't really do that. The way that men do that is by being visibly competent. <strong>If you do something well, you need to be sure that the rest of the world understands that you do that.</strong> And the fact of the matter is it's never been easier in the history of the world to be able to do that, because of social media. It's not easy. It can take a few years. But all things being equal, we live in an opportunity where you could tell the whole world about the thing that you do better than anybody else from your living room, without leaving your house. It's amazing. The power and the opportunity of social media is absolutely incredible.</p>
+      <p>So men generally need some sort of social media presence. I think YouTube is often a better vessel for men than Instagram, which tends to be more visual. And it also doesn't have to be geared towards women. If a thousand men are looking at you and supporting you and praising you, then you have that social validation that, at least among those thousand, you're like that contextual alpha. There are people looking up to you, which means that, all things being equal, a woman is more likely to see that man as high value relative to the men in his milieu. So find a way to become visibly competent and let the world know what you're good at.</p>
+      <h3>The captain</h3>
+      <p>And finally, if somebody gets close and they don't make their presence known to the captain, there could be issues with the captain's personal presentation. That has to do with <strong>fitness</strong>, that has to do with <strong>fashion</strong>, and that has to do with the ability to communicate with <strong>charm and charisma</strong>.</p>
+      <p>A lot of guys blow their chances by opening their mouths. It takes a long time to learn how to talk, especially how to talk to women. It requires a little bit more effort. It's not as straightforward and direct as talking to men. So you might want to consider examining at what stage in the funnel you are likely experiencing difficulties, because that will suggest the solution to overcome that difficulty.</p>
+
+      <h2 id="test">Testing the captain</h2>
+      <p>The next thing that passengers get to do is they get to test the captain. Now, the way that they do this is to <strong>cultivate arbitrary difficulty on land, because that is the clearest proxy for how the captain is going to handle non-arbitrary difficulty out at sea.</strong> And so that's what is commonly referred to as <em>tests</em> in our milieu.</p>
+      <p>But it makes sense. How do you test out a car? You don't treat it nice. You're kicking the tires and you're pushing the pedal to the metal and you're twisting around corners. You're basically doing everything that you can, while you can, to reveal any kind of hidden failings or flaws before you sign the papers. And then once you sign, you drive off real careful. No one is nicer to their car than somebody who just bought it.</p>
+      <p>So the thing to remember about these sorts of tests is that <strong>they indicate a high level of interest.</strong> Very few people test drive cars for fun. They're not like, <em>I have nothing to do on a Sunday, I might as well go down to the Lexus dealership.</em> That doesn't happen. People test drive cars when they have a very high interest in buying. So if somebody is testing you, as infuriating or frustrating or difficult as that might be, it suggests that they're actually pretty close to signing the contract, as it were.</p>
+      <p>And the way to handle that as a captain is <strong>emotional indifference and willingness to apply consequences.</strong> That's it.</p>
+      <p>So emotional indifference is sort of outcome independence. It's like, <em>yeah, if you buy, great. If you don't buy, great.</em> Because you're thinking, <em>if you don't buy this car, there's going to be someone in 15 minutes who will. So I actually don't need you to buy this car</em>, because you've taken care of a funnel. There's a crowd of passengers outside of your ship who are actually interested in this. <em>And in fact, I have an 11 o'clock, so I do need to wrap this up. Do you understand?</em></p>
+      <p>And then a willingness to apply consequences, which suggests that you are trustworthy.</p>
+      <div class="pullquote">A man who cannot stand up to a woman cannot make a woman feel safe.</div>
+      <p>Because if a man can't stand up to a woman, how is she going to reasonably expect that he will stand up to other men, who are the real threat? So that exchange is a proxy for the man's ability to provide protection in the larger world relative to actual threats.</p>
+      <p>And the way to fail that is to become defensive and emotional. So you apply consequences with impartiality. You don't become angry or petulant or sulky. You just say, <em>hey, this is how it is. These are the terms of the agreement. If that works for you, great. If it doesn't work for you, great. But that's how it is.</em> And you allow them to make the choice.</p>
+
+      <h2 id="itinerary">Examining the itinerary</h2>
+      <p>And then the third is they get to examine the itinerary. They get to decide: is this captain going where I want to go? And this is really tricky, because you might think that this is the most straightforward part of the exchange. You go down to a modern port or a modern airport, it's very clear. This plane is going to Hong Kong. This plane is going to Cairo.</p>
+      <p>Except that's not how the sexual marketplace is. <strong>The sexual marketplace is not like a modern airport. It's more like a port in the 18th-century Caribbean</strong>, where there's legitimate businessmen next to pirates and buccaneers. There's all kinds of dealings that are happening.</p>
+      <div class="pullquote">Deceit and deception will always be a part of the game in the sexual marketplace.</div>
+      <p>And so generally what's actually happening is captains are pretending, more often than not, that they are interested in a committed relationship. Because if they come right out of the gate and say, <em>I'm actually just attracted to you and I want to have a purely sexual relationship</em>, it doesn't work.</p>
+      <h3>The campus study</h3>
+      <p>There's one really fascinating study. It was done on college campuses, about 15 years ago. And what they did is they trained an attractive young man and an attractive young woman in a comparable script to go up to other young people on campus. And the script was basically: <em>hey, I've seen you around campus. I find you very attractive. Would you like to go to bed with me?</em> That was the script.</p>
+      <p>So what percentage of men do you think said yes to an attractive woman who offered that proposition? It wasn't 100. And you can understand why, because how freaky would that be? If that happened to you, you'd be like, <em>where's the camera? This doesn't feel right. There's a trap here.</em> And so only 75% of men said yes, because 25% smelled that there was something fishy going on, surely.</p>
+      <p>And more to the point, what percentage of women said yes? <strong>Zero. Zero percent. Not a single woman did.</strong></p>
+      <p>So this means that on some level, captains can't be entirely honest about their intentions, because when they are, the passengers say, <em>oh, thank you so much, I really appreciate it, but that's not where I want to go.</em> And they will never get anyone on their boat.</p>
+      <h3>The Trojan horse</h3>
+      <p>By the same token, a lot of passengers, if they're clever, are pretending that they just want something casual. <em>Oh yeah, this is fine. I just want to hang out and see where it goes.</em> <strong>Casual sex is the Trojan horse to getting a relationship.</strong> It's how you get through the door, and it allows men to not suspect what's going on. And over time, they come to develop an emotional bond.</p>
+      <p>It's really, really stupid for women to come out of the gate and say, <em>I'm looking for a serious relationship</em>, which is what you see on every profile over 30 on the dating apps. It works about as well as a guy saying, <em>I'm just looking for sex.</em> Many women don't understand it. They think they're dating intentionally, but <strong>they have to actually date strategically. Both sexes do, or else they don't really get a chance to get what they want.</strong></p>
+      <p>So passengers get to do that. They get to inspect the ship, test the captain and examine the itinerary.</p>
+        <a class="back-link" href="antagonism-and-competition.html" data-home>Next: Antagonism and competition →</a>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#prerogatives">Three prerogatives</a>
+            <a href="#inspect">Inspecting the ship</a>
+            <a href="#funnel">Fixing the funnel</a>
+            <a href="#test">Testing the captain</a>
+            <a href="#itinerary">Examining the itinerary</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>A man who cannot stand up to a woman cannot make a woman feel safe.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home aria-current="page">3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home>5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · passeggeri</p>
+      <h1 id="it-article-title">Cosa controllano i <em>passeggeri</em></h1>
+      <p class="article-deck">I passeggeri non devono fare nulla per essere passeggeri, ma hanno tre prerogative: ispezionare la nave, mettere alla prova il capitano ed esaminare l'itinerario.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>12 minuti di lettura</span>
+        <span>Parte 3 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Dall'altra parte, ci sono i passeggeri. Ora, i passeggeri non devono fare nulla per essere passeggeri, perché tutti sono passeggeri per definizione. Però hanno tre prerogative. Chiamale prerogative perché i capitani devono fare le cose appena descritte per diventare capitani. I passeggeri non devono fare queste cose, ma hanno il diritto di farle, se lo scelgono.</p>
+
+      <h2 id="it-prerogatives">Le tre prerogative</h2>
+      <p>E come vedremo, queste prerogative si incastrano molto bene con le sfide del capitano. <strong>Ogni sfida che il capitano deve superare è in realtà una risposta a una delle prerogative di un passeggero.</strong></p>
+      <p>E quali sono le tre prerogative? Sono <em>ispezionare la nave</em>, <em>mettere alla prova il capitano</em> ed <em>esaminare l'itinerario</em>. È quello che tutti i passeggeri hanno diritto di fare. Possono ispezionare la nave, mettere alla prova il capitano ed esaminare l'itinerario.</p>
+      <p>Allora parliamone, perché la maggior parte di voi, immagino, sono capitani, e cercate di far salire passeggeri a bordo. Quindi <strong>la tua capacità di farlo è in realtà la tua capacità di rassicurare i passeggeri su queste tre prerogative.</strong> E se fai fatica ad attirare passeggeri sulla tua nave, ci sono soluzioni. Devi solo trovare in quale punto dell'imbuto incontri difficoltà.</p>
+
+      <h2 id="it-inspect">Ispezionare la nave</h2>
+      <p>Ecco la cosa interessante: buona parte dell'ispezione di una nave avviene molto prima che il passeggero salga a bordo. Ricorda, i passeggeri passeggiano lungo il molo. Quindi la primissima cosa che un passeggero noterà è la nave. Salta subito all'occhio. È molto più grande del capitano. E ci sono grandi velieri a tre alberi, ci sono sottomarini, ci sono traghetti. Nel porto ci sono navi di ogni tipo.</p>
+      <p>E la prima cartina di tornasole per un passeggero è: quella nave sembra in grado di tenere il mare? Sembra comoda? Sembra interessante o emozionante salirci a bordo? E se no, quel passeggero continuerà semplicemente a camminare.</p>
+      <p>Ora, ecco l'altra cosa: i passeggeri non hanno tempo illimitato. Hanno posti dove vogliono andare. Quindi in realtà non possono esaminare a fondo ogni nave del porto. Così uno degli indicatori che usano per valutare se la nave tiene il mare è <strong>la grandezza della folla davanti a ciascuna barca.</strong> Non è una garanzia che sia una buona nave, ma in pratica il ragionamento è: <em>be', io non ho davvero il tempo di fare le verifiche, ma qualcuno in quella folla deve averlo avuto</em>, il che non è necessariamente vero. <em>E visto che c'è così tanta gente davanti, dev'essere una barca che vale la pena guardare.</em></p>
+      <p>Quindi prima esaminano la nave, poi esaminano la grandezza della folla davanti alla nave. Una nave che sembra splendida ma non ha nessuno davanti è sospetta, no? Viene da chiedersi: perché nessuno fa la fila per quella nave così fantastica? È sospetto. È semplicemente così.</p>
+      <p>E poi, una volta che si avvicinano alla folla, perché pensano <em>questa nave mi piace e c'è una folla, quindi qui dev'esserci qualcosa</em>, cominciano ad ascoltare il capitano. Lo guardano. Ascoltano le sue parole e il suo tono. E poi, se gli piace quello che sentono e gli piace quello che vedono, fanno notare la loro presenza. E poi può esserci un'interazione con il capitano, e alla fine il passeggero sale a bordo, prende a calci le proverbiali gomme e dà un'occhiata sotto il cofano per assicurarsi che sia tutto a posto.</p>
+      <div class="pullquote">La stragrande maggioranza dell'ispezione avviene prima che il passeggero salga sulla nave e prima ancora che il capitano si accorga che il passeggero è lì.</div>
+      <p>Il passeggero farà notare la sua presenza solo quando tutte quelle altre prove saranno superate.</p>
+
+      <h2 id="it-funnel">Correggere l'imbuto</h2>
+      <p>Quindi, se i capitani fanno fatica ad attirare passeggeri a bordo, devi capire in quale fase dell'imbuto succede.</p>
+      <h3>La nave</h3>
+      <p>Può darsi che la tua nave non gli piaccia. Non è interessante o comoda nel suo aspetto. Se è così, <strong>devi investire nel tuo stile di vita.</strong> E questo non significa necessariamente guadagnare di più, anche se ovviamente chi non vorrebbe più soldi? È meglio averli che non averli. Significa che devi coltivare uno stile di vita emotivamente coinvolgente ed essere in grado di comunicarlo in modo chiaro e comprensibile al tuo pubblico.</p>
+      <p>È come negli affari. Una delle cose incredibili delle donne e delle relazioni è che <strong>se funziona negli affari, di solito funziona con le donne</strong>, perché in realtà sono la stessa impresa. Sia gli affari sia le relazioni riguardano il cercare di ottenere valore dagli altri. È un gioco in cui si procura valore. Le relazioni sono il mezzo attraverso cui il valore viene scambiato.</p>
+      <p>Abbiamo bisogno di relazioni perché abbiamo bisogno di cose dagli altri. Quindi le persone sono un'opportunità, perché potresti avere cose che io voglio, ma sei anche un rischio e una minaccia, perché potresti non darmele. Quindi dobbiamo imparare a muoverci in questo. E il modo migliore che abbiamo trovato è in pratica il baratto: le persone entrano nelle relazioni per scambiarsi <strong>cose diverse di valore paragonabile.</strong> Cose diverse di valore paragonabile. Non ti darò quello che hai già; ce l'hai già. Per questo sono diverse. Ma devono avere valutazioni paragonabili.</p>
+      <p>Questo succede negli affari. È così che si formano le partnership strategiche. Tu sai fare qualcosa che io non so fare, e quello che sai fare aggiungerà valore alla mia attività, e viceversa. Lo stesso vale per le relazioni. Quindi devi offrire una proposta di valore.</p>
+      <h3>La folla</h3>
+      <p>Quindi la seconda cosa: se fai fatica ad attirare passeggeri, può darsi che ti serva una folla davanti alla tua barca. Il modo più facile per ottenerla, e non è facile, ma è più facile della maggior parte delle cose, a parità di condizioni, è essere <strong>visibilmente competente.</strong> Visibilmente competente.</p>
+      <p>Uno dei motivi per cui le donne pubblicano il loro corpo su Instagram è che le donne mantengono l'opzionalità essendo visibilmente attraenti. Perché, a parità di condizioni, gli uomini rispondono ai segnali di attrattiva, fertilità riproduttiva, giovinezza e così via. E quindi, se lei pubblica questo, genera un imbuto, un flusso costante di attenzione verso di sé.</p>
+      <p>Gli uomini non possono davvero farlo. Gli uomini non possono davvero farlo. Il modo in cui lo fanno gli uomini è essere visibilmente competenti. <strong>Se fai bene qualcosa, devi assicurarti che il resto del mondo capisca che lo fai.</strong> E la verità è che nella storia del mondo non è mai stato così facile farlo, grazie ai social media. Non è facile. Può richiedere qualche anno. Ma a parità di condizioni, viviamo in un'epoca che ti dà l'opportunità di raccontare al mondo intero la cosa che fai meglio di chiunque altro dal tuo soggiorno, senza uscire di casa. È incredibile. La forza e l'opportunità dei social media sono assolutamente straordinarie.</p>
+      <p>Quindi in genere gli uomini hanno bisogno di una qualche presenza sui social. Penso che YouTube sia spesso una nave migliore per gli uomini rispetto a Instagram, che tende a essere più visivo. E non deve nemmeno essere rivolto alle donne. Se mille uomini ti guardano, ti sostengono e ti lodano, allora hai quella convalida sociale per cui, almeno tra quei mille, sei quella specie di alfa del contesto. Ci sono persone che ti ammirano, il che significa che, a parità di condizioni, una donna è più propensa a vedere quell'uomo come di alto valore rispetto agli uomini del suo ambiente. Quindi trova un modo per diventare visibilmente competente e fai sapere al mondo in cosa sei bravo.</p>
+      <h3>Il capitano</h3>
+      <p>E infine, se qualcuno si avvicina ma non fa notare la sua presenza al capitano, potrebbero esserci problemi nella presentazione personale del capitano. Riguarda la <strong>forma fisica</strong>, riguarda il <strong>modo di vestire</strong>, e riguarda la capacità di comunicare con <strong>fascino e carisma</strong>.</p>
+      <p>Molti uomini si giocano le loro possibilità appena aprono bocca. Ci vuole molto tempo per imparare a parlare, soprattutto per imparare a parlare con le donne. Richiede un po' più di impegno. Non è così lineare e diretto come parlare con gli uomini. Quindi potresti voler esaminare in quale fase dell'imbuto probabilmente incontri difficoltà, perché questo ti indicherà la soluzione per superarle.</p>
+
+      <h2 id="it-test">Mettere alla prova il capitano</h2>
+      <p>La cosa successiva che i passeggeri possono fare è mettere alla prova il capitano. Ora, il modo in cui lo fanno è <strong>creare difficoltà arbitrarie sulla terraferma, perché è l'indicatore più chiaro di come il capitano affronterà le difficoltà non arbitrarie in mare aperto.</strong> Ed è quello che nel nostro ambiente viene comunemente chiamato <em>test</em>.</p>
+      <p>Ma ha senso. Come si prova un'auto? Non la tratti con delicatezza. Prendi a calci le gomme, schiacci l'acceleratore a tavoletta e prendi le curve stretto. In pratica fai tutto quello che puoi, finché puoi, per far emergere qualsiasi difetto o mancanza nascosta prima di firmare. E poi, una volta che hai firmato, te ne vai guidando con grande attenzione. Nessuno tratta la propria auto meglio di chi l'ha appena comprata.</p>
+      <p>Quindi la cosa da ricordare su questo tipo di test è che <strong>indicano un alto livello di interesse.</strong> Pochissime persone fanno un giro di prova per divertimento. Non pensano <em>non ho niente da fare la domenica, tanto vale andare dal concessionario Lexus.</em> Non succede. Le persone fanno un giro di prova quando hanno un interesse molto alto a comprare. Quindi, se qualcuno ti sta mettendo alla prova, per quanto possa essere irritante, frustrante o difficile, significa che in realtà è piuttosto vicino a firmare il contratto, per così dire.</p>
+      <p>E il modo di gestirlo, da capitano, è <strong>indifferenza emotiva e disponibilità ad applicare conseguenze.</strong> Tutto qui.</p>
+      <p>L'indifferenza emotiva è una specie di indipendenza dal risultato. È tipo: <em>sì, se compri, bene. Se non compri, bene.</em> Perché pensi: <em>se non compri tu quest'auto, tra un quarto d'ora ci sarà qualcuno che la comprerà. Quindi in realtà non ho bisogno che tu la compri</em>, perché ti sei occupato del tuo imbuto. C'è una folla di passeggeri fuori dalla tua nave che è davvero interessata. <em>E anzi, alle 11 ho un appuntamento, quindi devo proprio chiudere. Ci siamo capiti?</em></p>
+      <p>E poi la disponibilità ad applicare conseguenze, che indica che sei affidabile.</p>
+      <div class="pullquote">Un uomo che non sa tenere testa a una donna non può far sentire al sicuro una donna.</div>
+      <p>Perché se un uomo non sa tenere testa a una donna, come può lei ragionevolmente aspettarsi che sappia tenere testa ad altri uomini, che sono la vera minaccia? Quindi quello scambio è un indicatore della capacità dell'uomo di offrire protezione nel mondo più ampio, di fronte a minacce reali.</p>
+      <p>E il modo per fallire è diventare difensivo ed emotivo. Quindi applichi le conseguenze con imparzialità. Non diventi arrabbiato, capriccioso o imbronciato. Dici semplicemente: <em>ehi, le cose stanno così. Questi sono i termini dell'accordo. Se ti va bene, ottimo. Se non ti va bene, ottimo. Ma è così.</em> E lasci che sia l'altra persona a scegliere.</p>
+
+      <h2 id="it-itinerary">Esaminare l'itinerario</h2>
+      <p>E poi la terza è che possono esaminare l'itinerario. Possono decidere: questo capitano sta andando dove voglio andare io? E questo è davvero complicato, perché potresti pensare che sia la parte più semplice dello scambio. Vai in un porto moderno o in un aeroporto moderno, ed è tutto chiarissimo. Questo aereo va a Hong Kong. Questo aereo va al Cairo.</p>
+      <p>Solo che il mercato sessuale non funziona così. <strong>Il mercato sessuale non è come un aeroporto moderno. È più come un porto dei Caraibi del Settecento</strong>, dove ci sono commercianti onesti accanto a pirati e bucanieri. Ci sono affari di ogni genere in corso.</p>
+      <div class="pullquote">L'inganno e la menzogna faranno sempre parte del gioco nel mercato sessuale.</div>
+      <p>E quindi in genere quello che succede davvero è che i capitani, il più delle volte, fingono di essere interessati a una relazione impegnata. Perché se partono subito dicendo <em>in realtà sono solo attratto da te e voglio una relazione puramente sessuale</em>, non funziona.</p>
+      <h3>Lo studio nei campus</h3>
+      <p>C'è uno studio davvero affascinante. È stato fatto nei campus universitari, circa 15 anni fa. Hanno addestrato un ragazzo attraente e una ragazza attraente a usare un copione equivalente per avvicinare altri giovani nel campus. E il copione era in pratica: <em>ciao, ti ho visto in giro per il campus. Ti trovo molto attraente. Vuoi venire a letto con me?</em> Quello era il copione.</p>
+      <p>Allora, che percentuale di uomini pensi abbia detto sì a una donna attraente che faceva quella proposta? Non era il 100. E si capisce perché, perché quanto sarebbe strano? Se capitasse a te, penseresti: <em>dov'è la telecamera? C'è qualcosa che non va. Qui c'è una trappola.</em> E così solo il 75% degli uomini ha detto sì, perché il 25% ha fiutato che c'era qualcosa di strano, di sicuro.</p>
+      <p>E soprattutto, che percentuale di donne ha detto sì? <strong>Zero. Zero per cento. Nemmeno una donna.</strong></p>
+      <p>Quindi questo significa che, a un certo livello, i capitani non possono essere del tutto onesti sulle loro intenzioni, perché quando lo sono, i passeggeri dicono <em>oh, grazie mille, lo apprezzo davvero, ma non è lì che voglio andare.</em> E non riusciranno mai a far salire nessuno sulla loro barca.</p>
+      <h3>Il cavallo di Troia</h3>
+      <p>Allo stesso modo, molte passeggere, se sono furbe, fingono di volere solo qualcosa di leggero. <em>Ma sì, va benissimo così. Voglio solo uscire un po' e vedere come va.</em> <strong>Il sesso occasionale è il cavallo di Troia per arrivare a una relazione.</strong> È il modo per varcare la porta, e permette agli uomini di non sospettare cosa sta succedendo. E col tempo, arrivano a sviluppare un legame emotivo.</p>
+      <p>È davvero, davvero stupido per le donne partire subito dicendo <em>cerco una relazione seria</em>, che è quello che vedi su ogni profilo sopra i 30 anni nelle app di incontri. Funziona più o meno quanto un uomo che dice <em>cerco solo sesso.</em> Molte donne non lo capiscono. Pensano di uscire con qualcuno con intenzione, ma <strong>devono in realtà uscire con strategia. Vale per entrambi i sessi, altrimenti non hanno davvero la possibilità di ottenere ciò che vogliono.</strong></p>
+      <p>Quindi i passeggeri possono fare questo. Possono ispezionare la nave, mettere alla prova il capitano ed esaminare l'itinerario.</p>
+        <a class="back-link" href="antagonism-and-competition.html" data-home>Prossimo: Antagonismo e concorrenza →</a>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-prerogatives">Tre prerogative</a>
+            <a href="#it-inspect">Ispezionare la nave</a>
+            <a href="#it-funnel">Correggere l'imbuto</a>
+            <a href="#it-test">Mettere alla prova</a>
+            <a href="#it-itinerary">Esaminare l'itinerario</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Un uomo che non sa tenere testa a una donna non può far sentire al sicuro una donna.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home aria-current="page">3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home>5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "What passengers check · Inner Atlas",
+              desc: "How passengers inspect the ship, test the captain and examine the itinerary, and what a captain can fix at each stage of the funnel." },
+        it: { title: "Cosa controllano i passeggeri · Inner Atlas",
+              desc: "Come i passeggeri ispezionano la nave, mettono alla prova il capitano ed esaminano l'itinerario, e cosa può correggere un capitano in ogni fase dell'imbuto." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

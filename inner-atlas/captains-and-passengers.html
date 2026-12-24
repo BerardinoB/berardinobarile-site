@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captains and passengers · Inner Atlas</title>
+  <meta name="description" content="The sexual marketplace as a dock of captains and passengers, why captains are in higher demand, and the first of the three captain&#x27;s challenges: build a boat.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Captains and passengers · Inner Atlas">
+  <meta property="og:description" content="The sexual marketplace as a dock of captains and passengers, why captains are in higher demand, and the first of the three captain&#x27;s challenges: build a boat.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/captains-and-passengers.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/captains-and-passengers.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/captains-and-passengers.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · roles</p>
+      <h1 id="article-title">Captains and <em>passengers</em></h1>
+      <p class="article-deck">The sexual marketplace is like a dock, the place where the ships moor. There are two types of people there: captains and passengers.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>5 minute read</span>
+        <span>Part 1 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">What I'd like you to consider is that the sexual marketplace is like a dock, the place where the ships moor, and that this has been the case since the dawn of time, and it will continue to be the case for the indefinite future. Features of the dock will change from culture to culture and from moment to moment, but the dock is essentially the same.</p>
+
+      <h2 id="the-dock">Captains and passengers</h2>
+      <p>What happens at the dock is that there are two types of people. <strong>There are captains and there are passengers.</strong> The way the dock works is that a captain can moor his vessel, and the passengers can go around the dock and choose which vessel they want to secure passage on. So there are captains and there are passengers.</p>
+      <p>What's interesting is that technically these roles are gender neutral. Historically, that's not been the case. Historically, men have always <em>had to slash got to</em> be captains, and women historically have always <em>had to slash got to</em> be passengers. That really awkward construction acknowledges that there are actually <strong>benefits and liabilities to both roles.</strong></p>
+      <p>It's not like being a passenger is necessarily a bad thing. It can be a really good deal if you can secure the right passage. And being a captain isn't always just smoking cigars with your feet up on the table. There are a lot of responsibilities and risks involved in doing that.</p>
+      <p>In today's modern age, now that we've really worked to divorce sex from these marketplace roles, that affects the sexual marketplace. And there are interaction effects: when gender and role match versus mismatch, all kinds of things ripple throughout the sexual marketplace.</p>
+
+      <h2 id="everyone-starts">Everyone starts as a passenger</h2>
+      <p>So the first thing you have to understand is that <strong>everybody starts as a passenger, because we all start soft and ignorant and small.</strong> Not everyone gets to become a captain. Becoming a captain is a very difficult task. I think it can take at least ten years of hard work. And there is no guarantee that you arrive at the captaincy even after that decade of effort.</p>
+      <div class="pullquote">Everybody starts as a passenger, because we all start soft and ignorant and small.</div>
+      <p>So this actually gives captains an advantage in the sexual marketplace, because <strong>there will always be more passengers than captains.</strong> And this does create a supply and demand kind of situation. So captains will always be in higher demand than passengers.</p>
+      <p>That's the carrot on the stick to motivate captains to undergo that decade of transformative work that's required to ascend to the captaincy: it puts that person in a more advantageous position vis-à-vis the sexual marketplace.</p>
+
+      <h2 id="three-challenges">The three captain's challenges</h2>
+      <p>So how does a person become a captain? There are three things that are necessary for any person who wants to ascend to his or her captaincy. These are necessary and sufficient, which means that if you do these three things, you don't have to do anything else. You are a captain de facto.</p>
+      <p>Call these <em>the three captain's challenges</em>. And they are very simply <strong>to build a boat, to learn to sail, and to plot a course.</strong> Build a boat, learn to sail, and plot a course.</p>
+
+      <h2 id="build-a-boat">Build a boat</h2>
+      <p>So obviously a captain needs a ship. <strong>A captain without a ship is a charlatan.</strong> So how does a person build a ship? It requires resources and knowledge. The timber costs money. The cloth for the sails costs money. You need funds in order to create the vessel.</p>
+      <div class="pullquote">A captain without a ship is a charlatan.</div>
+      <h3>Knowledge of how things really are</h3>
+      <p>But funds are not enough. There is also knowledge that is required. And I don't mean the knowledge that you can learn from books or in school. Technically speaking, the knowledge that is necessary is knowledge of the way things work. <strong>Knowledge of how things are in reality. Not how we want them to be, not how we think they should be, but how they actually are.</strong></p>
+      <p>This is really important, because if you lack that knowledge, even if you do succeed in generating the money and the resources, you won't long be able to keep them. It's hard to luck into money and fame and status. But if you don't have the knowledge that's grounded in reality, it's very difficult to retain those things over time. And what's the point of taking the risk and effort of getting those things if you can't keep them?</p>
+      <p>Any good general knows that it's pointless to take a castle that you can't keep, because why go through the risk associated with capturing it? So <strong>you need to have a plan to retain after you've acquired.</strong> And the way to do that is to have accurate knowledge of the way things work.</p>
+      <h3>Can you make the plane fly?</h3>
+      <p>And you know that you have accurate knowledge of the way things work because things work. <strong>The fundamental litmus test of whether you know what you're talking about is that you can do the thing.</strong> That's it. It's not like school learning. It's: can you make the plane fly?</p>
+      <div class="pullquote">The fundamental litmus test of whether you know what you're talking about is that you can do the thing.</div>
+      <p>Knowledge of aerodynamics by itself does not allow anybody to build a functional airplane. It's useful. However, it's even possible to build a plane without knowledge of those forces per se. I don't think the Wright brothers really understood the principles of the airfoil, but they were able to make that happen.</p>
+      <p>So ultimately the proof of the pudding is in the eating. <strong>We know that we have the knowledge when we have that demonstrated proof that we can make the plane fly and we can get what we want.</strong></p>
+        <a class="back-link" href="learn-to-sail-and-plot-a-course.html" data-home>Next: Learn to sail, plot a course →</a>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#the-dock">The dock</a>
+            <a href="#everyone-starts">Everyone starts small</a>
+            <a href="#three-challenges">Three challenges</a>
+            <a href="#build-a-boat">Build a boat</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>The fundamental litmus test of whether you know what you're talking about is that you can do the thing.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home aria-current="page">1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home>3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home>5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · ruoli</p>
+      <h1 id="it-article-title">Capitani e <em>passeggeri</em></h1>
+      <p class="article-deck">Il mercato sessuale è come un molo, il posto dove attraccano le navi. Lì ci sono due tipi di persone: capitani e passeggeri.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>5 minuti di lettura</span>
+        <span>Parte 1 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Quello che vorrei che considerassi è che il mercato sessuale è come un molo, il posto dove attraccano le navi, e che è stato così fin dall'alba dei tempi, e continuerà a essere così per un futuro indefinito. Le caratteristiche del molo cambiano da cultura a cultura e da un momento all'altro, ma il molo è essenzialmente lo stesso.</p>
+
+      <h2 id="it-the-dock">Capitani e passeggeri</h2>
+      <p>Quello che succede al molo è che ci sono due tipi di persone. <strong>Ci sono i capitani e ci sono i passeggeri.</strong> Il molo funziona così: un capitano può ormeggiare la sua nave, e i passeggeri possono girare per il molo e scegliere su quale nave vogliono assicurarsi un passaggio. Quindi ci sono i capitani e ci sono i passeggeri.</p>
+      <p>La cosa interessante è che tecnicamente questi ruoli sono neutri rispetto al genere. Storicamente non è stato così. Storicamente gli uomini hanno sempre <em>dovuto, o meglio potuto,</em> fare i capitani, e le donne storicamente hanno sempre <em>dovuto, o meglio potuto,</em> fare le passeggere. Questa formula così goffa serve a riconoscere che in realtà <strong>entrambi i ruoli hanno vantaggi e svantaggi.</strong></p>
+      <p>Non è che essere un passeggero sia per forza una cosa negativa. Può essere un ottimo affare, se riesci ad assicurarti il passaggio giusto. Ed essere un capitano non significa sempre fumare sigari con i piedi sul tavolo. Comporta molte responsabilità e molti rischi.</p>
+      <p>Oggi, in quest'epoca moderna, ora che ci siamo davvero impegnati a separare il sesso da questi ruoli del mercato, questo ha un effetto sul mercato sessuale. E ci sono effetti di interazione: quando genere e ruolo coincidono oppure no, ogni genere di conseguenza si propaga in tutto il mercato sessuale.</p>
+
+      <h2 id="it-everyone-starts">Tutti partono come passeggeri</h2>
+      <p>La prima cosa che devi capire è che <strong>tutti partono come passeggeri, perché tutti partiamo morbidi, ignoranti e piccoli.</strong> Non tutti riescono a diventare capitani. Diventare capitano è un compito molto difficile. Penso che possa richiedere almeno dieci anni di duro lavoro. E non c'è alcuna garanzia di arrivare al grado di capitano nemmeno dopo quel decennio di sforzi.</p>
+      <div class="pullquote">Tutti partono come passeggeri, perché tutti partiamo morbidi, ignoranti e piccoli.</div>
+      <p>Questo dà in realtà ai capitani un vantaggio nel mercato sessuale, perché <strong>ci saranno sempre più passeggeri che capitani.</strong> E questo crea una specie di situazione di domanda e offerta. Quindi i capitani saranno sempre più richiesti dei passeggeri.</p>
+      <p>È questa la carota appesa al bastone che spinge i capitani ad affrontare quel decennio di lavoro di trasformazione necessario per salire al grado di capitano: mette quella persona in una posizione più vantaggiosa nei confronti del mercato sessuale.</p>
+
+      <h2 id="it-three-challenges">Le tre sfide del capitano</h2>
+      <p>Allora, come si diventa capitano? Ci sono tre cose necessarie per chiunque voglia salire al grado di capitano o capitana. Sono necessarie e sufficienti, il che significa che se fai queste tre cose non devi fare nient'altro. Sei capitano di fatto.</p>
+      <p>Chiamale <em>le tre sfide del capitano</em>. E sono molto semplicemente <strong>costruire una barca, imparare a navigare e tracciare la rotta.</strong> Costruire una barca, imparare a navigare e tracciare la rotta.</p>
+
+      <h2 id="it-build-a-boat">Costruire una barca</h2>
+      <p>Ovviamente un capitano ha bisogno di una nave. <strong>Un capitano senza nave è un ciarlatano.</strong> Allora come si costruisce una nave? Servono risorse e conoscenza. Il legname costa. La tela per le vele costa. Ti servono fondi per creare la nave.</p>
+      <div class="pullquote">Un capitano senza nave è un ciarlatano.</div>
+      <h3>Sapere come stanno davvero le cose</h3>
+      <p>Ma i fondi non bastano. Serve anche conoscenza. E non intendo la conoscenza che puoi imparare dai libri o a scuola. Tecnicamente parlando, la conoscenza necessaria è la conoscenza di come funzionano le cose. <strong>La conoscenza di come sono le cose nella realtà. Non come vorremmo che fossero, non come pensiamo che dovrebbero essere, ma come sono davvero.</strong></p>
+      <p>Questo è molto importante, perché se ti manca questa conoscenza, anche se riesci a procurarti i soldi e le risorse, non riuscirai a tenerteli a lungo. È difficile ottenere soldi, fama e status per fortuna. Ma se non hai una conoscenza ancorata alla realtà, è molto difficile conservare quelle cose nel tempo. E che senso ha correre il rischio e fare la fatica di ottenerle, se poi non riesci a tenerle?</p>
+      <p>Ogni buon generale sa che è inutile prendere un castello che non riesci a tenere, perché a che pro affrontare i rischi legati alla sua conquista? Quindi <strong>devi avere un piano per conservare dopo aver conquistato.</strong> E il modo per farlo è avere una conoscenza accurata di come funzionano le cose.</p>
+      <h3>Sai far volare l'aereo?</h3>
+      <p>E sai di avere una conoscenza accurata di come funzionano le cose perché le cose funzionano. <strong>La prova del nove fondamentale per capire se sai di cosa stai parlando è che sai fare la cosa.</strong> Tutto qui. Non è come lo studio scolastico. È: sai far volare l'aereo?</p>
+      <div class="pullquote">La prova del nove fondamentale per capire se sai di cosa stai parlando è che sai fare la cosa.</div>
+      <p>La conoscenza dell'aerodinamica da sola non permette a nessuno di costruire un aereo funzionante. È utile. Però è persino possibile costruire un aereo senza conoscere quelle forze in quanto tali. Non credo che i fratelli Wright capissero davvero i principi del profilo alare, eppure sono riusciti a farlo volare.</p>
+      <p>Quindi, alla fine, la prova del budino sta nel mangiarlo. <strong>Sappiamo di avere la conoscenza quando abbiamo la prova dimostrata che sappiamo far volare l'aereo e ottenere ciò che vogliamo.</strong></p>
+        <a class="back-link" href="learn-to-sail-and-plot-a-course.html" data-home>Prossimo: Impara a navigare, traccia la rotta →</a>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-the-dock">Il molo</a>
+            <a href="#it-everyone-starts">Tutti partono piccoli</a>
+            <a href="#it-three-challenges">Tre sfide</a>
+            <a href="#it-build-a-boat">Costruire una barca</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>La prova del nove fondamentale per capire se sai di cosa stai parlando è che sai fare la cosa.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home aria-current="page">1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home>3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home>5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Captains and passengers · Inner Atlas",
+              desc: "The sexual marketplace as a dock of captains and passengers, why captains are in higher demand, and the first of the three captain's challenges: build a boat." },
+        it: { title: "Capitani e passeggeri · Inner Atlas",
+              desc: "Il mercato sessuale come un molo di capitani e passeggeri, perché i capitani sono più richiesti, e la prima delle tre sfide del capitano: costruire una barca." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

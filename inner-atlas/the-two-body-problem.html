@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The two-body problem · Inner Atlas</title>
+  <meta name="description" content="Why only women gained optionality in the sexual marketplace, why male passengers sit on the dock, and how female captains create the two-body problem through marginal utility.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="The two-body problem · Inner Atlas">
+  <meta property="og:description" content="Why only women gained optionality in the sexual marketplace, why male passengers sit on the dock, and how female captains create the two-body problem through marginal utility.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/the-two-body-problem.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/the-two-body-problem.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/the-two-body-problem.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · female captains</p>
+      <h1 id="article-title">The two-body <em>problem</em></h1>
+      <p class="article-deck">Captains and passengers are technically gender-neutral roles, whereas men and women are not. The sexual marketplace treats the four possibilities very, very differently.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>6 minute read</span>
+        <span>Part 5 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Captains and passengers are technically gender-neutral roles, whereas obviously men and women are not. So what we can see is that there are four possibilities here. We have male captains and male passengers, and female captains and female passengers. And <strong>the sexual marketplace treats these four types of individuals very, very differently.</strong></p>
+
+      <h2 id="four-possibilities">Four possibilities, one winner</h2>
+      <p>In point of fact, with all of our liberated ideas about gender and power, <strong>it's really only women who now have greater optionality within the sexual marketplace.</strong> For better or for worse, it's not really possible for men to be passengers. Male passengers tend not to get on any boats. They tend to just sit on the dock. They can't really be passengers, because they can't secure passage on a female captain's vessel in the vast majority of cases. So de facto, that role is prohibited to them.</p>
+      <div class="pullquote">Male passengers tend not to get on any boats. They tend to just sit on the dock.</div>
+      <p>Whereas women in today's day and age are encouraged and incentivised and empowered to become captains. And so now we have a lot of female captains these days. And there are some legitimate captains who go through that ten-year process, and they have a career, and they make money, and they've extrapolated their lifestyle. That exists. The issue with this is that <strong>female captains create the two-body problem.</strong></p>
+
+      <h2 id="two-body-problem">The two-body problem</h2>
+      <p>This term originally came from academia, and it's basically this. If you're foolish enough to actually get a PhD, you're in for usually five to ten years of isolation, pain and struggle that is completely arbitrary and nobody else understands. Grad school is where fun goes to die. It's not a happy, good-times place. And so what happens is that the prisoners tend to fall in love with each other, because they're the only other person in the world who really understands what they're going through. And this happens all the time with PhD students, because they have these blinders on, they have to focus on their one little thing. They only have about five people around them, and they end up getting into relationships with one of them.</p>
+      <p>Now fast forward ten years, and both the man and the woman have succeeded in becoming doctors. Let's assume that they both have the same trajectory. They both want to be tenured professors. Well, if you know anything about this situation, the market is awful for professors. There are probably thousands of PhDs minted every single year, and maybe a hundred tenured positions, max, open up anywhere in the world. It's a terrible market to get into if you're a seller. It's definitely a buyer's market. So the vast majority of PhDs will not get an offer. And if you do, you don't really have a lot of power in dictating where it is. You might get one offer and it's in rural Missouri. No offence to Missouri, but that might not be where you want to go.</p>
+      <h3>Alaska and Puerto Rico</h3>
+      <p>But here's the real two-body problem: if you both are fortunate enough to get an offer, which is unlikely enough, <strong>the likelihood that those two offers are going to be within a thousand miles of each other is functionally zero.</strong> You could be offered a post in Alaska and she could be offered one in Puerto Rico, or something like that. And so now it's: <em>“Oh no. Well, are we just going to do a long-distance relationship? No, that's not great. I don't really want to do that. Well, why don't you come with me to Alaska?”</em> And she's going to think, <em>“Well, why would I do that? I just worked for ten years to get this doctorate. Why don't you come with me to Puerto Rico?”</em> And you're like, <em>“Why would I do that? I just worked ten years to get this doctorate.”</em></p>
+
+      <h2 id="captaincy">Nobody gives up the captaincy</h2>
+      <p>So here's the thing: <strong>if you actually succeed in becoming a captain, which takes ten years of effort and risk and struggle, you're not going to give that up for anything.</strong> It would have to be such a significantly better offer than anything you could create for yourself to ever become a passenger on somebody else's boat. And so the issue is that <strong>female captains are pricing a lot of men out of the sexual marketplace.</strong></p>
+      <div class="pullquote">If you actually succeed in becoming a captain, which takes ten years of effort and risk and struggle, you're not going to give that up for anything.</div>
+
+      <h2 id="marginal-utility">Marginal utility and an extra zero</h2>
+      <p>This is based on the economic principle of <em>marginal utility</em>. Marginal utility basically means that the same good isn't as valuable to different people in different contexts. If you, as an employer, were to offer a guy who was just living month to month a thousand bucks to work 50 hours a week, he might take it and be grateful for it, because that $1,000 is very, very useful to him. But the same offer wouldn't be compelling to somebody who already had millions of dollars. That extra $1,000 is only marginally useful to him. Do you understand?</p>
+      <p>So if a woman becomes a captain, <strong>a man will have to have an order of magnitude more resources than she does to justify her giving up what she struggled for ten years to achieve.</strong> And that's rational and correct. But the issue is that an order of magnitude is a lot. It's a zero. For a lot of female captains, they're only going to consider it if you make an additional zero more than she does, because that suggests that she's going to be compensated for giving up her goals: she's going to get more from being a passenger on this ship, far more than everything she's going to achieve for herself. Which is just not the case.</p>
+      <div class="pullquote">An order of magnitude is a lot. It's a zero.</div>
+      <p>Men and women now more or less have comparable incomes, especially until children appear. In fact, I think for the first time in human history, in the West, women under 30 who are childless make a little bit more than men under 30 who are childless. And this is just pricing so many men out of the market, because if women trade sex for resources, and <em>“you're not going to give me an amount of resources that actually functionally makes my life better or different, why bother?”</em> Do you understand? It's actually a rational decision.</p>
+
+      <h2 id="reward">The reward at the end</h2>
+      <p>And so what generally happens is this. If women go through the process of attaining their captaincies, what is their victory? What do they get at the end of this? In the beginning, they take a victory lap and they pat themselves on the back, and they're very, very proud of what they've accomplished. And maybe there's some justification for that, because it's hard to become a captain. But <strong>the ultimate reward of becoming a female captain is the same as becoming a male captain: you get to park your ship at the dock and try to attract passengers, just like any other captain.</strong></p>
+      <p>Now, a female straight captain is going to want, potentially, a male passenger. But the male passengers are generally not the type of men that women dreamed of having access to when they started on that path. And that's when they eventually get the cats, because they see that they're not rewarded with a male captain. <strong>They're rewarded with the possibility of competing for male passengers, which is not a very attractive prospect to them.</strong></p>
+        <a class="back-link" href="four-strategies-on-the-dock.html" data-home>Next: Four strategies on the dock →</a>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#four-possibilities">Four possibilities</a>
+            <a href="#two-body-problem">The two-body problem</a>
+            <a href="#captaincy">Keeping the captaincy</a>
+            <a href="#marginal-utility">Marginal utility</a>
+            <a href="#reward">The captain's reward</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>If you actually succeed in becoming a captain, which takes 10 years of effort and risk and struggle, you're not going to give that up for anything.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home>3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home aria-current="page">5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · capitane</p>
+      <h1 id="it-article-title">Il problema dei due <em>corpi</em></h1>
+      <p class="article-deck">Capitani e passeggeri sono ruoli tecnicamente neutri rispetto al genere, mentre uomini e donne non lo sono. Il mercato sessuale tratta le quattro possibilità in modo molto, molto diverso.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>6 minuti di lettura</span>
+        <span>Parte 5 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Capitani e passeggeri sono ruoli tecnicamente neutri rispetto al genere, mentre uomini e donne ovviamente non lo sono. Quindi quello che vediamo è che qui ci sono quattro possibilità. Abbiamo capitani maschi e passeggeri maschi, e capitane e passeggere. E <strong>il mercato sessuale tratta questi quattro tipi di individui in modo molto, molto diverso.</strong></p>
+
+      <h2 id="it-four-possibilities">Quattro possibilità, una sola vincitrice</h2>
+      <p>A dire il vero, con tutte le nostre idee emancipate sul genere e sul potere, <strong>sono davvero soltanto le donne ad avere oggi più opzionalità nel mercato sessuale.</strong> Nel bene o nel male, per gli uomini non è davvero possibile essere passeggeri. I passeggeri maschi tendono a non salire su nessuna barca. Tendono a restare seduti sul molo. Non possono davvero essere passeggeri, perché nella stragrande maggioranza dei casi non riescono a ottenere un passaggio sulla nave di una capitana. Quindi, di fatto, quel ruolo è loro precluso.</p>
+      <div class="pullquote">I passeggeri maschi tendono a non salire su nessuna barca. Tendono a restare seduti sul molo.</div>
+      <p>Le donne di oggi, invece, sono incoraggiate, incentivate e sostenute a diventare capitane. E così oggi abbiamo molte capitane. E ci sono alcune capitane vere, che attraversano quel percorso di dieci anni, hanno una carriera, guadagnano e hanno proiettato in avanti il loro stile di vita. Esiste. Il problema è che <strong>le capitane creano il problema dei due corpi.</strong></p>
+
+      <h2 id="it-two-body-problem">Il problema dei due corpi</h2>
+      <p>Questo termine viene in origine dal mondo accademico, ed è in sostanza questo. Se sei abbastanza sconsiderato da prendere davvero un dottorato, ti aspettano di solito dai cinque ai dieci anni di isolamento, dolore e fatica del tutto arbitrari, che nessun altro capisce. Il dottorato è il posto dove il divertimento va a morire. Non è un posto felice e spensierato. E quindi succede che i prigionieri tendono a innamorarsi tra loro, perché sono le uniche altre persone al mondo che capiscono davvero cosa stanno passando. E succede di continuo tra i dottorandi, perché hanno i paraocchi, devono concentrarsi sulla loro piccola cosa. Hanno intorno solo cinque persone circa, e finiscono per mettersi con una di loro.</p>
+      <p>Ora fai un salto avanti di dieci anni: sia l'uomo sia la donna sono riusciti a diventare dottori di ricerca. Supponiamo che abbiano lo stesso percorso. Entrambi vogliono diventare professori di ruolo. Be', se sai qualcosa di questa situazione, il mercato per i professori è pessimo. Ogni anno escono probabilmente migliaia di dottori di ricerca, e in tutto il mondo si aprono forse cento posti di ruolo, al massimo. È un mercato terribile in cui entrare se sei un venditore. È decisamente un mercato a favore di chi compra. Quindi la stragrande maggioranza dei dottori di ricerca non riceverà un'offerta. E se la ricevi, non hai molto potere nel decidere dove sarà. Potresti ricevere una sola offerta, e nel Missouri rurale. Senza offesa per il Missouri, ma potrebbe non essere dove vuoi andare.</p>
+      <h3>Alaska e Porto Rico</h3>
+      <p>Ma ecco il vero problema dei due corpi: se siete entrambi abbastanza fortunati da ricevere un'offerta, cosa già abbastanza improbabile, <strong>la probabilità che quelle due offerte siano entro mille miglia l'una dall'altra è praticamente zero.</strong> A te potrebbero offrire un posto in Alaska e a lei uno a Porto Rico, o qualcosa del genere. E allora è: <em>«Oh no. Be', allora facciamo una relazione a distanza? No, non è il massimo. Non ho tanta voglia di farlo. E perché non vieni con me in Alaska?»</em> E lei penserà: <em>«E perché dovrei farlo? Ho appena lavorato dieci anni per prendere questo dottorato. Perché non vieni tu con me a Porto Rico?»</em> E tu: <em>«Perché dovrei farlo? Ho appena lavorato dieci anni per prendere questo dottorato.»</em></p>
+
+      <h2 id="it-captaincy">Nessuno rinuncia al comando</h2>
+      <p>Quindi il punto è questo: <strong>se riesci davvero a diventare capitano, cosa che richiede dieci anni di impegno, rischio e fatica, non ci rinuncerai per niente al mondo.</strong> Dovrebbe essere un'offerta talmente migliore di qualsiasi cosa tu possa creare da solo per farti mai diventare passeggero sulla barca di qualcun altro. E quindi il problema è che <strong>le capitane stanno escludendo molti uomini dal mercato sessuale, perché li mettono fuori prezzo.</strong></p>
+      <div class="pullquote">Se riesci davvero a diventare capitano, cosa che richiede dieci anni di impegno, rischio e fatica, non ci rinuncerai per niente al mondo.</div>
+
+      <h2 id="it-marginal-utility">L'utilità marginale e uno zero in più</h2>
+      <p>Si basa sul principio economico dell'<em>utilità marginale</em>. L'utilità marginale significa in sostanza che lo stesso bene non ha lo stesso valore per persone diverse in contesti diversi. Se tu, come datore di lavoro, offrissi mille dollari per lavorare 50 ore a settimana a un ragazzo che vive alla giornata, di mese in mese, lui potrebbe accettare ed esserne grato, perché quei 1.000 dollari gli sono molto, molto utili. Ma la stessa offerta non sarebbe allettante per qualcuno che ha già milioni di dollari. Quei 1.000 dollari in più gli sono utili solo marginalmente. Capisci?</p>
+      <p>Quindi, se una donna diventa capitana, <strong>un uomo dovrà avere un ordine di grandezza di risorse in più di lei per giustificare che lei rinunci a ciò che ha conquistato con dieci anni di fatica.</strong> Ed è razionale e giusto. Ma il problema è che un ordine di grandezza è tanto. È uno zero. Molte capitane prenderanno in considerazione la cosa solo se guadagni uno zero in più di loro, perché questo suggerisce che lei verrà ricompensata per aver rinunciato ai suoi obiettivi: otterrà di più facendo la passeggera su questa nave, molto più di tutto ciò che otterrebbe da sola. Il che semplicemente non è vero.</p>
+      <div class="pullquote">Un ordine di grandezza è tanto. È uno zero.</div>
+      <p>Uomini e donne oggi hanno più o meno redditi paragonabili, soprattutto finché non arrivano i figli. Anzi, credo che per la prima volta nella storia umana, in Occidente, le donne sotto i 30 anni senza figli guadagnino un po' di più degli uomini sotto i 30 anni senza figli. E questo mette fuori mercato tantissimi uomini, perché se le donne scambiano sesso con risorse, e <em>«tu non mi darai una quantità di risorse che renda davvero la mia vita migliore o diversa, perché disturbarsi?»</em> Capisci? In realtà è una decisione razionale.</p>
+
+      <h2 id="it-reward">Il premio alla fine</h2>
+      <p>E quindi in genere succede questo. Se le donne attraversano il percorso per conquistare il comando, qual è la loro vittoria? Cosa ottengono alla fine? All'inizio fanno un giro d'onore, si danno una pacca sulla spalla e sono molto, molto orgogliose di ciò che hanno realizzato. E forse c'è qualche motivo per esserlo, perché diventare capitano è difficile. Ma <strong>il premio finale per essere diventata capitana è lo stesso di chi diventa capitano: puoi ormeggiare la tua nave al molo e cercare di attirare passeggeri, proprio come qualsiasi altro capitano.</strong></p>
+      <p>Ora, una capitana eterosessuale vorrà, potenzialmente, un passeggero maschio. Ma i passeggeri maschi in genere non sono il tipo di uomini a cui le donne sognavano di avere accesso quando hanno intrapreso quel percorso. Ed è lì che alla fine arrivano i gatti, perché vedono che non vengono ricompensate con un capitano. <strong>Vengono ricompensate con la possibilità di competere per i passeggeri maschi, che per loro non è una prospettiva molto attraente.</strong></p>
+        <a class="back-link" href="four-strategies-on-the-dock.html" data-home>Prossimo: Quattro strategie sul molo →</a>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-four-possibilities">Quattro possibilità</a>
+            <a href="#it-two-body-problem">Il problema dei due corpi</a>
+            <a href="#it-captaincy">Tenersi il comando</a>
+            <a href="#it-marginal-utility">Utilità marginale</a>
+            <a href="#it-reward">Il premio della capitana</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Se riesci davvero a diventare capitano, cosa che richiede 10 anni di impegno, rischio e fatica, non ci rinuncerai per niente al mondo.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home>2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home>3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home aria-current="page">5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "The two-body problem · Inner Atlas",
+              desc: "Why only women gained optionality in the sexual marketplace, why male passengers sit on the dock, and how female captains create the two-body problem through marginal utility." },
+        it: { title: "Il problema dei due corpi · Inner Atlas",
+              desc: "Perché solo le donne hanno guadagnato opzionalità nel mercato sessuale, perché i passeggeri maschi restano sul molo e come le capitane creano il problema dei due corpi attraverso l'utilità marginale." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>

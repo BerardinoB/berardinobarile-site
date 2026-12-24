@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn to sail, plot a course · Inner Atlas</title>
+  <meta name="description" content="Why a man needs seduction, frame management, a clear presentation and a destination of his own, not just money, to be a captain in the sexual marketplace.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Learn to sail, plot a course · Inner Atlas">
+  <meta property="og:description" content="Why a man needs seduction, frame management, a clear presentation and a destination of his own, not just money, to be a captain in the sexual marketplace.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/learn-to-sail-and-plot-a-course.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/learn-to-sail-and-plot-a-course.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/learn-to-sail-and-plot-a-course.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    .article-aside nav a[aria-current] { color: var(--terracotta); font-weight: 600; }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · captains</p>
+      <h1 id="article-title">Learn to sail, plot a <em>course</em></h1>
+      <p class="article-deck">Having the ship is not enough to be a captain. Everyone is a good sailor when the seas are calm; you also have to know where you are going.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>10 minute read</span>
+        <span>Part 2 of 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">So now we have the vessel, the ship, but that's not enough to be a captain. That just means that you had enough money to construct the vessel. You also have to learn how to sail.</p>
+
+      <h2 id="learn-to-sail">Learn to sail</h2>
+      <p>Now, learning how to sail doesn't simply mean understanding how to make a boat move. A child can make a boat move. There are children who can sit at the helm and guide a boat, especially when the seas are calm. This is really important. Everyone is a good sailor when the seas are calm.</p>
+      <div class="pullquote">Everyone is a good sailor when the seas are calm.</div>
+      <p>So the ability to sail is really the ability to make a ship move in a storm. That's what being a true mariner is. And until somebody has been tested in that way, we actually don't know whether we can trust that captain to get us through the inevitable crises that arise as we make our way through life.</p>
+      <p>So this also requires self-mastery. In order to maintain composure in the midst of a crisis, a person must possess emotional discipline, must possess some forms of competence, must possess some forms of virtue, <strong>must be able to keep a level head when everyone else around him or her is losing theirs.</strong></p>
+
+      <h2 id="seduction">Seduction</h2>
+      <p>Now, with respect to the sexual marketplace, there are two additional things that are absolutely necessary to learn. Otherwise, captains aren't going to have a lot of success. And those are <em>seduction</em> and <em>frame management</em>.</p>
+      <h3>The three phases</h3>
+      <p>Every relationship, whether it lasts for one night or for the rest of your life, has three phases. There's always an <strong>attraction</strong> phase, there's always a <strong>negotiation</strong> phase, and there's always a <strong>maintenance</strong> phase. Even if that gets collapsed into just a few text exchanges or it's drawn out in a courtship that lasts for years, there's always attraction, negotiation and maintenance.</p>
+      <p>So a captain who lacks skill in seduction is unable to competently move an interaction in the direction of a sexual encounter. In which case, what's the point of constructing the boat and learning to sail?</p>
+      <h3>Attraction proxies</h3>
+      <p>This is really, really important, because some of these things are <em>attraction proxies</em>. This is really important to understand, because there's a lot of content online about how to get women. And as they say, a little knowledge is a dangerous thing. We know that, all things being equal, women prefer men with money. If you have two guys and they're exactly the same, and this guy makes 50 grand a year and this guy makes 500,000, why wouldn't a woman choose this man?</p>
+      <p>And so they think: <em>“Well, all I need to do is get money. And once I get money, the women are going to be lining up outside my door.”</em> And that's not really how it works. They might if you're famous, but just having money isn't quite the same.</p>
+      <p>And so sometimes what guys do is they grind for 10 years, 15 years, and they actually succeed in developing some sort of net worth, but <strong>they're still terrible at seduction.</strong> They still don't know how to approach a woman. They don't know how to confidently lead an interaction in the direction of a sexual encounter. And it's almost like they have to start from zero again.</p>
+      <h3>The actor and the doctor</h3>
+      <p>This might be difficult for some of you to understand. A stage actor in New York City can be broke for most of his life, living in subsidised housing in Brooklyn, month to month. And yet in that situation it can be easier for him to attract women than it is for a rich and successful doctor.</p>
+      <p>The point is, the actor has a little stage. This is the importance of being a <em>contextual alpha</em>. Because he's in that little sphere, and he's on the stage, and the lights are on him, and people are looking at him and applauding, and there are the reviews, it's very, very easy to attract women. Whereas the doctor does the hard work to get the doctorate and sets up a successful practice, and only 30 people in the whole world know if he's any good at what he does. And he isn't allowed to talk about what he does, because confidentiality is necessary to the arrangement.</p>
+      <p>The point is, <strong>if you're really good at something, you have to let the world know that you have that skill.</strong> Otherwise, it's like a million dollars in a vault at the bottom of the sea. It's useless to everyone.</p>
+      <div class="pullquote">Otherwise, it's like a million dollars in a vault at the bottom of the sea.</div>
+      <p>So we need to continue to grow our ability to seduce, so that we can take advantage of opportunities when they present themselves.</p>
+
+      <h2 id="frame-management">Frame management</h2>
+      <p>The second thing that's important for captains to learn is frame management. Because once the attraction succeeds, once the negotiation occurs and the passenger actually gets on the ship, you want to be able to go where you want to go. Otherwise, what's the whole point? <strong>You need to be able to maintain authority and direction once the ship leaves the harbour.</strong></p>
+      <p>A lot of people think, because of Disney and Hollywood and romantic tropes, that when the man and the woman get on the boat and they sail off into the sunset, that's the happily ever after. <strong>That's actually just the beginning of the story.</strong> So if you only know how to work up until that point, you're going to be unprepared for what happens once you lose sight of land, which is actually where the real negotiation begins to occur.</p>
+      <p>So captains need seduction and frame management to take advantage of the vessel that they've constructed.</p>
+
+      <h2 id="the-ship">What the ship really is</h2>
+      <p>Being the contextual alpha, having the eyes and the attention, helps. It's also important to understand that, all things being equal, yes, women want high-status, wealthy men. But what is the ship? In the ship analogy, <strong>the ship is an emotionally compelling lifestyle.</strong> That's what's actually most important for a captain to generate, to attract passengers.</p>
+      <h3>Barbie and Ken</h3>
+      <p>So one of the phrases that gets thrown around is that men want the Barbie doll. They want the 36, 24, 36. <strong>Women want all the stuff the Ken doll comes with.</strong> They don't even care about Ken. And that's why Ken comes in all these different flavours. There's cowboy Ken, and there's stockbroker Ken, and there's Malibu Ken, et cetera, et cetera. Because each one of those represents a different possibility. It's a story. It's a fantasy.</p>
+      <div class="pullquote">Women want all the stuff the Ken doll comes with. They don't even care about Ken.</div>
+      <p>Because what a woman sees in a man is: <em>“Okay, the man is there, he's around, but he has the ship. So what can I expect if I secure passage on this ship?”</em> And so you want a woman to be able to see clearly, to fantasise in granularity, what she might hope to expect by coming on your boat.</p>
+      <h3>Musicians in garage bands</h3>
+      <p>And that doesn't necessarily require money. There are actually tons of young guys in garage bands, living in their parents' basements, who are getting laid all the time. Almost all women go through a musician phase. They usually get out of it. But why do they go through it? Because there's a clear fantasy associated with it: <em>“He's kind of edgy. He's a performer. He's sensitive. Maybe he'll write a song about me.”</em> That's emotionally compelling. Even if it might not be in her long-term best interest, she's willing to give it a shot.</p>
+
+      <h2 id="wallpaper">Most men are wallpaper</h2>
+      <p>And so this is why I think it's also really important for captains to very clearly market themselves. <strong>Most men are wallpaper. And the biggest risk as a man is not taking a risk.</strong></p>
+      <p>We should be able to know, more or less, what you're about simply at a glance, by looking at you. Because that's about all the time and effort most people are going to give you anyway. So if you can't make a clear presentation about who you are and what your life is about, most people aren't going to give you much time beyond that. So you need to be able to capture people very clearly, which means you kind of have to paint with broad strokes. Once people get hooked, then they can learn that you're a more nuanced and interesting person, more complex. But in the beginning, that's probably not in your best interest.</p>
+      <h3>Bob the plumber</h3>
+      <p>I mean, think about it. If you needed a plumber in your house and you went on the internet and looked for plumbers near me, and there was a guy who was like, <em>“I'm Bob the plumber,”</em> and there was a guy over here who was like, <em>“I'm George the plumber who also does wedding cakes,”</em> it would be a very strange situation. How could that guy be the best at both being a plumber and making wedding cakes? The guy probably doesn't get business in either one, because he hasn't chosen to specialise.</p>
+      <p>People don't like being put into boxes. I get it. It's uncomfortable. But in terms of business, it's really good for people to say, <em>“Oh, Bob the plumber.”</em> Because when they need a plumber, they're going to immediately associate to Bob. Now, if you work with Bob over time, you might come to learn more about him, and you might actually have a person-to-person relationship with him. But in the beginning, he's just Bob the plumber, and that's how you are going to be to the vast majority of people, if you're anything at all.</p>
+      <p>Because frankly, <strong>most people are just Bob.</strong> And what are you going to do with Bob? You don't know. That doesn't necessarily mean that Bob is useless. I'm sure Bob has his uses, but he hasn't made it very clear to other people what his uses are.</p>
+
+      <h2 id="plot-a-course">Plot a course</h2>
+      <p>So we have build a boat, learn to sail, and the third captain's challenge is to <em>plot a course</em>. Having a ship is not enough to be a captain. Knowing how to sail just makes you a mariner. It just means that you're competent and seaworthy. To be a captain, you need to be able to plot a course, which basically means that <strong>you have the authority to dictate where you go and how you get there.</strong> And that authority needs to be respected and responded to by everyone on board, or else you are not the captain. Whoever is on board who does have that authority is the captain.</p>
+      <h3>The pretext for the journey</h3>
+      <p>So this is also the pretext for the journey. Life is very hard, as many of you already know, and it's bounded on both sides with pain. And to leave the safety of the harbour is an inherent risk. Not all sailors who go out in the morning come back at night. So why go through the trouble? Why take the risk? Why suffer the pain? <strong>You need a personally compelling reason to do so, or else you'll never leave the harbour.</strong> So nominating that destination is the pretext for the journey.</p>
+      <h3>A North Star</h3>
+      <p>It also makes it easier to realign yourself once you inevitably get blown off course because of the tides and the weather and the unexpected events that happen. You need that North Star to sail by. Otherwise, when you're out on the trackless sea, every direction looks good. And in that state, no port is favourable.</p>
+      <div class="pullquote">When you're out on the trackless sea, every direction looks good. And in that state, no port is favourable.</div>
+      <p>So those are the three captain's challenges: build a boat, learn to sail, plot a course. <strong>If you do those three things, congratulations, you are a captain.</strong></p>
+        <a class="back-link" href="what-passengers-check.html" data-home>Next: What passengers check →</a>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#learn-to-sail">Learn to sail</a>
+            <a href="#seduction">Seduction</a>
+            <a href="#frame-management">Frame management</a>
+            <a href="#the-ship">What the ship is</a>
+            <a href="#wallpaper">Most men are wallpaper</a>
+            <a href="#plot-a-course">Plot a course</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>Everyone is a good sailor when the seas are calm.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">The dock series</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Captains and passengers</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home aria-current="page">2. Learn to sail, plot a course</a>
+            <a href="what-passengers-check.html" data-home>3. What passengers check</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonism and competition</a>
+            <a href="the-two-body-problem.html" data-home>5. The two-body problem</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Four strategies on the dock</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · capitani</p>
+      <h1 id="it-article-title">Impara a navigare, traccia la <em>rotta</em></h1>
+      <p class="article-deck">Avere la nave non basta per essere un capitano. Tutti sono bravi marinai quando il mare è calmo; devi anche sapere dove stai andando.</p>
+      <div class="article-meta" aria-label="Informazioni sull&#39;articolo">
+        <span>10 minuti di lettura</span>
+        <span>Parte 2 di 6</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+      <p class="dropcap">Allora, ora abbiamo l'imbarcazione, la nave, ma non basta per essere un capitano. Significa solo che hai avuto abbastanza soldi per costruire l'imbarcazione. Devi anche imparare a navigare.</p>
+
+      <h2 id="it-learn-to-sail">Imparare a navigare</h2>
+      <p>Ora, imparare a navigare non significa semplicemente capire come far muovere una barca. Un bambino sa far muovere una barca. Ci sono bambini che sanno sedersi al timone e guidare una barca, soprattutto quando il mare è calmo. Questo è molto importante. Tutti sono bravi marinai quando il mare è calmo.</p>
+      <div class="pullquote">Tutti sono bravi marinai quando il mare è calmo.</div>
+      <p>Quindi la capacità di navigare è in realtà la capacità di far muovere una nave nella tempesta. È questo essere un vero uomo di mare. E finché qualcuno non è stato messo alla prova in quel modo, non sappiamo davvero se possiamo fidarci di quel capitano per farci superare le crisi inevitabili che arrivano mentre ci facciamo strada nella vita.</p>
+      <p>Quindi questo richiede anche padronanza di sé. Per mantenere la calma nel mezzo di una crisi, una persona deve avere disciplina emotiva, deve avere qualche forma di competenza, deve avere qualche forma di virtù, <strong>deve saper restare lucida quando tutti intorno a lei perdono la testa.</strong></p>
+
+      <h2 id="it-seduction">Seduzione</h2>
+      <p>Ora, per quanto riguarda il mercato sessuale, ci sono altre due cose che è assolutamente necessario imparare. Altrimenti i capitani non avranno molto successo. E sono la <em>seduzione</em> e la <em>gestione del frame </em>.</p>
+      <h3>Le tre fasi</h3>
+      <p>Ogni relazione, che duri una notte o per tutto il resto della tua vita, ha tre fasi. C'è sempre una fase di <strong>attrazione</strong>, c'è sempre una fase di <strong>negoziazione</strong> e c'è sempre una fase di <strong>mantenimento</strong>. Anche se si riduce a pochi messaggi scambiati o si allunga in un corteggiamento che dura anni, ci sono sempre attrazione, negoziazione e mantenimento.</p>
+      <p>Quindi un capitano che non ha abilità nella seduzione non è in grado di portare con competenza un'interazione verso un incontro sessuale. E allora, a cosa serve costruire la barca e imparare a navigare?</p>
+      <h3>Gli indicatori di attrazione</h3>
+      <p>Questo è davvero, davvero importante, perché alcune di queste cose sono <em>indicatori di attrazione</em>. È molto importante capirlo, perché online ci sono moltissimi contenuti su come conquistare le donne. E come si dice, conoscere poco è pericoloso. Sappiamo che, a parità di tutto il resto, le donne preferiscono gli uomini con i soldi. Se hai due ragazzi identici, e questo guadagna 50 mila all'anno e quest'altro 500 mila, perché una donna non dovrebbe scegliere quest'ultimo?</p>
+      <p>E così pensano: <em>«Beh, mi basta fare soldi. E una volta fatti i soldi, le donne faranno la fila davanti alla mia porta.»</em> E non funziona proprio così. Potrebbero farlo se sei famoso, ma avere soltanto i soldi non è proprio la stessa cosa.</p>
+      <p>E così a volte quello che fanno i ragazzi è sgobbare per 10 anni, 15 anni, e riescono davvero a costruirsi un certo patrimonio, ma <strong>nella seduzione sono ancora negati.</strong> Ancora non sanno come avvicinare una donna. Non sanno come condurre con sicurezza un'interazione verso un incontro sessuale. Ed è quasi come se dovessero ricominciare da zero.</p>
+      <h3>L'attore e il medico</h3>
+      <p>Per alcuni di voi potrebbe essere difficile da capire. Un attore di teatro a New York può essere al verde per gran parte della sua vita, vivere in una casa popolare a Brooklyn, tirando avanti di mese in mese. Eppure, in quella situazione, per lui può essere più facile attrarre le donne che per un medico ricco e di successo.</p>
+      <p>Il punto è che l'attore ha un piccolo palco. È l'importanza di essere un <em>alfa di contesto</em>. Poiché è in quel piccolo mondo, ed è sul palco, e le luci sono puntate su di lui, e la gente lo guarda e applaude, e ci sono le recensioni, attrarre le donne è molto, molto facile. Il medico invece fa la fatica di prendere il dottorato e avvia uno studio di successo, e solo 30 persone in tutto il mondo sanno se è bravo in quello che fa. E non gli è permesso parlare di ciò che fa, perché la riservatezza è necessaria a quel tipo di rapporto.</p>
+      <p>Il punto è che <strong>se sei davvero bravo in qualcosa, devi far sapere al mondo che hai quella capacità.</strong> Altrimenti è come un milione di dollari in una cassaforte in fondo al mare. Non serve a nessuno.</p>
+      <div class="pullquote">Altrimenti è come un milione di dollari in una cassaforte in fondo al mare.</div>
+      <p>Quindi dobbiamo continuare a far crescere la nostra capacità di sedurre, così da poter cogliere le occasioni quando si presentano.</p>
+
+      <h2 id="it-frame-management">Gestione del frame</h2>
+      <p>La seconda cosa importante che i capitani devono imparare è la gestione del frame. Perché una volta che l'attrazione funziona, una volta che la negoziazione avviene e la passeggera sale davvero sulla nave, vuoi poter andare dove vuoi andare. Altrimenti, che senso ha? <strong>Devi saper mantenere autorità e direzione una volta che la nave lascia il porto.</strong></p>
+      <p>Molte persone pensano, per colpa di Disney, di Hollywood e dei cliché romantici, che quando l'uomo e la donna salgono sulla barca e salpano verso il tramonto, quello sia il «e vissero felici e contenti». <strong>In realtà è solo l'inizio della storia.</strong> Quindi se sai muoverti solo fino a quel punto, sarai impreparato a ciò che succede quando perdi di vista la terra, che è proprio dove comincia la vera negoziazione.</p>
+      <p>Quindi ai capitani servono seduzione e gestione del frame per sfruttare la nave che hanno costruito.</p>
+
+      <h2 id="it-the-ship">Che cos'è davvero la nave</h2>
+      <p>Essere l'alfa di contesto, avere gli occhi e l'attenzione addosso, aiuta. È anche importante capire che, a parità di tutto il resto, sì, le donne vogliono uomini ricchi e di alto status. Ma che cos'è la nave? Nell'analogia, <strong>la nave è uno stile di vita emotivamente coinvolgente.</strong> È questa la cosa più importante che un capitano deve creare per attrarre passeggere.</p>
+      <h3>Barbie e Ken</h3>
+      <p>Quindi una delle frasi che si sentono dire è che gli uomini vogliono la Barbie. Vogliono il 90, 60, 90. <strong>Le donne vogliono tutta la roba che viene con il Ken.</strong> A loro di Ken non importa nemmeno. Ed è per questo che Ken esiste in tutte queste versioni diverse. C'è Ken cowboy, c'è Ken agente di borsa, c'è Ken di Malibu, eccetera, eccetera. Perché ognuno di questi rappresenta una possibilità diversa. È una storia. È una fantasia.</p>
+      <div class="pullquote">Le donne vogliono tutta la roba che viene con il Ken. A loro di Ken non importa nemmeno.</div>
+      <p>Perché quello che una donna vede in un uomo è: <em>«Ok, l'uomo c'è, è lì, ma ha la nave. Quindi cosa posso aspettarmi se mi assicuro un passaggio su questa nave?»</em> E quindi vuoi che una donna riesca a vedere chiaramente, a fantasticare nei dettagli, su cosa potrebbe sperare di trovare salendo sulla tua barca.</p>
+      <h3>I musicisti delle band da garage</h3>
+      <p>E questo non richiede necessariamente soldi. Ci sono in realtà tantissimi ragazzi giovani nelle band da garage, che vivono nella cantina dei genitori, e che vanno a letto con una ragazza dopo l'altra. Quasi tutte le donne attraversano una fase da musicista. Di solito ne escono. Ma perché ci passano? Perché c'è una fantasia chiara associata a tutto questo: <em>«È un po' trasgressivo. È uno che sta sul palco. È sensibile. Magari scriverà una canzone su di me.»</em> Questo è emotivamente coinvolgente. Anche se potrebbe non essere nel suo interesse a lungo termine, lei è disposta a provarci.</p>
+
+      <h2 id="it-wallpaper">La maggior parte degli uomini è tappezzeria</h2>
+      <p>Ed è per questo che penso sia anche molto importante che i capitani si presentino in modo molto chiaro. <strong>La maggior parte degli uomini è tappezzeria. E il rischio più grande, per un uomo, è non rischiare.</strong></p>
+      <p>Dovremmo riuscire a capire, più o meno, di cosa ti occupi con un solo sguardo, guardandoti. Perché è più o meno tutto il tempo e l'impegno che la maggior parte delle persone ti dedicherà comunque. Quindi se non riesci a presentare con chiarezza chi sei e di cosa è fatta la tua vita, la maggior parte delle persone non ti darà molto tempo oltre a quello. Quindi devi riuscire a catturare le persone in modo molto chiaro, il che significa che devi dipingere a grandi pennellate. Una volta che le persone sono agganciate, possono scoprire che sei una persona più sfumata e interessante, più complessa. Ma all'inizio, probabilmente, non è nel tuo interesse.</p>
+      <h3>Bob l'idraulico</h3>
+      <p>Voglio dire, pensaci. Se ti servisse un idraulico in casa e andassi su internet a cercare «idraulici vicino a me», e ci fosse uno che dice <em>«Sono Bob l'idraulico»</em>, e un altro più in là che dice <em>«Sono George, l'idraulico che fa anche torte nuziali»</em>, sarebbe una situazione molto strana. Come potrebbe quel tizio essere il migliore sia come idraulico sia nel fare torte nuziali? Probabilmente non lavora né con l'una né con l'altra cosa, perché non ha scelto di specializzarsi.</p>
+      <p>Alle persone non piace essere messe in una scatola. Lo capisco. È scomodo. Ma in termini di lavoro, è molto utile che la gente dica: <em>«Ah, Bob l'idraulico.»</em> Perché quando le servirà un idraulico, penserà subito a Bob. Ora, se lavori con Bob nel tempo, potresti arrivare a conoscerlo meglio, e potresti anche avere con lui un rapporto da persona a persona. Ma all'inizio è solo Bob l'idraulico, ed è così che sarai tu per la grande maggioranza delle persone, sempre che tu sia qualcosa.</p>
+      <p>Perché, francamente, <strong>la maggior parte delle persone è solo Bob.</strong> E che ci fai con Bob? Non lo sai. Questo non significa per forza che Bob sia inutile. Sono sicuro che Bob abbia le sue utilità, ma non ha fatto capire molto chiaramente agli altri quali siano.</p>
+
+      <h2 id="it-plot-a-course">Tracciare la rotta</h2>
+      <p>Quindi abbiamo costruire una barca, imparare a navigare, e la terza sfida del capitano è <em>tracciare la rotta</em>. Avere una nave non basta per essere un capitano. Saper navigare fa di te solo un marinaio. Significa solo che sei competente e in grado di tenere il mare. Per essere un capitano devi saper tracciare la rotta, il che in pratica significa che <strong>hai l'autorità di decidere dove andare e come arrivarci.</strong> E quell'autorità deve essere rispettata e seguita da tutti quelli a bordo, altrimenti non sei tu il capitano. Chiunque a bordo abbia davvero quell'autorità è il capitano.</p>
+      <h3>Il motivo del viaggio</h3>
+      <p>Quindi questo è anche il motivo del viaggio. La vita è molto dura, come molti di voi già sanno, ed è delimitata dal dolore da entrambi i lati. E lasciare la sicurezza del porto è di per sé un rischio. Non tutti i marinai che escono al mattino tornano la sera. Allora perché darsi tanta pena? Perché correre il rischio? Perché sopportare il dolore? <strong>Ti serve un motivo personale e coinvolgente per farlo, altrimenti non lascerai mai il porto.</strong> Quindi indicare quella meta è il motivo del viaggio.</p>
+      <h3>Una stella polare</h3>
+      <p>Rende anche più facile rimetterti in linea quando, inevitabilmente, le maree, il tempo e gli imprevisti ti spingono fuori rotta. Ti serve quella stella polare su cui orientarti. Altrimenti, quando sei in mare aperto, dove non ci sono tracce, ogni direzione sembra buona. E in quello stato nessun porto è favorevole.</p>
+      <div class="pullquote">Quando sei in mare aperto, dove non ci sono tracce, ogni direzione sembra buona. E in quello stato nessun porto è favorevole.</div>
+      <p>Quindi queste sono le tre sfide del capitano: costruire una barca, imparare a navigare, tracciare la rotta. <strong>Se fai queste tre cose, congratulazioni, sei un capitano.</strong></p>
+        <a class="back-link" href="what-passengers-check.html" data-home>Prossimo: Cosa controllano i passeggeri →</a>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-learn-to-sail">Imparare a navigare</a>
+            <a href="#it-seduction">Seduzione</a>
+            <a href="#it-frame-management">Gestione del frame</a>
+            <a href="#it-the-ship">Cos'è la nave</a>
+            <a href="#it-wallpaper">Uomini tappezzeria</a>
+            <a href="#it-plot-a-course">Tracciare la rotta</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Tutti sono bravi marinai quando il mare è calmo.</p>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">La serie del molo</p>
+          <nav>
+            <a href="captains-and-passengers.html" data-home>1. Capitani e passeggeri</a>
+            <a href="learn-to-sail-and-plot-a-course.html" data-home aria-current="page">2. Impara a navigare, traccia la rotta</a>
+            <a href="what-passengers-check.html" data-home>3. Cosa controllano i passeggeri</a>
+            <a href="antagonism-and-competition.html" data-home>4. Antagonismo e concorrenza</a>
+            <a href="the-two-body-problem.html" data-home>5. Il problema dei due corpi</a>
+            <a href="four-strategies-on-the-dock.html" data-home>6. Quattro strategie sul molo</a>
+          </nav>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all&#39;Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Learn to sail, plot a course · Inner Atlas",
+              desc: "Why a man needs seduction, frame management, a clear presentation and a destination of his own, not just money, to be a captain in the sexual marketplace." },
+        it: { title: "Impara a navigare, traccia la rotta · Inner Atlas",
+              desc: "Perché a un uomo servono seduzione, gestione del frame, una presentazione chiara e una meta propria, non solo i soldi, per essere un capitano nel mercato sessuale." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
