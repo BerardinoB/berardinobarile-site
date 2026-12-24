@@ -1,0 +1,505 @@
+/* Inner Atlas: the full-page 3D map. Opens over the page from the small map's "Open in 3D"
+   button (or the address #map-3d), lets the visitor turn, zoom and fly through a larger sample of
+   concepts, and shows for each concept a few questions to ask. A question closes the 3D map and
+   is asked in the normal conversation. Drawn on a plain 2D canvas, no 3D library. */
+(() => {
+  "use strict";
+
+  const page = window.AtlasPage;
+  if (!page) return;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, kids = []) => {
+    const node = Object.assign(document.createElement(tag), props);
+    for (const kid of [].concat(kids)) node.append(kid);
+    return node;
+  };
+  const root = $("a3"), canvas = $("a3-canvas"), tip = $("a3-tip"), card = $("a3-card");
+  const openBtn = $("a3-open");
+  if (!root || !canvas || !openBtn) return;
+  const ctx = canvas.getContext("2d");
+  const HASH = "#map-3d";
+  const WORLD = 340;          // layout units (about -1..1) to world units
+  const SIZE = 1.05;          // node radius on screen per unit of perspective scale
+  const T = (k) => page.T(k);
+
+  const view = {
+    data: null, loading: null, open: false, pushed: false,
+    w: 0, h: 0, dpr: 1,
+    yaw: 0.6, pitch: -0.25, dist: 900, target: [0, 0, 0],
+    fly: null,             // camera animation {from, to, t0, ms}
+    spin: true,            // slow turn until the visitor touches the map
+    hover: null, sel: null, group: null, lit: new Set(), litAt: 0,
+    proj: [], order: [],
+    pointers: new Map(), drag: null, raf: null, last: 0,
+  };
+
+  /* ------------------------------------------------------------ data */
+  function load() {
+    if (view.loading) return view.loading;
+    view.loading = fetch("data/atlas3d.json", { cache: "no-cache" })
+      .then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then((data) => {
+        data.nodes.forEach((n, i) => {
+          n.i = i;
+          n.pos = n.p.map((v) => v * WORLD);
+          n.r = 3 + Math.sqrt(n.w) * 1.3;
+          n.nb = new Set();
+        });
+        for (const [a, b] of data.edges) { data.nodes[a].nb.add(b); data.nodes[b].nb.add(a); }
+        data.byName = new Map(data.nodes.map((n) => [n.name.toLowerCase(), n]));
+        // labels shown at rest: only the 30 concepts drawn on by the most talks
+        data.bigW = data.nodes.map((n) => n.w).sort((a, b) => b - a)[Math.min(29, data.nodes.length - 1)];
+        view.data = data;
+        fillSearch();
+        renderLegend();
+        return data;
+      });
+    view.loading.catch(() => { view.loading = null; });
+    return view.loading;
+  }
+
+  const label = (n) => (page.state.lang === "it" && n.it ? n.it : n.name);
+  const about = (n) => (page.state.lang === "it" && n.about_it ? n.about_it : n.about);
+  const colour = (g) => page.colors[g % page.colors.length];
+
+  /* ------------------------------------------------------------ open and close */
+  async function open(fromHash = false) {
+    if (view.open) return;
+    view.open = true;
+    root.hidden = false;
+    document.body.classList.add("a3-on");
+    if (!fromHash) { history.pushState({ a3: 1 }, "", location.pathname + location.search + HASH); view.pushed = true; }
+    $("a3-status").textContent = T("a3Loading");
+    $("a3-status").hidden = false;
+    resize();
+    try {
+      await load();
+      $("a3-status").hidden = true;
+    } catch (_) {
+      $("a3-status").textContent = T("a3Error");
+      return;
+    }
+    if (!view.open) return;
+    lightFromPage();
+    view.spin = !page.reduceMotion;
+    resize();
+    loop();
+    $("a3-close").focus({ preventScroll: true });
+  }
+
+  // Close the 3D map; `then` runs once the page is back (used to ask a question in the chat).
+  function close(then) {
+    if (!view.open) return;
+    if (view.pushed && location.hash === HASH) {
+      view.after = then || null;
+      history.back();      // popstate finishes the close
+      return;
+    }
+    finishClose();
+    if (location.hash === HASH) history.replaceState(null, "", location.pathname + location.search);
+    if (then) setTimeout(then, 0);
+  }
+
+  function finishClose() {
+    view.open = false;
+    view.pushed = false;
+    root.hidden = true;
+    document.body.classList.remove("a3-on");
+    tip.hidden = true;
+    if (view.raf) cancelAnimationFrame(view.raf);
+    view.raf = null;
+    openBtn.focus({ preventScroll: true });
+  }
+
+  window.addEventListener("popstate", () => {
+    if (location.hash === HASH) { open(true); return; }
+    if (view.open) {
+      finishClose();
+      const then = view.after;
+      view.after = null;
+      if (then) setTimeout(then, 0);
+    }
+  });
+
+  function askInChat(question) {
+    close(() => page.askFromElsewhere(question));
+  }
+
+  /* ------------------------------------------------------------ camera */
+  function resize() {
+    const rect = root.getBoundingClientRect();
+    view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    view.w = rect.width; view.h = rect.height;
+    canvas.width = Math.round(view.w * view.dpr);
+    canvas.height = Math.round(view.h * view.dpr);
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    centre();
+    draw();
+  }
+
+  // The point the camera looks at sits in the middle of the free space: left of the concept card
+  // on wide screens, above it on phones.
+  function centre() {
+    view.cx = view.w / 2;
+    view.cy = view.h / 2;
+    if (card.hidden) return;
+    const r = card.getBoundingClientRect(), box = root.getBoundingClientRect();
+    if (view.w > 760) view.cx = Math.max(160, (r.left - box.left) / 2);
+    else view.cy = Math.max(120, (r.top - box.top + 110) / 2);
+  }
+
+  function project(p) {
+    const x0 = p[0] - view.target[0], y0 = p[1] - view.target[1], z0 = p[2] - view.target[2];
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
+    const x1 = x0 * cy - z0 * sy, z1 = x0 * sy + z0 * cy;
+    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const y2 = y0 * cp - z1 * sp, z2 = y0 * sp + z1 * cp;
+    const depth = z2 + view.dist;
+    const f = Math.min(view.w, view.h) * 0.95;
+    const s = depth > 20 ? f / depth : 0;
+    return [view.cx + x1 * s, view.cy + y2 * s, depth, s];
+  }
+
+  function flyTo(n) {
+    const to = { target: n ? n.pos.slice() : [0, 0, 0], dist: n ? 430 : 900 };
+    const from = { target: view.target.slice(), dist: view.dist };
+    if (page.reduceMotion) { view.target = to.target; view.dist = to.dist; draw(); return; }
+    view.fly = { from, to, t0: performance.now(), ms: 900 };
+    loop();
+  }
+
+  function stepFly(t) {
+    const f = view.fly;
+    if (!f) return;
+    let k = Math.min(1, (t - f.t0) / f.ms);
+    k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    for (let i = 0; i < 3; i++) view.target[i] = f.from.target[i] + (f.to.target[i] - f.from.target[i]) * k;
+    view.dist = f.from.dist + (f.to.dist - f.from.dist) * k;
+    if (k >= 1) view.fly = null;
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  function loop() {
+    if (view.raf || !view.open) return;
+    const step = (t) => {
+      view.raf = null;
+      if (!view.open) return;
+      const dt = view.last ? Math.min(64, t - view.last) : 16;
+      view.last = t;
+      if (view.spin && !view.drag && !view.fly) view.yaw += dt * 0.00006;
+      stepFly(t);
+      draw(t);
+      // keep animating while something moves; otherwise redraw only on input
+      if (view.spin || view.fly || view.lit.size || view.sel) view.raf = requestAnimationFrame(step);
+      else view.last = 0;
+    };
+    view.raf = requestAnimationFrame(step);
+  }
+
+  function focusSet() {
+    if (view.sel) return new Set([view.sel.i, ...view.sel.nb]);
+    if (view.hover) return new Set([view.hover.i, ...view.hover.nb]);
+    return null;
+  }
+
+  function draw(t = performance.now()) {
+    const d = view.data;
+    ctx.clearRect(0, 0, view.w, view.h);
+    if (!d || !view.w) return;
+    const P = d.nodes.map((n) => project(n.pos));
+    view.proj = P;
+    const focus = focusSet();
+    const group = view.group;
+    const lit = view.lit;
+    const dmin = view.dist - WORLD * 1.2, dmax = view.dist + WORLD * 1.4;
+    const fog = (depth) => 1 - 0.75 * Math.min(1, Math.max(0, (depth - dmin) / (dmax - dmin)));
+    const quiet = (i) => (focus && !focus.has(i)) || (group !== null && d.nodes[i].g !== group && !(focus && focus.has(i)));
+
+    // links
+    for (const [a, b] of d.edges) {
+      const pa = P[a], pb = P[b];
+      if (!pa[3] || !pb[3]) continue;
+      const hotNode = focus && ((view.sel || view.hover).i === a || (view.sel || view.hover).i === b);
+      const hot = hotNode || lit.has(a) && lit.has(b);
+      const f = fog((pa[2] + pb[2]) / 2);
+      ctx.beginPath();
+      ctx.moveTo(pa[0], pa[1]);
+      ctx.lineTo(pb[0], pb[1]);
+      if (hot) {
+        ctx.strokeStyle = colour(d.nodes[hotNode ? (view.sel || view.hover).i : a].g);
+        ctx.globalAlpha = 0.75 * f + 0.15;
+        ctx.lineWidth = 1.6;
+      } else {
+        ctx.strokeStyle = "#22202b";
+        ctx.globalAlpha = (quiet(a) || quiet(b) ? 0.03 : 0.12) * f;
+        ctx.lineWidth = 1;
+      }
+      ctx.stroke();
+    }
+
+    // nodes, far ones first
+    const order = d.nodes.map((n) => n.i).filter((i) => P[i][3]).sort((x, y) => P[y][2] - P[x][2]);
+    view.order = order;
+    const pulse = page.reduceMotion ? 0.5 : (Math.sin((t - view.litAt) * 0.004) + 1) / 2;
+    for (const i of order) {
+      const n = d.nodes[i], [x, y, depth, s] = P[i];
+      const r = Math.max(1.5, n.r * s * SIZE);
+      const f = fog(depth);
+      const c = colour(n.g);
+      if (lit.has(i)) {
+        ctx.globalAlpha = (0.16 + 0.14 * pulse) * f;
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.arc(x, y, r + 7 + 5 * pulse, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = (quiet(i) ? 0.18 : 1) * f;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = view.sel && view.sel.i === i ? "#22202b" : "#fbf8f2";
+      ctx.lineWidth = view.sel && view.sel.i === i ? 2.4 : 1.2;
+      ctx.stroke();
+    }
+
+    // labels: the important ones first, never two on top of each other
+    const want = [];
+    for (const i of order) {
+      const n = d.nodes[i];
+      const important = (view.sel && view.sel.i === i) || (view.hover && view.hover.i === i);
+      const near = focus && focus.has(i);
+      const big = n.w >= d.bigW && !focus && group === null && fog(P[i][2]) > 0.5;
+      const inGroup = group !== null && n.g === group && !focus && n.w >= 7;
+      if (important || near || lit.has(i) || big || inGroup) want.push([i, important ? 3 : lit.has(i) || near ? 2 : 1]);
+    }
+    want.sort((a, b) => b[1] - a[1] || P[a[0]][2] - P[b[0]][2]);
+    const boxes = [];
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (const [i, rank] of want) {
+      const n = d.nodes[i], [x, y, depth, s] = P[i];
+      const size = rank === 3 ? 17 : rank === 2 ? 13.5 : 12.5;
+      ctx.font = `italic ${rank === 3 ? 500 : 400} ${size}px Fraunces, Georgia, serif`;
+      const text = label(n);
+      const tw = ctx.measureText(text).width;
+      const ty = y + Math.max(1.5, n.r * s * SIZE) + 4;
+      const box = [x - tw / 2 - 3, ty - 1, x + tw / 2 + 3, ty + size + 2];
+      if (rank < 3 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      boxes.push(box);
+      ctx.globalAlpha = rank === 3 ? 1 : 0.9 * fog(depth) + 0.1;
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(243,237,226,.94)"; ctx.lineJoin = "round";
+      ctx.strokeText(text, x, ty);
+      ctx.fillStyle = "#22202b";
+      ctx.fillText(text, x, ty);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ------------------------------------------------------------ picking and the concept card */
+  function pick(x, y) {
+    const d = view.data;
+    if (!d) return null;
+    let best = null;
+    for (let k = view.order.length - 1; k >= 0; k--) {  // nearest to the camera first
+      const i = view.order[k], [px, py, , s] = view.proj[i];
+      const r = Math.max(1.5, d.nodes[i].r * s * SIZE) + 7;
+      if (Math.hypot(px - x, py - y) <= r) { best = d.nodes[i]; break; }
+    }
+    return best;
+  }
+
+  function select(n, fly = true) {
+    view.sel = n;
+    view.spin = false;
+    if (fly) flyTo(n);
+    renderCard();
+    draw();
+    loop();
+  }
+
+  function renderCard() {
+    const n = view.sel;
+    if (!n) { card.hidden = true; card.replaceChildren(); centre(); return; }
+    const d = view.data;
+    const topic = page.topicName(n.g);
+    const qs = (n.q && (n.q[page.state.lang] || n.q.en)) || [];
+    const kids = [
+      el("button", { type: "button", className: "a3-card-x", ariaLabel: T("a3CardClose"), textContent: "×",
+                     onclick: () => { select(null, false); flyTo(null); } }),
+      el("p", { className: "a3-terr" }, [el("i", { style: `background:${colour(n.g)}` }), topic]),
+      el("h3", { textContent: label(n) }),
+      el("p", { className: "a3-about", textContent: about(n) || "" }),
+      el("p", { className: "a3-label", textContent: T("a3Ask") }),
+    ];
+    const list = el("ul", { className: "a3-questions" });
+    for (const q of qs) {
+      list.append(el("li", {}, el("button", { type: "button", textContent: q, onclick: () => askInChat(q) })));
+    }
+    list.append(el("li", {}, el("button", { type: "button", className: "plain", textContent: T("tellMe")(label(n)),
+                                            onclick: () => askInChat(T("tellMe")(label(n))) })));
+    kids.push(list);
+    const nb = [...n.nb].map((i) => d.nodes[i]).sort((a, b) => b.w - a.w);
+    if (nb.length) {
+      kids.push(el("p", { className: "a3-label", textContent: T("a3Linked") }));
+      const chips = el("div", { className: "a3-links" });
+      for (const m of nb) {
+        chips.append(el("button", { type: "button", className: "chip", onclick: () => select(m) },
+                        [el("i", { style: `background:${colour(m.g)}` }), label(m)]));
+      }
+      kids.push(chips);
+    }
+    card.replaceChildren(...kids);
+    card.hidden = false;
+    card.scrollTop = 0;
+    centre();
+  }
+
+  function showTip(n, x, y) {
+    if (!n || view.sel === n) { tip.hidden = true; return; }
+    tip.replaceChildren(el("strong", { textContent: label(n) }), el("span", { textContent: about(n) || "" }));
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.min(Math.max(8, x + 14), view.w - tw - 8) + "px";
+    tip.style.top = (y + 18 + th > view.h ? y - th - 12 : y + 18) + "px";
+  }
+
+  /* ------------------------------------------------------------ input */
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    view.pointers.set(e.pointerId, local(e));
+    const [x, y] = local(e);
+    view.drag = { x, y, x0: x, y0: y, yaw: view.yaw, pitch: view.pitch, moved: false,
+                  pinch: view.pointers.size === 2 ? pinchDist() : 0, dist: view.dist };
+    view.spin = false;
+    view.fly = null;
+  });
+  function pinchDist() {
+    const [a, b] = [...view.pointers.values()];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+  canvas.addEventListener("pointermove", (e) => {
+    const [x, y] = local(e);
+    if (view.pointers.has(e.pointerId)) view.pointers.set(e.pointerId, [x, y]);
+    const g = view.drag;
+    if (g) {
+      if (view.pointers.size === 2) {
+        const pd = pinchDist();
+        if (!g.pinch) { g.pinch = pd; g.dist = view.dist; }
+        view.dist = clampDist(g.dist * g.pinch / Math.max(20, pd));
+        g.moved = true;
+      } else {
+        const dx = x - g.x0, dy = y - g.y0;
+        if (Math.hypot(dx, dy) > 4) g.moved = true;
+        view.yaw = g.yaw + dx * 0.006;
+        view.pitch = Math.max(-1.45, Math.min(1.45, g.pitch + dy * 0.006));
+      }
+      tip.hidden = true;
+      draw();
+      return;
+    }
+    const n = pick(x, y);
+    canvas.style.cursor = n ? "pointer" : "grab";
+    if (n !== view.hover) { view.hover = n; draw(); }
+    showTip(n, x, y);
+  });
+  const endPointer = (e) => {
+    const g = view.drag;
+    view.pointers.delete(e.pointerId);
+    if (!g) return;
+    if (view.pointers.size === 0) {
+      view.drag = null;
+      if (!g.moved && e.type === "pointerup") {
+        const [x, y] = local(e);
+        const n = pick(x, y);
+        tip.hidden = true;
+        if (n) select(n);
+        else if (view.sel) { select(null, false); }
+      }
+      draw();
+    } else {
+      // one finger left after a pinch: continue as a turn from here
+      const [x, y] = [...view.pointers.values()][0];
+      view.drag = { x, y, x0: x, y0: y, yaw: view.yaw, pitch: view.pitch, moved: true, pinch: 0, dist: view.dist };
+    }
+  };
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", () => { if (!view.drag) { view.hover = null; tip.hidden = true; draw(); } });
+  const clampDist = (v) => Math.max(140, Math.min(2200, v));
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    view.spin = false;
+    view.fly = null;
+    view.dist = clampDist(view.dist * Math.exp(e.deltaY * 0.0012));
+    draw();
+  }, { passive: false });
+
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); if (view.sel) { select(null, false); flyTo(null); } else close(); return; }
+    if (e.target.closest("input, button")) return;
+    const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (k) { e.preventDefault(); view.spin = false; view.yaw += k[0]; view.pitch = Math.max(-1.45, Math.min(1.45, view.pitch + k[1])); draw(); }
+    if (e.key === "+" || e.key === "=") { view.dist = clampDist(view.dist / 1.15); draw(); }
+    if (e.key === "-") { view.dist = clampDist(view.dist * 1.15); draw(); }
+  });
+  // keep keyboard focus inside the dialog
+  root.addEventListener("focusout", () => setTimeout(() => {
+    if (view.open && !root.contains(document.activeElement)) $("a3-close").focus({ preventScroll: true });
+  }, 0));
+
+  /* ------------------------------------------------------------ search, legend, buttons */
+  function fillSearch() {
+    const dl = $("a3-names");
+    dl.replaceChildren(...view.data.nodes.map((n) => label(n))
+      .sort((a, b) => a.localeCompare(b, page.state.lang))
+      .map((s) => el("option", { value: s })));
+  }
+  $("a3-search").addEventListener("change", (e) => {
+    const v = e.target.value.trim().toLowerCase();
+    if (!v || !view.data) return;
+    const n = view.data.nodes.find((m) => label(m).toLowerCase() === v)
+      || view.data.nodes.find((m) => label(m).toLowerCase().includes(v));
+    if (n) { select(n); e.target.value = ""; e.target.blur(); }
+  });
+
+  function renderLegend() {
+    const ul = $("a3-legend");
+    ul.replaceChildren();
+    if (!view.data) return;
+    const used = new Set(view.data.nodes.map((n) => n.g));
+    [...used].sort((a, b) => a - b).forEach((g) => {
+      const b = el("button", { type: "button" }, [el("i", { style: `background:${colour(g)}` }), page.topicName(g)]);
+      b.setAttribute("aria-pressed", String(view.group === g));
+      b.addEventListener("click", () => {
+        view.group = view.group === g ? null : g;
+        renderLegend();
+        draw();
+      });
+      ul.append(el("li", {}, b));
+    });
+  }
+
+  function lightFromPage() {
+    const names = page.litConcepts();
+    view.lit = new Set(names.map((s) => view.data.byName.get(s.toLowerCase())).filter(Boolean).map((n) => n.i));
+    view.litAt = performance.now();
+  }
+
+  openBtn.addEventListener("click", () => open());
+  $("a3-close").addEventListener("click", () => close());
+  $("a3-reset").addEventListener("click", () => {
+    view.group = null;
+    renderLegend();
+    select(null, false);
+    flyTo(null);
+    view.yaw = 0.6; view.pitch = -0.25;
+  });
+  new ResizeObserver(() => { if (view.open) resize(); }).observe(root);
+  page.onLang(() => {
+    if (!view.data) return;
+    fillSearch();
+    renderLegend();
+    renderCard();
+    draw();
+  });
+  if (location.hash === HASH) open(true);
+})();

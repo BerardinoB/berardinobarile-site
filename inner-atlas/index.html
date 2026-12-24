@@ -119,6 +119,10 @@
             <h2 id="map-title" data-i18n="mapTitle">The map of ideas</h2>
             <p class="sub" data-i18n="mapSub">A sample of the most connected concepts, coloured by territory. Tap one to ask about it; when an answer uses one of them, it lights up.</p>
           </div>
+          <button class="btn small ghost a3-open" id="a3-open" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="a3Open">Open in 3D</span>
+          </button>
         </div>
         <div class="map-wrap" id="map-wrap">
           <canvas id="map" role="img" data-i18n-aria="mapAria" aria-label="A map of connected psychology concepts. Use the concept list below to ask about one."></canvas>
@@ -172,9 +176,33 @@
     <p class="muted" data-i18n="footNote">Ideas are general information. They describe tendencies, not rules about any one person.</p>
   </footer>
 
+  <div class="a3" id="a3" hidden role="dialog" aria-modal="true" aria-labelledby="a3-title">
+    <canvas id="a3-canvas" data-i18n-aria="a3CanvasAria" aria-label="A 3D map of connected psychology concepts. Use the search box to find one."></canvas>
+    <div class="a3-top">
+      <div class="a3-head">
+        <h2 id="a3-title" data-i18n="a3Title">The map of ideas in 3D</h2>
+        <p class="a3-hint" data-i18n="a3Hint">Drag to turn, scroll or pinch to zoom, click a concept to see its links and questions to ask.</p>
+      </div>
+      <div class="a3-tools">
+        <label for="a3-search" class="visually-hidden" data-i18n="a3Search">Find a concept</label>
+        <input id="a3-search" type="search" list="a3-names" autocomplete="off" data-i18n-placeholder="a3Search" placeholder="Find a concept">
+        <datalist id="a3-names"></datalist>
+        <button class="btn small ghost" id="a3-reset" type="button" data-i18n="a3Reset">Re-centre</button>
+        <button class="a3-close" id="a3-close" type="button" data-i18n-aria="a3Close" aria-label="Close the 3D map and go back to the conversation">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="a3-status" id="a3-status" role="status" hidden></p>
+    <ul class="a3-legend" id="a3-legend" data-i18n-aria="legendAria" aria-label="Territories"></ul>
+    <aside class="a3-card" id="a3-card" hidden aria-live="polite"></aside>
+    <div class="tip a3-tip" id="a3-tip" role="tooltip" hidden></div>
+  </div>
+
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="voice.js"></script>
+  <script src="atlas3d.js"></script>
 </body>
 </html>

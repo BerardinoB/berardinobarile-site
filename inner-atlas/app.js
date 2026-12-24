@@ -226,6 +226,7 @@
       if (reduceMotion) this.draw();
     },
     light(names) {
+      state.litNames = names.slice();  // the 3D map lights the same concepts when it opens
       this.lit = new Set(names.map((s) => state.nodeByName.get(s.toLowerCase())).filter(Boolean).map((n) => n.i));
       this.litAt = performance.now();
       this.draw();
@@ -571,6 +572,11 @@
     T,
     reduceMotion,
     ask,
+    // for atlas3d.js: ask from the 3D map (scrolls to the conversation), colours and territory names
+    askFromElsewhere: (question) => askFromElsewhere(question),
+    colors: COLORS,
+    topicName: (g) => (state.atlas && state.atlas.topics[g] ? topicText(state.atlas.topics[g]).name : ""),
+    litConcepts: () => state.litNames || [],
     checkOnline: checkHealth,
     light: (concepts) => MapView.light(concepts || []),
     onLang: (fn) => { langListeners.push(fn); },
