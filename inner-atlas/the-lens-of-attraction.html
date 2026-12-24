@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The lens of attraction · Inner Atlas</title>
+  <meta name="description" content="Why the same behaviour can look charming at first and unbearable six months later: attraction works like a lens, and keeping it high comes first.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="The lens of attraction · Inner Atlas">
+  <meta property="og:description" content="The same behaviour is perceived in radically different ways depending on the tint of the lens of attraction.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/the-lens-of-attraction.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/the-lens-of-attraction.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/the-lens-of-attraction.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Relationships · attraction</p>
+      <h1 id="article-title">The lens of <em>attraction</em></h1>
+      <p class="article-deck">The same behaviour can look charming one month and unbearable six months later. Often what changed is not the man, but how attracted she is to him, because attraction tints everything she sees.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>5 minute read</span>
+        <span>The ideas of one talk</span>
+        <span>Kept close to the original</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Have you ever seen those glasses that change with the light? Indoors they look like ordinary lenses, and outside they turn into dark sunglasses. A similar lens, one that adapts to conditions, exists in the minds of women. It does not cover her eyes; it covers her mind's eye, and everything she perceives passes through it. This is the lens of attraction, and a man who wants peaceful, satisfying relationships with women needs to understand it.</p>
+        <h2 id="lens">How the lens works</h2>
+        <p>The lens matters because the same behaviour will be seen in radically different ways depending on its current tint.</p>
+        <p>High attraction goes with the emotion of <strong>desire</strong>. Low attraction goes with the emotion of <strong>disgust</strong>. Desire and disgust sit on the same axis. So when a woman's attraction is high, she sees your behaviour in a positive, generous and admiring light. When it is low, she sees it in a negative, critical and disparaging light, even when what she sees is exactly the same behaviour.</p>
+        <div class="pullquote">The same behaviour is perceived in radically different ways depending on the tint of her lens of attraction.</div>
+        <p>The upshot: if a man wants a peaceful, satisfying relationship with a woman, his number one priority must be to keep her attraction at a very high level. This comes before everything else, because when attraction starts to decline, problems arrive hard and fast.</p>
+        <h2 id="cost">The good news and the bad news</h2>
+        <p>The good news is that maintaining attraction does not cost that much. Don't believe people who say you need to be a millionaire with a six-pack. It mostly takes <strong>time and effort</strong>, not necessarily money or a six-foot stature.</p>
+        <p>The bad news is that it is a constantly evolving, never-ending task. There is nothing you can do once that keeps a woman's attraction at a permanent level. It never ends. But fighting this one battle can spare you dozens of more costly and painful conflicts.</p>
+        <h2 id="high-low">High attraction, low attraction</h2>
+        <p>A woman with very high attraction, a ten out of ten, is <em>ride or die</em>. She will break the rules and be up for anything; she will forgive things she would never forgive in someone else and find a way to blame anyone but you. She shows up, makes the effort and fights for the relationship, and a woman who is fighting for you is not leaving.</p>
+        <p>A woman with low attraction is the opposite. She complains, she nags, she compares you unfavourably with her friends' partners. Everything you do is wrong in some way and nothing is ever good enough. The harder you try, the less she likes it, because each attempt gives her more material to feel disgusted by. She becomes flaky, disrespectful and disloyal, and in the end she leaves and feels entirely justified in doing so.</p>
+        <div class="callout">
+          <h3>Two ends of one axis</h3>
+          <p>High attraction: desire, generosity, loyalty, effort for the relationship. Low attraction: disgust, criticism, comparison, disloyalty and, finally, leaving.</p>
+        </div>
+        <h2 id="examples">What fell in love with is what drives her crazy</h2>
+        <p>It is often said that the things people fall in love with are the same things that drive them crazy once the relationship is established. Why? It cannot be that the trait itself changed. People don't change much, and when they do it is slow and gradual. So assume the man is largely the same across those months.</p>
+        <p>What changed is that her attraction dipped. The behaviour that was once one of his more charming qualities is now a toxic trait she cannot stand.</p>
+        <table class="comparison">
+          <thead>
+            <tr><th>Trait</th><th>At the beginning</th><th>Six months later</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Humour</th><td class="healthy">"You're so light-hearted and easy to get along with. You make me laugh so much."</td><td class="warning">"Is everything a joke to you? No one's laughing. Have you talked to your therapist about this?"</td></tr>
+            <tr><th>Ambition</th><td class="healthy">"He's such a hard worker. When he wants something he doesn't stop until he gets it. His focus is so sexy."</td><td class="warning">"All he cares about is work. I ate alone again last night. I think he's overcompensating for low self-esteem."</td></tr>
+            <tr><th>Sensitivity</th><td class="healthy">"I love how sensitive you are. You can actually express your emotions. How refreshing."</td><td class="warning">"It's not you, it's me. Any girl would be lucky to have you. I hope you find the love you deserve."</td></tr>
+          </tbody>
+        </table>
+        <p>At the beginning she is attracted. Six months later, for whatever reason, she is not.</p>
+        <h2 id="what-to-change">What to change instead</h2>
+        <p>Avoiding undue criticism of your personality or lifestyle is not about doing the right thing, or even a different thing. As the examples show, the same thing can be a positive and a negative to the same woman. It is about her level of attraction to you.</p>
+        <div class="pullquote">You probably don't need to change the behaviour she has taken issue with, as much as the behaviours that are lowering her attraction.</div>
+        <p>Change those, and the other thing suddenly won't be much of a problem.</p>
+        <p>Spending time, energy and money to increase and maintain your attractiveness is the single greatest return on investment in a man's relationships with women, and every man can be more attractive than he is now. The mission: learn the principles of attraction, put them into practice in your relationships, and never take your foot off the gas.</p>
+        <div class="reflection">
+          <h3>Does it fit your experience?</h3>
+          <ul>
+            <li>Think of a criticism you keep hearing. Was the same trait once praised?</li>
+            <li>What has changed in the time and effort you put into being attractive since then?</li>
+            <li>Which behaviours might be lowering attraction, as opposed to the one being criticised?</li>
+          </ul>
+        </div>
+        <p class="article-footnote"><strong>Inner Atlas note:</strong> This page sets out the ideas of one talk as faithfully as possible, without the speaker's personal remarks or advertising, and with one crude example softened. The talk speaks to men about women; its claims about how women perceive partners are its own generalisations, not facts about any individual, and criticism in a relationship can have causes other than attraction.</p>
+      </article>
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#lens">How the lens works</a>
+            <a href="#cost">Good news, bad news</a>
+            <a href="#high-low">High and low attraction</a>
+            <a href="#examples">Same trait, two readings</a>
+            <a href="#what-to-change">What to change instead</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>The same behaviour can be charming or unbearable. What decides it is her level of attraction.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Relazioni · attrazione</p>
+      <h1 id="it-article-title">La lente dell'<em>attrazione</em></h1>
+      <p class="article-deck">Lo stesso comportamento può sembrare affascinante un mese e insopportabile sei mesi dopo. Spesso non è cambiato l'uomo, ma quanto lei è attratta da lui, perché l'attrazione dà il suo colore a tutto ciò che vede.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>5 minuti di lettura</span>
+        <span>Le idee di un intervento</span>
+        <span>Vicino all'originale</span>
+      </div>
+    </section>
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Hai presente quegli occhiali che cambiano con la luce? Al chiuso sembrano lenti normali, all'aperto diventano occhiali da sole scuri. Una lente simile, che si adatta alle condizioni, esiste nella mente delle donne. Non copre i suoi occhi, copre il suo sguardo interiore, e tutto ciò che percepisce passa attraverso di essa. È la lente dell'attrazione, e un uomo che vuole relazioni serene e appaganti con le donne deve capirla.</p>
+        <h2 id="it-lens">Come funziona la lente</h2>
+        <p>La lente conta perché lo stesso comportamento viene percepito in modi radicalmente diversi a seconda del suo colore del momento.</p>
+        <p>Un'attrazione alta va insieme all'emozione del <strong>desiderio</strong>. Un'attrazione bassa va insieme all'emozione del <strong>disgusto</strong>. Desiderio e disgusto stanno sullo stesso asse. Così, quando l'attrazione di una donna è alta, lei vede il tuo comportamento in una luce positiva, generosa e piena di ammirazione. Quando è bassa, lo vede in una luce negativa, critica e sprezzante, anche quando ciò che vede è esattamente lo stesso comportamento.</p>
+        <div class="pullquote">Lo stesso comportamento viene percepito in modi radicalmente diversi a seconda del colore della sua lente dell'attrazione.</div>
+        <p>La conseguenza: se un uomo vuole una relazione serena e appagante con una donna, la sua prima priorità deve essere mantenere molto alta la sua attrazione. Viene prima di tutto il resto, perché quando l'attrazione comincia a calare i problemi arrivano in fretta e con forza.</p>
+        <h2 id="it-cost">La buona e la cattiva notizia</h2>
+        <p>La buona notizia è che mantenere l'attrazione non costa poi così tanto. Non credere a chi dice che devi essere milionario e avere gli addominali scolpiti. Servono soprattutto <strong>tempo e impegno</strong>, non necessariamente soldi o un metro e ottanta di altezza.</p>
+        <p>La cattiva notizia è che si tratta di un compito che cambia di continuo e non finisce mai. Non c'è nulla che tu possa fare una volta sola per mantenere l'attrazione di una donna a un livello permanente. Non finisce mai. Ma combattere questa sola battaglia può risparmiarti decine di conflitti più costosi e dolorosi.</p>
+        <h2 id="it-high-low">Attrazione alta, attrazione bassa</h2>
+        <p>Una donna con un'attrazione altissima, un dieci su dieci, è con te <em>nella buona e nella cattiva sorte</em>. Infrange le regole ed è pronta a tutto; perdona cose che non perdonerebbe mai a un altro e trova il modo di dare la colpa a chiunque tranne che a te. Si presenta, si impegna e lotta per la relazione, e una donna che lotta per te non se ne va.</p>
+        <p>Una donna con un'attrazione bassa è l'opposto. Si lamenta, brontola, ti paragona in peggio ai compagni delle amiche. Tutto ciò che fai è sbagliato in qualche modo e niente è mai abbastanza. Più ci provi, meno le piace, perché ogni tentativo le dà altro materiale per provare disgusto. Diventa inaffidabile, irrispettosa e sleale, e alla fine se ne va sentendosi del tutto giustificata.</p>
+        <div class="callout">
+          <h3>Due estremi dello stesso asse</h3>
+          <p>Attrazione alta: desiderio, generosità, lealtà, impegno per la relazione. Attrazione bassa: disgusto, critiche, paragoni, slealtà e, alla fine, l'addio.</p>
+        </div>
+        <h2 id="it-examples">Ciò che l'ha fatta innamorare è ciò che la fa impazzire</h2>
+        <p>Si dice spesso che le cose di cui ci si innamora sono le stesse che fanno impazzire una volta che la relazione è avviata. Perché? Non può essere cambiato il tratto in sé. Le persone non cambiano molto, e quando lo fanno è un processo lento e graduale. Quindi supponiamo che l'uomo sia rimasto più o meno lo stesso in quei mesi.</p>
+        <p>Ciò che è cambiato è che la sua attrazione è calata. Il comportamento che un tempo era uno dei suoi lati più affascinanti ora è un difetto tossico che lei non sopporta.</p>
+        <table class="comparison">
+          <thead>
+            <tr><th>Tratto</th><th>All'inizio</th><th>Sei mesi dopo</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Umorismo</th><td class="healthy">«Sei così spensierato e facile da prendere. Mi fai ridere tantissimo.»</td><td class="warning">«Per te è tutto uno scherzo? Non ride nessuno. Ne hai parlato con il tuo terapeuta?»</td></tr>
+            <tr><th>Ambizione</th><td class="healthy">«Lavora sodo. Quando vuole qualcosa non si ferma finché non l'ottiene. La sua concentrazione è così sexy.»</td><td class="warning">«Gli importa solo del lavoro. Anche ieri sera ho cenato da sola. Secondo me compensa una scarsa autostima.»</td></tr>
+            <tr><th>Sensibilità</th><td class="healthy">«Adoro quanto sei sensibile. Riesci davvero a esprimere le tue emozioni. Che novità.»</td><td class="warning">«Non sei tu, sono io. Qualsiasi ragazza sarebbe fortunata ad averti. Spero tu trovi l'amore che meriti.»</td></tr>
+          </tbody>
+        </table>
+        <p>All'inizio lei è attratta. Sei mesi dopo, per qualunque motivo, non lo è più.</p>
+        <h2 id="it-what-to-change">Cosa cambiare davvero</h2>
+        <p>Evitare critiche ingiuste alla tua personalità o al tuo stile di vita non significa fare la cosa giusta, né fare una cosa diversa. Come mostrano gli esempi, la stessa cosa può essere un pregio e un difetto per la stessa donna. Conta il suo livello di attrazione per te.</p>
+        <div class="pullquote">Probabilmente non devi cambiare il comportamento che lei critica, quanto i comportamenti che stanno abbassando la sua attrazione.</div>
+        <p>Cambia quelli, e l'altra cosa di colpo non sarà più un gran problema.</p>
+        <p>Investire tempo, energia e denaro per aumentare e mantenere la propria attrattiva è il miglior ritorno sull'investimento nelle relazioni di un uomo con le donne, e ogni uomo può essere più attraente di quanto sia oggi. La missione: imparare i principi dell'attrazione, metterli in pratica nelle proprie relazioni e non togliere mai il piede dall'acceleratore.</p>
+        <div class="reflection">
+          <h3>Corrisponde alla tua esperienza?</h3>
+          <ul>
+            <li>Pensa a una critica che senti spesso. Lo stesso tratto un tempo veniva lodato?</li>
+            <li>Da allora, cosa è cambiato nel tempo e nell'impegno che dedichi a essere attraente?</li>
+            <li>Quali comportamenti potrebbero abbassare l'attrazione, al di là di quello criticato?</li>
+          </ul>
+        </div>
+        <p class="article-footnote"><strong>Nota dell'Inner Atlas:</strong> questa pagina riporta le idee di un intervento nel modo più fedele possibile, senza le osservazioni personali di chi parla e senza pubblicità, e con un esempio volgare attenuato. L'intervento si rivolge agli uomini e parla delle donne; le sue affermazioni su come le donne percepiscono il partner sono sue generalizzazioni, non fatti su una singola persona, e le critiche in una relazione possono avere cause diverse dall'attrazione.</p>
+      </article>
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-lens">Come funziona la lente</a>
+            <a href="#it-cost">Buona e cattiva notizia</a>
+            <a href="#it-high-low">Attrazione alta e bassa</a>
+            <a href="#it-examples">Stesso tratto, due letture</a>
+            <a href="#it-what-to-change">Cosa cambiare davvero</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Lo stesso comportamento può essere affascinante o insopportabile. A deciderlo è il suo livello di attrazione.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "The lens of attraction · Inner Atlas",
+              desc: "Why the same behaviour can look charming at first and unbearable six months later: attraction works like a lens, and keeping it high comes first." },
+        it: { title: "La lente dell'attrazione · Inner Atlas",
+              desc: "Perché lo stesso comportamento può sembrare affascinante all'inizio e insopportabile sei mesi dopo: l'attrazione funziona come una lente, e mantenerla alta viene prima di tutto." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
