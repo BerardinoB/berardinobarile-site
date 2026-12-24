@@ -6,7 +6,11 @@
   "use strict";
 
   const page = window.AtlasPage;
-  if (!page) return;
+  if (!page || !page.colors || !page.askFromElsewhere) {  // an older cached app.js: no 3D map yet
+    const b = document.getElementById("a3-open");
+    if (b) b.hidden = true;
+    return;
+  }
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, kids = []) => {
     const node = Object.assign(document.createElement(tag), props);
