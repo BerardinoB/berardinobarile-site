@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How Fast Can a Model Run on Your Hardware? - Berardino Barile</title>
+<meta name="description" content="Memory, bandwidth and compute: the napkin math that tells you how fast an AI model runs on your own computer." />
+<meta name="theme-color" content="#060d11" />
+<link rel="canonical" href="https://berardinobarile.it/blog/how-fast-can-a-model-run.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Berardino Barile" />
+<meta property="og:title" content="How Fast Can a Model Run on Your Hardware?" />
+<meta property="og:description" content="Memory, bandwidth and compute: the napkin math that tells you how fast an AI model runs on your own computer." />
+<meta property="og:url" content="https://berardinobarile.it/blog/how-fast-can-a-model-run.html" />
+<meta property="og:image" content="https://berardinobarile.it/assets/profile.jpg" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="/assets/logo-280.png" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('bnormal-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<style>
+/* ---------- tokens (same as berardinobarile.it) ---------- */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --grad: linear-gradient(120deg, #0a9396 0%, #e9d8a6 55%, #f4a261 100%);
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060d11; --bg-2: #0a161b;
+  --surface: rgba(14, 32, 39, 0.62); --surface-solid: #0e2027; --surface-hover: rgba(18, 42, 51, 0.78);
+  --border: rgba(148, 210, 189, 0.12); --border-strong: rgba(148, 210, 189, 0.24);
+  --text: #e7f0f1; --muted: #9db3b8;
+  --teal-bright: #0a9396; --mint: #94d2bd; --gold: #e9d8a6; --orange: #f4a261; --red: #ff8a80;
+  --link: #94d2bd;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 42px -10px rgba(10, 147, 150, 0.6);
+  --header-bg: rgba(6, 13, 17, 0.72);
+  --chip-bg: rgba(148, 210, 189, 0.08); --chip-border: rgba(148, 210, 189, 0.2);
+  --net-node: #94d2bd; --net-line: rgba(148, 210, 189, 0.22); --net-pulse: #f4a261;
+  --hero-glow: rgba(0, 95, 115, 0.55);
+  --aurora-1: #0a9396; --aurora-2: #e9d8a6; --aurora-3: #005f73;
+  --track: rgba(148, 210, 189, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8ef; --bg-2: #f3eedf;
+  --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(255, 255, 255, 0.96);
+  --border: rgba(0, 95, 115, 0.14); --border-strong: rgba(0, 95, 115, 0.28);
+  --text: #0b2a33; --muted: #4a6670;
+  --teal-bright: #0a7f8c; --mint: #2a8f80; --gold: #8a6d1a; --orange: #b85c1c; --red: #c0392b;
+  --link: #005f73;
+  --shadow: 0 10px 30px -14px rgba(0, 60, 70, 0.25);
+  --shadow-hover: 0 24px 50px -18px rgba(0, 60, 70, 0.35), 0 0 36px -12px rgba(10, 127, 140, 0.45);
+  --header-bg: rgba(251, 248, 239, 0.78);
+  --chip-bg: rgba(0, 95, 115, 0.06); --chip-border: rgba(0, 95, 115, 0.18);
+  --net-node: #005f73; --net-line: rgba(0, 95, 115, 0.2); --net-pulse: #e07a2f;
+  --hero-glow: rgba(10, 147, 150, 0.22);
+  --aurora-1: #0a9396; --aurora-2: #f4a261; --aurora-3: #94d2bd;
+  --track: rgba(0, 95, 115, 0.08);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+       background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .4s ease, color .4s ease; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+p { margin: 0 0 1.1em; }
+a { color: var(--link); text-decoration: none; transition: color .25s ease; }
+a:hover { color: var(--orange); }
+canvas, svg, img { display: block; max-width: 100%; }
+strong { color: var(--text); }
+.hl { color: var(--orange); font-weight: 700; }
+.hl--alt { color: var(--mint); font-weight: 700; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-theme='light'] .grad { background: linear-gradient(120deg, #005f73 0%, #0a7f8c 45%, #c0661f 100%); -webkit-background-clip: text; background-clip: text; }
+.mono { font-family: var(--font-mono); }
+.container { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.prose { width: min(100% - 2.5rem, 760px); margin-inline: auto; }
+.wide { width: min(100% - 2.5rem, 980px); margin-inline: auto; }
+::selection { background: rgba(244, 162, 97, .35); }
+
+/* ---------- scroll progress, header, back to top ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; background: var(--grad);
+  transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px rgba(244, 162, 97, .55); pointer-events: none; }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h); border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .4s ease; }
+.site-header.is-scrolled { background: var(--header-bg); border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.site-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; }
+.brand:hover { color: var(--text); }
+.brand img { width: 36px; transition: transform .6s var(--ease-out); }
+.brand:hover img { transform: rotate(-12deg) scale(1.08); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
+.site-nav a { position: relative; display: block; padding: .5rem .8rem; color: var(--muted); font-size: .93rem; font-weight: 500; }
+.site-nav a::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .28rem; height: 2px; border-radius: 2px;
+  background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--text); }
+.site-nav a:hover::after, .site-nav a.is-active::after { transform: scaleX(1); }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--chip-bg); color: var(--text); cursor: pointer; transition: transform .3s var(--ease-out), border-color .3s ease; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.icon-btn svg { width: 18px; height: 18px; }
+:root[data-theme='dark'] .i-moon, :root[data-theme='light'] .i-sun { display: none; }
+.i-sun { color: #f4a261; } .i-moon { color: #005f73; }
+@media (max-width: 720px) { .site-nav { display: none; } .site-header__actions { margin-left: auto; } }
+.back-to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 90; display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(24px) scale(.85);
+  transition: opacity .35s ease, visibility .35s ease, transform .45s var(--ease-out), border-color .35s ease; }
+.back-to-top::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(#f4a261 calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 92vh; min-height: 92svh; display: grid; align-content: center; text-align: center;
+  padding: calc(var(--header-h) + 3rem) 0 5rem; overflow: hidden; isolation: isolate; }
+.hero__net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.4s ease; }
+.hero__net.is-ready { opacity: 1; }
+.hero__glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 72% 42%, var(--hero-glow), transparent 70%),
+              radial-gradient(40% 40% at 15% 85%, rgba(244, 162, 97, .09), transparent 70%),
+              radial-gradient(35% 35% at 20% 15%, rgba(10, 147, 150, .12), transparent 70%); }
+.hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero__badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 auto 1.6rem; padding: .4rem .95rem; border-radius: var(--radius-pill);
+  background: var(--chip-bg); border: 1px solid var(--chip-border); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #94d2bd; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #94d2bd; animation: live-ping 2s ease-out infinite; }
+.hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); letter-spacing: -.035em; max-width: 15ch; margin: 0 auto .9rem; }
+.hero__sub { max-width: 40rem; margin: 0 auto 2.2rem; color: var(--gold); font-weight: 600; font-size: clamp(1.05rem, .6vw + .9rem, 1.3rem); }
+.hero__formula { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; font-family: var(--font-head);
+  font-size: clamp(1rem, 1.2vw + .6rem, 1.35rem); padding: 1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.term { padding: .25rem .7rem; border-radius: var(--radius-pill); border: 1px solid var(--chip-border); background: var(--chip-bg); }
+.term--a { color: var(--mint); } .term--b { color: var(--gold); } .term--c { color: var(--orange); }
+.op { color: var(--muted); }
+.scroll-hint { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px; border: 2px solid var(--border-strong); }
+.scroll-hint::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--orange); animation: wheel 1.8s ease-in-out infinite; }
+[data-hero-in] { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+.hero-in [data-hero-in] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); isolation: isolate; }
+.section--alt { background: var(--bg-2); }
+.section--alt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, rgba(244, 162, 97, .35) 50%, var(--border-strong) 80%, transparent); }
+.aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora__blob { position: absolute; width: clamp(280px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .18;
+  animation: aurora-drift 22s ease-in-out infinite alternate; }
+.aurora__blob--1 { top: 5%; left: -10%; background: var(--aurora-1); }
+.aurora__blob--2 { bottom: 0; right: -8%; background: var(--aurora-2); opacity: .12; animation-duration: 26s; animation-delay: -6s; }
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-family: var(--font-mono); font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--mint); }
+.eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: var(--grad); }
+.section-title { font-size: clamp(2rem, 3.2vw + .5rem, 3.2rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 1.4rem; }
+.lead { font-size: 1.18rem; color: var(--muted); }
+.prose p { color: var(--text); }
+.prose p.muted, .muted { color: var(--muted); }
+
+/* split words */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--ease-out); }
+.is-in .w > span, .is-in.w > span { transform: none; }
+
+/* reveal */
+[data-reveal] { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- cards ---------- */
+.card { position: relative; padding: clamp(1.4rem, 2.5vw, 2rem); border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); isolation: isolate;
+  transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease, background-color .35s ease; }
+.card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1; }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 210, 189, .14), transparent 45%); }
+@media (hover: hover) {
+  .card--lift:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: transparent; background-color: var(--surface-hover); }
+  .card:hover::before, .card:hover::after { opacity: 1; }
+}
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.job__num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); letter-spacing: .14em; }
+.job h3 { font-size: 1.35rem; margin: .5rem 0 .6rem; }
+.job p { color: var(--muted); font-size: .98rem; margin-bottom: 1rem; }
+.job__icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .9rem;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.job__icon svg { width: 26px; height: 26px; }
+.chip { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.viz { margin: 2.2rem auto; }
+.viz__head { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.viz__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+.viz__cap { font-size: .9rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* buttons / toggles */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.05rem; border-radius: var(--radius-pill); font: 600 .88rem var(--font-body);
+  border: 1px solid var(--border-strong); background: var(--chip-bg); color: var(--text); cursor: pointer;
+  transition: transform .3s var(--ease-out), border-color .3s ease, background .3s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.btn--primary { background: linear-gradient(120deg, #0a9396 0%, #94d2bd 45%, #e9d8a6 75%, #f4a261 100%); color: #04222a; border-color: transparent; }
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 .85rem var(--font-body); padding: .45rem .95rem; border-radius: var(--radius-pill); cursor: pointer; transition: background .3s, color .3s; }
+.seg button.on { background: var(--grad); color: #04222a; }
+
+/* quantization */
+.qgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; font-family: var(--font-mono); font-size: .92rem; }
+.qgrid span { text-align: center; padding: .55rem .2rem; border-radius: 10px; background: var(--track); border: 1px solid var(--border); transition: color .5s, background .5s; }
+.q4 .qgrid span { color: var(--orange); background: rgba(244, 162, 97, .08); }
+.sizebar { position: relative; margin-top: 1.6rem; height: 46px; border-radius: 14px; background: var(--track); }
+.sizebar__fill { position: absolute; inset: 0 auto 0 0; border-radius: 14px; background: var(--grad); width: 95%; transition: width 1.4s var(--ease-out);
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 700 1rem var(--font-head); color: #04222a; }
+.sizebar__budget { position: absolute; top: -10px; bottom: -10px; left: 60%; width: 2px; background: var(--text); opacity: .7; }
+.sizebar__budget span { position: absolute; top: -1.6rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 .78rem var(--font-mono); color: var(--muted); }
+.verdict { margin-top: 1rem; font-weight: 700; font-family: var(--font-head); }
+.ok { color: var(--mint); } .bad { color: var(--red); }
+
+/* race bars */
+.race { display: grid; gap: 1.1rem; }
+.race__row { display: grid; grid-template-columns: 140px 1fr 74px; gap: 1rem; align-items: center; }
+.race__label { font-weight: 600; }
+.race__label small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.race__track { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.race__fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--grad); }
+.race__fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(244, 162, 97, .8); }
+.race__time { font-family: var(--font-mono); text-align: right; font-size: .95rem; }
+.race__done { color: var(--mint); }
+@media (max-width: 560px) { .race__row { grid-template-columns: 96px 1fr 64px; gap: .6rem; } }
+
+/* playground */
+.play { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
+@media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.field select { width: 100%; padding: .7rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text); font: 500 .95rem var(--font-body); }
+.switch { display: flex; align-items: center; gap: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; user-select: none; }
+.switch input { display: none; }
+.switch i { position: relative; width: 44px; height: 24px; border-radius: 99px; background: var(--track); border: 1px solid var(--border-strong); transition: background .3s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .3s var(--ease-out), background .3s; }
+.switch input:checked + i { background: rgba(244, 162, 97, .25); }
+.switch input:checked + i::after { transform: translateX(20px); background: var(--orange); }
+.speed { margin-top: 1.4rem; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.speed__num { font: 700 2.8rem/1 var(--font-head); }
+.speed__unit { color: var(--muted); font-size: .9rem; }
+.speed__math { margin-top: .6rem; font: .82rem var(--font-mono); color: var(--muted); }
+.speed__tag { display: inline-block; margin-top: .6rem; }
+.pipe { width: 100%; height: 130px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.screen { margin-top: 1rem; height: 220px; overflow: hidden; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2);
+  border: 1px solid var(--border); font-size: .98rem; line-height: 1.7; position: relative; }
+.screen__bar { display: flex; gap: 6px; margin-bottom: .7rem; }
+.screen__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.screen__bar i:nth-child(1) { background: #ff6b6b; } .screen__bar i:nth-child(2) { background: #f2b84b; } .screen__bar i:nth-child(3) { background: #5fd38d; }
+.screen .guess { color: var(--orange); transition: color 1.2s ease; }
+.screen .guess.settled { color: inherit; }
+.caret { display: inline-block; width: 2px; height: 1.05em; vertical-align: -.15em; background: var(--orange); animation: caret-blink 1s steps(1) infinite; }
+.screen__nofit { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 1.5rem; font-family: var(--font-head); font-size: 1.15rem; color: var(--red); background: var(--bg-2); }
+.screen.nofit .screen__nofit { display: grid; }
+.stat { font: .85rem var(--font-mono); color: var(--muted); margin-top: .6rem; }
+
+/* cache turns */
+.turns { display: grid; gap: .8rem; }
+.turn { display: grid; grid-template-columns: 70px 1fr 70px; gap: 1rem; align-items: center; font-size: .92rem; }
+.turn__track { height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.turn__fill { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width 1.2s var(--ease-out); }
+.turn__t { font-family: var(--font-mono); text-align: right; }
+
+/* experts */
+.experts { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.experts i { aspect-ratio: 1; border-radius: 5px; background: var(--track); border: 1px solid var(--border); transition: background .25s, box-shadow .25s, transform .25s; }
+.experts i.on { background: var(--orange); box-shadow: 0 0 12px rgba(244, 162, 97, .7); transform: scale(1.08); }
+.experts__meter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; font: .9rem var(--font-mono); color: var(--muted); }
+.experts__meter b { color: var(--text); }
+
+/* compare bars */
+.cmp { display: grid; gap: 1.6rem; }
+.cmp__q { font-weight: 600; margin-bottom: .55rem; }
+.cmp__q small { color: var(--muted); font-weight: 500; }
+.cmp__bar { display: grid; grid-template-columns: 150px 1fr; gap: .8rem; align-items: center; margin: .35rem 0; font-size: .88rem; }
+.cmp__track { height: 26px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.cmp__fill { height: 100%; width: 0; border-radius: 8px; display: flex; align-items: center; padding-left: 10px; white-space: nowrap;
+  font: 700 .8rem var(--font-mono); color: #04222a; transition: width 1.4s var(--ease-out); }
+.cmp__fill--mac { background: linear-gradient(90deg, #0a9396, #94d2bd); }
+.cmp__fill--nv { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.win::after { content: ' ✓'; }
+@media (max-width: 560px) { .cmp__bar { grid-template-columns: 96px 1fr; } }
+
+/* napkin table */
+.ntable { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ntable th, .ntable td { padding: .75rem .6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.ntable th { font: 600 .75rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ntable td.n { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+.ntable tr { transition: background .3s; }
+.ntable tbody tr:hover { background: var(--chip-bg); }
+
+/* questions + picks */
+.qcard { display: flex; gap: 1.1rem; align-items: flex-start; }
+.qcard__n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #04222a; font: 700 1.2rem var(--font-head); }
+.pick__tier { font: 600 .75rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.pick h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
+.pick p { color: var(--muted); font-size: .97rem; margin: 0; }
+
+.callout { position: relative; margin: 2rem 0; padding: 1.4rem 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.callout::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--grad); }
+.callout p:last-child { margin: 0; }
+.bigformula { text-align: center; font-family: var(--font-head); font-size: clamp(1.1rem, 1.6vw + .6rem, 1.6rem); line-height: 1.6; }
+
+/* footer */
+.site-footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--border); }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.site-footer__inner > div { display: flex; align-items: center; gap: .8rem; }
+.site-footer img { width: 32px; }
+
+@keyframes aurora-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-4vw,8vh,0) scale(.92); } }
+@keyframes live-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal], [data-hero-in], .w > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+html:not(.js) [data-reveal], html:not(.js) [data-hero-in], html:not(.js) .w > span { opacity: 1; transform: none; filter: none; }
+</style>
+</head>
+<body>
+<div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+<header id="site-header" class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Berardino Barile, home">
+      <img src="/assets/logo-280.png" alt="Logo" width="36" height="35" />
+      <span>Berardino Barile</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/blog.html" class="is-active">Blog</a></li>
+        <li><a href="/presentation.html">Presentation</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero__badge" data-hero-in><span class="live-dot"></span>Blog · Local AI</div>
+    <h1 data-hero-in>How fast can a model run on <span class="grad">your hardware?</span></h1>
+    <p class="hero__sub" data-hero-in>Memory, bandwidth and compute: the napkin math behind local AI speed, and how to see through “4x faster” marketing.</p>
+    <div class="hero__formula" data-hero-in>
+      <span class="op">speed&nbsp;≈</span>
+      <span class="term term--a">GB per second</span><span class="op">÷</span>
+      <span class="term term--b">GB per trip</span><span class="op">×</span>
+      <span class="term term--c">tokens per trip</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ================= 01 BIG PICTURE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>01 / The big picture</p>
+    <h2 class="section-title" data-split>Running a model is three different jobs</h2>
+    <p class="lead" data-reveal>Over the past year people started running real AI assistants on their own computers, even on a base 16&nbsp;GB Mac mini that a year earlier could barely keep a local model alive. The hardware did not change. The models, the software, and our understanding of the bottlenecks did.</p>
+    <p data-reveal>To understand how fast a model can run, split the work into three jobs. Each one is limited by a different part of the machine, and almost every confusion about local AI speed comes from mixing them up.</p>
+  </div>
+  <div class="wide grid3" style="margin-top:2.4rem">
+    <div class="card card--lift job" data-reveal>
+      <div class="job__icon"><svg viewBox="0 0 24 24" fill="none" stroke="#94d2bd" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+      <div class="job__num">JOB 01</div><h3>Fit the model</h3>
+      <p>All the weights must sit in memory at once. If they don’t fit, nothing else matters.</p>
+      <span class="chip hl--alt">Limited by memory size</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e9d8a6" stroke-width="1.8"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></div>
+      <div class="job__num">JOB 02</div><h3>Read the prompt</h3>
+      <p>The model digests everything you sent before saying a word. This is the blinking-cursor pause.</p>
+      <span class="chip" style="color:var(--gold)">Limited by compute</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f4a261" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div>
+      <div class="job__num">JOB 03</div><h3>Write the answer</h3>
+      <p>The reply comes out one token at a time. This is how fast the text appears on screen.</p>
+      <span class="chip hl">Limited by memory bandwidth</span>
+    </div>
+  </div>
+  <div class="prose">
+    <p class="muted" data-reveal style="margin-top:2rem;font-size:.95rem">A <strong>token</strong> is a small piece of text, roughly three quarters of an English word. Speed is measured in tokens per second; above about 15–20 it is already faster than most people read.</p>
+  </div>
+</section>
+
+<!-- ================= 02 FIT ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>02 / Fitting the model</p>
+    <h2 class="section-title" data-split>A pinch of salt instead of 0.37 grams</h2>
+    <p data-reveal>A model is nothing more than billions of numbers, its <strong>parameters</strong>. Its size is simply how many numbers it has times how much space each one takes:</p>
+    <div class="callout bigformula" data-reveal>size (GB) ≈ <span class="hl--alt">parameters (billions)</span> × <span class="hl">bits per parameter</span> ÷ 8</div>
+    <p data-reveal>On a 16&nbsp;GB Mac the operating system keeps part of the memory for itself, leaving roughly <strong>12&nbsp;GB</strong> for the GPU. A recent 9-billion-parameter model stored at full precision weighs about <strong>19&nbsp;GB</strong>. On paper, it cannot fit.</p>
+    <p data-reveal>The fix is <strong>quantization</strong>: store each number with fewer bits, like a recipe that says “a pinch of salt” instead of “0.37 grams of salt”. The dish tastes almost the same and the recipe gets much shorter. Press the button and watch it happen.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="quant">
+      <div class="viz__head">
+        <div class="viz__title">9B model on a 16 GB Mac</div>
+        <div class="seg" role="group" aria-label="Precision"><button class="on" data-q="full">Full precision</button><button data-q="q4">4-bit</button></div>
+      </div>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="sizebar"><div class="sizebar__fill" id="qfill">19 GB</div><div class="sizebar__budget" id="qbudget"><span>GPU budget 12 GB</span></div></div>
+      <div class="verdict bad" id="qverdict">Does not fit: 19 GB is more than the 12 GB available.</div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>Doesn’t such a compressed model become dumb? The surprise is that models improved faster than compression hurt them. Last year’s 30B model still needed about <strong>17&nbsp;GB</strong> even at 4 bits, too big for a 16&nbsp;GB Mac. This year’s 9B model needs under <strong>6&nbsp;GB</strong>, and on its maker’s tool-calling benchmark it scores <span class="hl">66</span> against <strong>42</strong> for the older 30B.</p>
+  </div>
+</section>
+
+<!-- ================= 03 READ ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>03 / Reading the prompt</p>
+    <h2 class="section-title" data-split>Where the “4x faster AI” comes from</h2>
+    <p data-reveal>Before writing anything, the model has to read everything you sent: instructions, history, files. This phase is called <strong>prefill</strong>, and it is almost pure matrix multiplication, so it scales with how much math the chip can do per second.</p>
+    <p data-reveal>That is exactly what Apple’s M6 improves. It adds a dedicated matrix engine, the <strong>Neural Accelerator</strong>, inside every GPU core. So the prediction is easy: the wait before the first word should drop to about a quarter. Here is the real benchmark, played back in <strong>real time</strong>: the same 4-bit 9B model reading about 4,000 tokens of code on two 16&nbsp;GB Mac minis.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="race">
+      <div class="viz__head">
+        <div class="viz__title">Waiting for the first word</div>
+        <button class="btn" id="race-replay" type="button">↻ Replay</button>
+      </div>
+      <div class="race">
+        <div class="race__row"><div class="race__label">M6 Mac mini<small>with Neural Accelerators</small></div><div class="race__track"><div class="race__fill" data-dur="4.4"></div></div><div class="race__time">0.0 s</div></div>
+        <div class="race__row"><div class="race__label">M4 Mac mini<small>previous chip</small></div><div class="race__track"><div class="race__fill" data-dur="17"></div></div><div class="race__time">0.0 s</div></div>
+      </div>
+      <p class="viz__cap">M6: 4.4 s. M4: about 17 s. Roughly <span class="hl">3.8x faster</span>, right on the prediction.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>The fine print.</strong> The 4x is only about reading the prompt. Writing the answer on the same M6 is only about <span class="hl">30%</span> faster. Section 05 shows why.</p></div>
+  </div>
+</section>
+
+<!-- ================= 04 CACHE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>04 / Caching</p>
+    <h2 class="section-title" data-split>Stop re-reading the same homework</h2>
+    <p data-reveal>There is a cheaper way to kill the pause, with no new hardware. In a real assistant session (read a file, trace a bug, edit a function, run a test) every turn resends the instructions, the history and the code already read. About <strong>90%</strong> of each request is identical to the one before.</p>
+    <p data-reveal>Older tools re-read it all from scratch, like a waiter who recites the whole menu every time you ask for water. Modern tools save the work done on the first turn and only process what is new. That is <strong>caching</strong>. Toggle it and compare, on a 16&nbsp;GB M4 Mac mini with about 3,000 tokens of context.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="cache">
+      <div class="viz__head">
+        <div class="viz__title">Wait before each reply</div>
+        <div class="seg" role="group" aria-label="Cache"><button data-c="off">Cache off</button><button class="on" data-c="on">Cache on</button></div>
+      </div>
+      <div class="turns" id="turns"></div>
+      <p class="viz__cap">Measured: 14.4 s on the cold first turn, under a second once the cache kicks in, 0.06 s on a full hit.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 WRITE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>05 / Writing the answer</p>
+    <h2 class="section-title" data-split>One token, one full trip through memory</h2>
+    <p data-reveal>Writing follows a much stricter rule. To produce <strong>one</strong> token, the chip has to pull the <strong>entire model</strong> out of memory and run it through its cores. One token out, one full trip. So the speed limit is not the chip, it is the pipe between memory and chip: the <strong>memory bandwidth</strong>, in gigabytes per second.</p>
+    <div class="callout bigformula" data-reveal>tokens per second ≈ <span class="hl--alt">bandwidth (GB/s)</span> ÷ <span style="color:var(--gold)">GB read per token</span></div>
+    <p data-reveal>Try it on a 16&nbsp;GB M4: about 120&nbsp;GB/s of bandwidth, a 6&nbsp;GB model. 120 ÷ 6 = <span class="hl">20 tokens per second</span>. Real benchmarks land just above 20, and they stayed there all year, through many software updates. As long as the rule is one trip per token, no code can escape that division.</p>
+    <p data-reveal>Pick a machine and a model below. The text is typed at the speed the formula predicts.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal>
+      <div class="play">
+        <div>
+          <div class="field"><label for="pm">Machine</label><select id="pm"></select></div>
+          <div class="field"><label for="pmod">Model</label><select id="pmod"></select></div>
+          <label class="switch"><input type="checkbox" id="pmtp"><i></i>Guess ahead (MTP)</label>
+          <div class="speed">
+            <div><span class="speed__num grad" id="pnum">0</span> <span class="speed__unit">tokens / s</span></div>
+            <div class="speed__math" id="pmath"></div>
+            <span class="chip speed__tag" id="ptag">estimate</span>
+          </div>
+        </div>
+        <div>
+          <canvas class="pipe" id="pipe" aria-hidden="true"></canvas>
+          <div class="screen" id="screen">
+            <div class="screen__bar"><i></i><i></i><i></i></div>
+            <span id="ptext"></span><span class="caret"></span>
+            <div class="screen__nofit" id="pnofit"></div>
+          </div>
+          <div class="stat" id="pstat"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>Two things become obvious. The M6 writes only about 30% faster than the M4 because its bandwidth went from 120 to 153&nbsp;GB/s, about 30% more; Neural Accelerators add compute, and writing does not need compute. And the expensive-machine trap: a 64&nbsp;GB M5 Max has a pipe five times wider (614&nbsp;GB/s), but nobody buys it to run a 6&nbsp;GB model. Load a serious 27&nbsp;GB model and 614 ÷ 27 brings you back to about <span class="hl">22 tokens per second</span>, the speed of the small Mac.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal>
+      <div class="viz__title" style="margin-bottom:.8rem">Napkin math vs measured</div>
+      <table class="ntable">
+        <thead><tr><th>Machine</th><th>Read per token</th><th style="text-align:right">Math</th><th style="text-align:right">Estimate</th><th style="text-align:right">Measured</th></tr></thead>
+        <tbody>
+          <tr><td>16 GB M4</td><td>6 GB · 9B 4-bit</td><td class="n">120 ÷ 6</td><td class="n">20</td><td class="n">just over 20</td></tr>
+          <tr><td>16 GB M6</td><td>6 GB</td><td class="n">153 ÷ 6</td><td class="n">≈ 25</td><td class="n">≈ 28</td></tr>
+          <tr><td>64 GB M5 Max</td><td>6 GB</td><td class="n">614 ÷ 6</td><td class="n">≈ 100</td><td class="n">–</td></tr>
+          <tr><td>64 GB M5 Max</td><td>27 GB · 27B 8-bit</td><td class="n">614 ÷ 27</td><td class="n">≈ 22</td><td class="n hl">30 – 66</td></tr>
+          <tr><td>256 GB M5 Ultra</td><td>160 GB · 284B</td><td class="n">1200 ÷ 160</td><td class="n">&lt; 8</td><td class="n hl">38 – 53</td></tr>
+        </tbody>
+      </table>
+      <p class="viz__cap">The last two rows break the formula. The next two sections explain how.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 MTP ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>06 / Multi-Token Prediction</p>
+    <h2 class="section-title" data-split>Bring more home on every trip</h2>
+    <p data-reveal>On the 64&nbsp;GB M5 Max, the 27B model measured over <strong>30</strong> tokens per second on sustained coding and over <strong>60</strong> on short snippets, while the math said about 22. The pipe is still 614&nbsp;GB/s and the weights are still 27&nbsp;GB. What broke is the hidden assumption: <em>one token per trip</em>.</p>
+    <p data-reveal>With <strong>Multi-Token Prediction (MTP)</strong>, while the model writes one token it also guesses the next two or three, and checks the whole batch on the same trip through memory. Right guesses come home for free; a wrong one simply restarts from the mistake. Turn on “Guess ahead” in the playground above and watch the guessed words flash in orange.</p>
+  </div>
+  <div class="wide grid2 viz">
+    <div class="card card--lift" data-reveal style="text-align:center">
+      <div class="job__num">MTP NOT LOADED</div>
+      <div class="speed__num" style="margin:.6rem 0" data-count="18.9">0</div>
+      <div class="muted">tokens / s · just under the 22 ceiling</div>
+    </div>
+    <div class="card card--lift" data-reveal style="text-align:center">
+      <div class="job__num">MTP WORKING</div>
+      <div class="speed__num grad" style="margin:.6rem 0" data-count="65.9">0</div>
+      <div class="muted">tokens / s · same chip, same model</div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>MTP feeds on predictability. Short, repetitive code is easy to guess, so the gain is huge. In long and harder sessions it settles around <strong>33–36</strong> tokens per second, still well above the estimate. It works on older machines too, as long as the model was trained with MTP and the software supports it. The formula gets its third term:</p>
+    <div class="callout bigformula" data-reveal>tokens / s ≈ <span class="hl--alt">bandwidth</span> ÷ <span style="color:var(--gold)">GB per trip</span> × <span class="hl">tokens per trip</span></div>
+  </div>
+</section>
+
+<!-- ================= 07 MoE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>07 / Mixture of Experts</p>
+    <h2 class="section-title" data-split>Huge to store, light to move</h2>
+    <p data-reveal>MTP changes the last term. <strong>Mixture of Experts (MoE)</strong> attacks the middle one, the gigabytes read per trip. A classic <em>dense</em> model is a company that calls every employee into the meeting for each decision. An MoE model is a large law firm: every partner needs an office, so the whole model must sit in memory, but only a few partners work on each case.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="moe">
+      <div class="viz__head">
+        <div class="viz__title">Which weights work on each token</div>
+        <div class="seg" role="group" aria-label="Model type"><button data-m="dense">Dense</button><button class="on" data-m="moe">Mixture of Experts</button></div>
+      </div>
+      <div class="experts" id="experts"></div>
+      <div class="experts__meter"><span>In memory: <b>160 GB</b> · 284B parameters</span><span id="moe-read">Read this token: <b>≈ 5%</b> · ~13B active</span></div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>A model like DeepSeek V4 Flash has <strong>284 billion</strong> parameters and needs about <strong>160&nbsp;GB</strong>, but only about <strong>13 billion</strong>, less than 5%, are active for each token. On a 256&nbsp;GB M5 Ultra Mac Studio with 1,200&nbsp;GB/s, the dense math says 1,200 ÷ 160, under 8 tokens per second. Measured: <span class="hl">38</span> with standard software and <span class="hl">53</span> with MLX, Apple’s own machine-learning framework for its chips.</p>
+    <p data-reveal>Same story on a 48&nbsp;GB M5 Max with two models from one family: the 27B dense model runs at <strong>22</strong> tokens per second, the bigger 35B MoE at <span class="hl">140</span>. Bigger, and six times faster.</p>
+    <div class="callout" data-reveal><p><strong>Why big-memory Macs went viral.</strong> A top gaming graphics card has 32&nbsp;GB of memory, so a 160&nbsp;GB model does not even fit through the door. A 256&nbsp;GB Mac Studio holds all the experts and reads only a sliver per token. The limit is sharing: at this size it suits one heavy user, or two lightly, not a whole team.</p></div>
+  </div>
+</section>
+
+<!-- ================= 08 NVIDIA ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>08 / Mac vs NVIDIA</p>
+    <h2 class="section-title" data-split>Same rules, different strengths</h2>
+    <p data-reveal>None of this makes NVIDIA obsolete. Jobs that need raw compute, like generating video or reading huge prompts, still belong to NVIDIA and its twenty years of CUDA software: a 5-second AI video clip takes about <strong>half an hour</strong> on a 64&nbsp;GB M5 Max. Jobs that need big memory and bandwidth often go to the Mac.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="cmp">
+      <div class="cmp" id="cmp-list"></div>
+      <p class="viz__cap"><span style="color:var(--mint)">■</span> Apple &nbsp; <span style="color:var(--orange)">■</span> NVIDIA &nbsp;·&nbsp; ✓ marks the winner of each test.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 FILTER ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>09 / Your hype filter</p>
+    <h2 class="section-title" data-split>Two questions for any “faster AI” claim</h2>
+  </div>
+  <div class="wide grid2 viz">
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">1</div><div><h3 style="margin-bottom:.5rem">Which job does it speed up?</h3><p class="muted" style="margin:0">Fitting the model, reading the prompt, or writing the answer? Apple’s “4x” only sped up reading.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">2</div><div><h3 style="margin-bottom:.5rem">If it’s writing, which term moved?</h3><p class="muted" style="margin:0">More <span class="hl--alt">bandwidth</span> (new hardware), fewer <span style="color:var(--gold)">GB per trip</span> (quantization, MoE) or more <span class="hl">tokens per trip</span> (MTP)? If none moved, writing won’t get faster.</p></div></div>
+  </div>
+</section>
+
+<!-- ================= 10 PICK ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>10 / Which machine</p>
+    <h2 class="section-title" data-split>Pick the box for the job</h2>
+  </div>
+  <div class="wide grid3 viz">
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Already own 16 GB</div><h3>Keep it</h3><p>A 6&nbsp;GB quantized model and caching-friendly software give you a useful assistant today. Expect a 10+ second pause only on the first turn of a new chat.</p></div>
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Daily coding & agents</div><h3>64 GB, Max chip</h3><p>The sweet spot: room for 30&nbsp;GB-class models and a wide pipe. With MTP models it feels smooth enough to forget it’s local.</p></div>
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Giant MoE, 1–2 people</div><h3>256 GB, Ultra chip</h3><p>Holds 100&nbsp;GB+ expert models entirely in memory. This is where unified memory becomes a real advantage.</p></div>
+  </div>
+  <div class="prose">
+    <p data-reveal>If you only chat now and then, generate video, or always want the smartest frontier model, the cloud or an NVIDIA GPU is still the simpler deal. Local AI is about keeping private data on your desk, working offline, and running agents all day without a meter ticking.</p>
+    <div class="callout" data-reveal><p><strong>The one thing to remember.</strong> Divide the bandwidth by what the model reads per token, multiply by how many tokens each trip brings back, and you already know the order of magnitude.</p></div>
+    <p data-reveal style="margin-top:2rem"><a href="/blog.html">← Back to the blog</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div><img src="/assets/logo-280.png" alt="" width="32" height="31" /><span>© 2026 Berardino Barile | All rights reserved</span></div>
+  </div>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+
+  /* ---------- theme ---------- */
+  $('#theme-toggle').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('bnormal-theme', t); } catch (e) {}
+    readColors();
+  });
+
+  /* ---------- scroll: progress, header, back to top ---------- */
+  var prog = $('#scroll-progress'), header = $('#site-header'), toTop = $('#back-to-top');
+  function onScroll() {
+    var y = window.scrollY, max = root.scrollHeight - root.clientHeight || 1, p = Math.min(1, y / max);
+    prog.style.transform = 'scaleX(' + p + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    toTop.classList.toggle('is-visible', y > 700);
+    toTop.style.setProperty('--p', p);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  onScroll();
+
+  /* ---------- card spotlight ---------- */
+  $$('.card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- split titles into rising words ---------- */
+  $$('[data-split]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var outer = document.createElement('span'), inner = document.createElement('span');
+      outer.className = 'w'; inner.textContent = w; inner.style.transitionDelay = (i * 70) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer); el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var onReveal = {};
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    if (el.id && onReveal[el.id]) onReveal[el.id]();
+  }
+  var targets = $$('[data-reveal], [data-split]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(reveal);
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add('hero-in'); }, 80); });
+  $$('[data-hero-in]').forEach(function (el, i) { el.style.transitionDelay = (150 + i * 140) + 'ms'; });
+
+  /* ---------- count-up numbers ---------- */
+  function countTo(el, to, dec, dur) {
+    var from = parseFloat(el.dataset.v || '0'), t0 = performance.now(); dur = reduce ? 0 : (dur || 900);
+    el.dataset.v = to;
+    function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  $$('[data-count]').forEach(function (el) {
+    var card = el.closest('[data-reveal]'); if (!card.id) card.id = 'c' + Math.random().toString(36).slice(2);
+    onReveal[card.id] = function () { countTo(el, parseFloat(el.dataset.count), 1, 1600); };
+  });
+
+  /* ---------- hero network ---------- */
+  var colors = {};
+  function readColors() { colors.node = css('--net-node'); colors.line = css('--net-line'); colors.pulse = css('--net-pulse'); colors.mint = css('--mint'); colors.gold = css('--gold'); colors.orange = css('--orange'); colors.track = css('--track'); colors.muted = css('--muted'); colors.text = css('--text'); }
+  readColors();
+  (function net() {
+    var cv = $('#net'), ctx = cv.getContext('2d'), W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 }, running = true;
+    function resize() {
+      var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(28, W * H / 15000)));
+      nodes = []; for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: 1 + Math.random() * 1.8 });
+    }
+    resize(); window.addEventListener('resize', resize);
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+    var D = 140;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1;
+        dx = mouse.x - a.x; dy = mouse.y - a.y; d = Math.hypot(dx, dy);
+        if (d < 180) { a.x += dx * .004; a.y += dy * .004; }
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < D) {
+          ctx.globalAlpha = 1 - d / D; ctx.strokeStyle = colors.line;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (pulses.length < 14 && Math.random() < .0009) pulses.push({ a: a, b: b, t: 0 });
+        }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.node;
+      for (i = 0; i < nodes.length; i++) { ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = colors.pulse; ctx.shadowColor = colors.pulse; ctx.shadowBlur = 12;
+      for (i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i]; p.t += .018; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.t, p.a.y + (p.b.y - p.a.y) * p.t, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+    cv.classList.add('is-ready');
+    if (reduce) { running = false; frame = function () {}; return; }
+    new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- 02 quantization ---------- */
+  (function quant() {
+    var grid = $('#qgrid'), vals = [];
+    for (var i = 0; i < 18; i++) { var v = (Math.random() * 2 - 1); vals.push(v); var s = document.createElement('span'); s.textContent = v.toFixed(7); grid.appendChild(s); }
+    var fill = $('#qfill'), verdict = $('#qverdict'), card = $('#quant'), max = 20;
+    $('#qbudget').style.left = (12 / max * 100) + '%';
+    function set(mode) {
+      $$('#quant .seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.q === mode); });
+      var q = mode === 'q4'; card.classList.toggle('q4', q);
+      $$('span', grid).forEach(function (s, i) { s.textContent = q ? (Math.round(vals[i] * 7) / 7).toFixed(2) : vals[i].toFixed(7); });
+      fill.style.width = ((q ? 6 : 19) / max * 100) + '%'; fill.textContent = q ? '6 GB' : '19 GB';
+      verdict.className = 'verdict ' + (q ? 'ok' : 'bad');
+      verdict.textContent = q ? 'Fits: 6 GB inside a 12 GB budget, with room to spare.' : 'Does not fit: 19 GB is more than the 12 GB available.';
+    }
+    $$('#quant .seg button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.q); }); });
+    set('full');
+    onReveal.quant = function () { setTimeout(function () { set('q4'); }, 1400); };
+  })();
+
+  /* ---------- 03 prefill race (real time) ---------- */
+  (function race() {
+    var rows = $$('#race .race__row'), raf;
+    function run() {
+      cancelAnimationFrame(raf);
+      var t0 = performance.now();
+      function step(now) {
+        var t = (now - t0) / 1000, alive = false;
+        rows.forEach(function (r) {
+          var f = $('.race__fill', r), tm = $('.race__time', r), dur = parseFloat(f.dataset.dur), k = Math.min(1, t / dur);
+          f.style.width = (k * 100) + '%';
+          tm.textContent = (k < 1 ? t : dur).toFixed(1) + ' s';
+          tm.classList.toggle('race__done', k >= 1);
+          if (k < 1) alive = true;
+        });
+        if (alive) raf = requestAnimationFrame(step);
+      }
+      if (reduce) { rows.forEach(function (r) { $('.race__fill', r).style.width = '100%'; $('.race__time', r).textContent = $('.race__fill', r).dataset.dur + ' s'; }); return; }
+      raf = requestAnimationFrame(step);
+    }
+    $('#race-replay').addEventListener('click', run);
+    onReveal.race = run;
+  })();
+
+  /* ---------- 04 caching ---------- */
+  (function cache() {
+    var data = [{ t: 'Turn 1', on: 14.4, l: '14.4 s' }, { t: 'Turn 2', on: 0.9, l: '< 1 s' }, { t: 'Turn 3', on: 0.7, l: '< 1 s' }, { t: 'Turn 4', on: 0.06, l: '0.06 s' }];
+    var box = $('#turns'), mode = 'on';
+    data.forEach(function (d) { box.insertAdjacentHTML('beforeend', '<div class="turn"><span>' + d.t + '</span><div class="turn__track"><div class="turn__fill"></div></div><span class="turn__t"></span></div>'); });
+    function draw(animate) {
+      $$('.turn', box).forEach(function (row, i) {
+        var d = data[i], v = mode === 'on' ? d.on : 14.4, f = $('.turn__fill', row);
+        f.style.transitionDelay = animate ? (i * 160) + 'ms' : '0ms';
+        f.style.width = Math.max(0.6, v / 14.4 * 100) + '%';
+        $('.turn__t', row).textContent = mode === 'on' ? d.l : '14.4 s';
+      });
+    }
+    $$('#cache .seg button').forEach(function (b) { b.addEventListener('click', function () {
+      mode = b.dataset.c; $$('#cache .seg button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(true);
+    }); });
+    onReveal.cache = function () { draw(true); };
+  })();
+
+  /* ---------- 05 playground ---------- */
+  (function play() {
+    var M = [
+      { n: 'Mac mini M4 · 16 GB', mem: 12, bw: 120 },
+      { n: 'Mac mini M6 · 16 GB', mem: 12, bw: 153 },
+      { n: 'MacBook Pro M5 Max · 64 GB', mem: 48, bw: 614 },
+      { n: 'Mac Studio M5 Ultra · 256 GB', mem: 192, bw: 1200 },
+      { n: 'NVIDIA RTX 5090 · 32 GB', mem: 32, bw: 1790 }
+    ];
+    var MOD = [
+      { n: 'Small · 9B, 4-bit (6 GB)', size: 6, read: 6 },
+      { n: 'Medium · 27B, 8-bit (31 GB)', size: 31, read: 27 },
+      { n: 'Giant MoE · 284B (160 GB)', size: 160, read: 160, moe: true }
+    ];
+    var TEXT = 'Sure. The bug is in the retry loop: when the request times out, the counter is reset before the check, so the loop never ends. Move the reset after the comparison, add a maximum of three attempts, and log the last error before giving up. Here is the corrected function, followed by a small test that simulates two timeouts and one success, so you can confirm the fix works before you ship it. ';
+    var words = TEXT.match(/\S+\s*/g);
+    var pm = $('#pm'), pmod = $('#pmod'), mtp = $('#pmtp'), out = $('#ptext'), screen = $('#screen');
+    M.forEach(function (m, i) { pm.insertAdjacentHTML('beforeend', '<option value="' + i + '">' + m.n + '</option>'); });
+    MOD.forEach(function (m, i) { pmod.insertAdjacentHTML('beforeend', '<option value="' + i + '">' + m.n + '</option>'); });
+    var tps = 0, fits = true, idx = 0, acc = 0, last = 0, pause = 0, started = 0, visible = false, bw = 120, readGB = 6;
+
+    function compute() {
+      var m = M[pm.value], mo = MOD[pmod.value], useMtp = mtp.checked;
+      fits = mo.size <= m.mem; bw = m.bw; readGB = mo.read;
+      var tag = $('#ptag'), math = $('#pmath');
+      if (!fits) {
+        tps = 0; countTo($('#pnum'), 0, 0);
+        math.textContent = 'needs ' + mo.size + ' GB, only ' + m.mem + ' GB usable';
+        tag.textContent = 'does not fit'; tag.className = 'chip speed__tag bad';
+        $('#pnofit').textContent = 'The model does not fit. It needs ' + mo.size + ' GB and this machine has about ' + m.mem + ' GB for AI.';
+        screen.classList.add('nofit'); $('#pstat').textContent = '';
+        return;
+      }
+      screen.classList.remove('nofit');
+      if (mo.moe) {
+        tps = 53;
+        math.textContent = 'dense math: ' + m.bw + ' ÷ 160 ≈ ' + (m.bw / 160).toFixed(1) + ', but only ~5% is read per token';
+        tag.textContent = 'measured with MLX'; tag.className = 'chip speed__tag hl--alt';
+      } else {
+        var k = useMtp ? 2 : 1;
+        tps = m.bw / mo.read * k;
+        math.textContent = m.bw + ' GB/s ÷ ' + mo.read + ' GB' + (useMtp ? ' × 2 tokens per trip' : '') + ' = ' + tps.toFixed(1);
+        tag.textContent = useMtp ? 'estimate · MTP typical gain' : 'estimate'; tag.className = 'chip speed__tag';
+      }
+      countTo($('#pnum'), tps, 0);
+      restart();
+    }
+    var elapsed = 0;
+    function restart() { out.innerHTML = ''; idx = 0; acc = 0; pause = 0; elapsed = 0; }
+    [pm, pmod, mtp].forEach(function (el) { el.addEventListener('change', compute); });
+
+    function addWord(isGuess) {
+      var s = document.createElement('span'); s.textContent = words[idx]; idx++;
+      if (isGuess) { s.className = 'guess'; setTimeout(function () { s.classList.add('settled'); }, 60); }
+      out.appendChild(s);
+    }
+    function tick(dt) {
+      if (!fits || tps <= 0) return;
+      if (pause > 0) { pause -= dt; if (pause <= 0) restart(); return; }
+      var wps = tps * 0.75, useMtp = mtp.checked && !MOD[pmod.value].moe;
+      acc += dt * wps;
+      while (acc >= 1 && idx < words.length) {
+        if (useMtp) {
+          var n = 1 + Math.floor(Math.random() * 3);
+          for (var q = 0; q < n && idx < words.length; q++) addWord(q > 0);
+          acc -= n;
+        } else { addWord(false); acc -= 1; }
+      }
+      elapsed += dt; var secs = elapsed;
+      $('#pstat').textContent = idx + ' words in ' + secs.toFixed(1) + ' s  ·  ≈ ' + Math.round(wps) + ' words per second';
+      if (idx >= words.length) pause = 2.2;
+    }
+
+    /* pipe canvas */
+    var cv = $('#pipe'), ctx = cv.getContext('2d'), W = 0, H = 0, dots = [], flash = 0, tripAcc = 0;
+    function size() { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    size(); window.addEventListener('resize', size);
+    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function drawPipe(dt) {
+      ctx.clearRect(0, 0, W, H);
+      var bx = 16, bw2 = Math.min(120, W * .22), by = 22, bh = H - 44, cx = W - 16 - bw2;
+      var thick = 8 + Math.min(1, Math.log(bw / 100 + 1) / Math.log(19)) * (bh - 20);
+      var py = H / 2 - thick / 2, px0 = bx + bw2, px1 = cx;
+      ctx.fillStyle = colors.track; ctx.fillRect(px0, py, px1 - px0, thick);
+      // packets
+      var speed = 50 + bw * .28;
+      if (fits && Math.random() < dt * 40) dots.push({ x: px0, y: py + 3 + Math.random() * (thick - 6) });
+      ctx.fillStyle = colors.mint;
+      for (var i = dots.length - 1; i >= 0; i--) {
+        var d = dots[i]; d.x += speed * dt; if (d.x > px1) { dots.splice(i, 1); continue; }
+        ctx.globalAlpha = .85; ctx.fillRect(d.x, d.y - 1.5, 9, 3);
+      }
+      ctx.globalAlpha = 1;
+      // trips -> chip flash
+      if (fits && tps > 0) { tripAcc += dt * tps / (mtp.checked && !MOD[pmod.value].moe ? 2 : 1); if (tripAcc >= 1) { tripAcc %= 1; flash = 1; } }
+      flash = Math.max(0, flash - dt * 6);
+      // memory block
+      ctx.lineWidth = 1.5; ctx.strokeStyle = colors.mint; ctx.fillStyle = colors.track;
+      rr(bx, by, bw2, bh, 12); ctx.fill(); ctx.stroke();
+      // chip block
+      ctx.strokeStyle = colors.orange; ctx.fillStyle = 'rgba(244,162,97,' + (0.08 + flash * .45) + ')';
+      rr(cx, by, bw2, bh, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = colors.text; ctx.font = '600 13px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Memory', bx + bw2 / 2, H / 2 - 4); ctx.fillText('Chip', cx + bw2 / 2, H / 2 - 4);
+      ctx.fillStyle = colors.muted; ctx.font = '11px ui-monospace, Menlo, monospace';
+      ctx.fillText(readGB + ' GB / trip', bx + bw2 / 2, H / 2 + 14); ctx.fillText('1 trip = token', cx + bw2 / 2, H / 2 + 14);
+      ctx.fillText(bw + ' GB/s', (px0 + px1) / 2, py - 6 < 12 ? 14 : py - 6);
+    }
+
+    var running = false;
+    function loop(now) {
+      if (!running) return;
+      var dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+      tick(dt); drawPipe(dt);
+      requestAnimationFrame(loop);
+    }
+    new IntersectionObserver(function (e) {
+      visible = e[0].isIntersecting;
+      if (visible && !running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(loop); }
+      else if (!visible) running = false;
+    }).observe(screen);
+    compute();
+    if (reduce) { out.textContent = TEXT; }
+  })();
+
+  /* ---------- 07 experts ---------- */
+  (function moe() {
+    var box = $('#experts'), cells = [], mode = 'moe', timer;
+    for (var i = 0; i < 64; i++) { var c = document.createElement('i'); box.appendChild(c); cells.push(c); }
+    function step() {
+      cells.forEach(function (c) { c.classList.remove('on'); });
+      if (mode === 'dense') cells.forEach(function (c) { c.classList.add('on'); });
+      else for (var k = 0; k < 3; k++) cells[Math.floor(Math.random() * cells.length)].classList.add('on');
+    }
+    function set(m) {
+      mode = m; $$('#moe .seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+      $('#moe-read').innerHTML = m === 'dense' ? 'Read this token: <b>100%</b> · all 160 GB' : 'Read this token: <b>≈ 5%</b> · ~13B active';
+      step();
+    }
+    $$('#moe .seg button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.m); }); });
+    set('moe');
+    onReveal.moe = function () { if (!reduce) timer = setInterval(step, 420); };
+  })();
+
+  /* ---------- 08 compare ---------- */
+  (function cmp() {
+    var T = [
+      { q: 'Writing, same 128 GB size, same model', u: 'tok/s', hi: true, mac: ['M5 Max Studio', 63], nv: ['ASUS GX10', 33] },
+      { q: '27-turn agent run, 256 tokens per turn', u: 's', hi: false, mac: ['M5 Max Studio', 244], nv: ['ASUS GX10', 329] },
+      { q: 'Writing, model that fits in 32 GB', u: 'tok/s', hi: true, mac: ['M5 Ultra', 48], nv: ['RTX 5090', 59] },
+      { q: 'Reading a 6,000-token prompt', u: 's', hi: false, mac: ['M5 Ultra', 4], nv: ['RTX 5090', 2] },
+      { q: 'Reading a 32,000-token codebase', u: 's', hi: false, mac: ['M5 Ultra', 50], nv: ['2× DGX Spark', 17] }
+    ];
+    var box = $('#cmp-list');
+    T.forEach(function (t) {
+      var max = Math.max(t.mac[1], t.nv[1]), macWin = t.hi ? t.mac[1] > t.nv[1] : t.mac[1] < t.nv[1];
+      box.insertAdjacentHTML('beforeend',
+        '<div><div class="cmp__q">' + t.q + ' <small>(' + (t.hi ? 'higher' : 'lower') + ' is better)</small></div>' +
+        '<div class="cmp__bar"><span class="' + (macWin ? 'win' : '') + '">' + t.mac[0] + '</span><div class="cmp__track"><div class="cmp__fill cmp__fill--mac" data-w="' + (t.mac[1] / max * 100) + '">' + t.mac[1] + ' ' + t.u + '</div></div></div>' +
+        '<div class="cmp__bar"><span class="' + (macWin ? '' : 'win') + '">' + t.nv[0] + '</span><div class="cmp__track"><div class="cmp__fill cmp__fill--nv" data-w="' + (t.nv[1] / max * 100) + '">' + t.nv[1] + ' ' + t.u + '</div></div></div></div>');
+    });
+    onReveal.cmp = function () { $$('.cmp__fill', box).forEach(function (f, i) { f.style.transitionDelay = (i * 90) + 'ms'; f.style.width = f.dataset.w + '%'; }); };
+  })();
+
+  // reduced motion / no observer: make sure every visual is in its final state
+  if (reduce || !('IntersectionObserver' in window)) Object.keys(onReveal).forEach(function (k) { onReveal[k](); });
+})();
+</script>
+</body>
+</html>
