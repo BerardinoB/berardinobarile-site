@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generative AI for Medical Imaging: Opportunities and Challenges - Berardino Barile</title>
+<meta name="description" content="How VAEs, GANs and diffusion models can augment scarce data, speed up MRI and translate between scans, and why hallucinated anatomy, memorisation and scanner shift make them hard to trust in the clinic." />
+<meta name="theme-color" content="#060d11" />
+<link rel="canonical" href="https://berardinobarile.it/blog/generative-ai-medical-imaging.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Berardino Barile" />
+<meta property="og:title" content="Generative AI for Medical Imaging: Opportunities and Challenges" />
+<meta property="og:description" content="How VAEs, GANs and diffusion models can augment scarce data, speed up MRI and translate between scans, and why hallucinated anatomy, memorisation and scanner shift make them hard to trust in the clinic." />
+<meta property="og:url" content="https://berardinobarile.it/blog/generative-ai-medical-imaging.html" />
+<meta property="og:image" content="https://berardinobarile.it/assets/profile.jpg" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="/assets/logo-280.png" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('bnormal-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<style>
+
+/* ---------- tokens (same as berardinobarile.it) ---------- */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --grad: linear-gradient(120deg, #0a9396 0%, #e9d8a6 55%, #f4a261 100%);
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060d11; --bg-2: #0a161b;
+  --surface: rgba(14, 32, 39, 0.62); --surface-solid: #0e2027; --surface-hover: rgba(18, 42, 51, 0.78);
+  --border: rgba(148, 210, 189, 0.12); --border-strong: rgba(148, 210, 189, 0.24);
+  --text: #e7f0f1; --muted: #9db3b8;
+  --teal-bright: #0a9396; --mint: #94d2bd; --gold: #e9d8a6; --orange: #f4a261; --red: #ff8a80;
+  --link: #94d2bd;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 42px -10px rgba(10, 147, 150, 0.6);
+  --header-bg: rgba(6, 13, 17, 0.72);
+  --chip-bg: rgba(148, 210, 189, 0.08); --chip-border: rgba(148, 210, 189, 0.2);
+  --net-node: #94d2bd; --net-line: rgba(148, 210, 189, 0.22); --net-pulse: #f4a261;
+  --hero-glow: rgba(0, 95, 115, 0.55);
+  --aurora-1: #0a9396; --aurora-2: #e9d8a6; --aurora-3: #005f73;
+  --track: rgba(148, 210, 189, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8ef; --bg-2: #f3eedf;
+  --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(255, 255, 255, 0.96);
+  --border: rgba(0, 95, 115, 0.14); --border-strong: rgba(0, 95, 115, 0.28);
+  --text: #0b2a33; --muted: #4a6670;
+  --teal-bright: #0a7f8c; --mint: #2a8f80; --gold: #8a6d1a; --orange: #b85c1c; --red: #c0392b;
+  --link: #005f73;
+  --shadow: 0 10px 30px -14px rgba(0, 60, 70, 0.25);
+  --shadow-hover: 0 24px 50px -18px rgba(0, 60, 70, 0.35), 0 0 36px -12px rgba(10, 127, 140, 0.45);
+  --header-bg: rgba(251, 248, 239, 0.78);
+  --chip-bg: rgba(0, 95, 115, 0.06); --chip-border: rgba(0, 95, 115, 0.18);
+  --net-node: #005f73; --net-line: rgba(0, 95, 115, 0.2); --net-pulse: #e07a2f;
+  --hero-glow: rgba(10, 147, 150, 0.22);
+  --aurora-1: #0a9396; --aurora-2: #f4a261; --aurora-3: #94d2bd;
+  --track: rgba(0, 95, 115, 0.08);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+       background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .4s ease, color .4s ease; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+p { margin: 0 0 1.1em; }
+a { color: var(--link); text-decoration: none; transition: color .25s ease; }
+a:hover { color: var(--orange); }
+canvas, svg, img { display: block; max-width: 100%; }
+strong { color: var(--text); }
+.hl { color: var(--orange); font-weight: 700; }
+.hl--alt { color: var(--mint); font-weight: 700; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-theme='light'] .grad { background: linear-gradient(120deg, #005f73 0%, #0a7f8c 45%, #c0661f 100%); -webkit-background-clip: text; background-clip: text; }
+.mono { font-family: var(--font-mono); }
+.container { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.prose { width: min(100% - 2.5rem, 760px); margin-inline: auto; }
+.wide { width: min(100% - 2.5rem, 980px); margin-inline: auto; }
+::selection { background: rgba(244, 162, 97, .35); }
+
+/* ---------- scroll progress, header, back to top ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; background: var(--grad);
+  transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px rgba(244, 162, 97, .55); pointer-events: none; }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h); border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .4s ease; }
+.site-header.is-scrolled { background: var(--header-bg); border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.site-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; }
+.brand:hover { color: var(--text); }
+.brand img { width: 36px; transition: transform .6s var(--ease-out); }
+.brand:hover img { transform: rotate(-12deg) scale(1.08); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
+.site-nav a { position: relative; display: block; padding: .5rem .8rem; color: var(--muted); font-size: .93rem; font-weight: 500; }
+.site-nav a::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .28rem; height: 2px; border-radius: 2px;
+  background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--text); }
+.site-nav a:hover::after, .site-nav a.is-active::after { transform: scaleX(1); }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--chip-bg); color: var(--text); cursor: pointer; transition: transform .3s var(--ease-out), border-color .3s ease; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.icon-btn svg { width: 18px; height: 18px; }
+:root[data-theme='dark'] .i-moon, :root[data-theme='light'] .i-sun { display: none; }
+.i-sun { color: #f4a261; } .i-moon { color: #005f73; }
+@media (max-width: 720px) { .site-nav { display: none; } .site-header__actions { margin-left: auto; } }
+.back-to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 90; display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(24px) scale(.85);
+  transition: opacity .35s ease, visibility .35s ease, transform .45s var(--ease-out), border-color .35s ease; }
+.back-to-top::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(#f4a261 calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 92vh; min-height: 92svh; display: grid; align-content: center; text-align: center;
+  padding: calc(var(--header-h) + 3rem) 0 5rem; overflow: hidden; isolation: isolate; }
+.hero__net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.4s ease; }
+.hero__net.is-ready { opacity: 1; }
+.hero__glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 72% 42%, var(--hero-glow), transparent 70%),
+              radial-gradient(40% 40% at 15% 85%, rgba(244, 162, 97, .09), transparent 70%),
+              radial-gradient(35% 35% at 20% 15%, rgba(10, 147, 150, .12), transparent 70%); }
+.hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero__badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 auto 1.6rem; padding: .4rem .95rem; border-radius: var(--radius-pill);
+  background: var(--chip-bg); border: 1px solid var(--chip-border); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #94d2bd; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #94d2bd; animation: live-ping 2s ease-out infinite; }
+.hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); letter-spacing: -.035em; max-width: 15ch; margin: 0 auto .9rem; }
+.hero__sub { max-width: 40rem; margin: 0 auto 2.2rem; color: var(--gold); font-weight: 600; font-size: clamp(1.05rem, .6vw + .9rem, 1.3rem); }
+.hero__formula { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; font-family: var(--font-head);
+  font-size: clamp(1rem, 1.2vw + .6rem, 1.35rem); padding: 1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.term { padding: .25rem .7rem; border-radius: var(--radius-pill); border: 1px solid var(--chip-border); background: var(--chip-bg); }
+.term--a { color: var(--mint); } .term--b { color: var(--gold); } .term--c { color: var(--orange); }
+.op { color: var(--muted); }
+.scroll-hint { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px; border: 2px solid var(--border-strong); }
+.scroll-hint::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--orange); animation: wheel 1.8s ease-in-out infinite; }
+[data-hero-in] { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+.hero-in [data-hero-in] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); isolation: isolate; }
+.section--alt { background: var(--bg-2); }
+.section--alt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, rgba(244, 162, 97, .35) 50%, var(--border-strong) 80%, transparent); }
+.aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora__blob { position: absolute; width: clamp(280px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .18;
+  animation: aurora-drift 22s ease-in-out infinite alternate; }
+.aurora__blob--1 { top: 5%; left: -10%; background: var(--aurora-1); }
+.aurora__blob--2 { bottom: 0; right: -8%; background: var(--aurora-2); opacity: .12; animation-duration: 26s; animation-delay: -6s; }
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-family: var(--font-mono); font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--mint); }
+.eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: var(--grad); }
+.section-title { font-size: clamp(2rem, 3.2vw + .5rem, 3.2rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 1.4rem; }
+.lead { font-size: 1.18rem; color: var(--muted); }
+.prose p { color: var(--text); }
+.prose p.muted, .muted { color: var(--muted); }
+
+/* split words */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--ease-out); }
+.is-in .w > span, .is-in.w > span { transform: none; }
+
+/* reveal */
+[data-reveal] { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- cards ---------- */
+.card { position: relative; padding: clamp(1.4rem, 2.5vw, 2rem); border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); isolation: isolate;
+  transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease, background-color .35s ease; }
+.card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1; }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 210, 189, .14), transparent 45%); }
+@media (hover: hover) {
+  .card--lift:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: transparent; background-color: var(--surface-hover); }
+  .card:hover::before, .card:hover::after { opacity: 1; }
+}
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.job__num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); letter-spacing: .14em; }
+.job h3 { font-size: 1.35rem; margin: .5rem 0 .6rem; }
+.job p { color: var(--muted); font-size: .98rem; margin-bottom: 1rem; }
+.job__icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .9rem;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.job__icon svg { width: 26px; height: 26px; }
+.chip { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.viz { margin: 2.2rem auto; }
+.viz__head { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.viz__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+.viz__cap { font-size: .9rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* buttons / toggles */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.05rem; border-radius: var(--radius-pill); font: 600 .88rem var(--font-body);
+  border: 1px solid var(--border-strong); background: var(--chip-bg); color: var(--text); cursor: pointer;
+  transition: transform .3s var(--ease-out), border-color .3s ease, background .3s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.btn--primary { background: linear-gradient(120deg, #0a9396 0%, #94d2bd 45%, #e9d8a6 75%, #f4a261 100%); color: #04222a; border-color: transparent; }
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 .85rem var(--font-body); padding: .45rem .95rem; border-radius: var(--radius-pill); cursor: pointer; transition: background .3s, color .3s; }
+.seg button.on { background: var(--grad); color: #04222a; }
+
+/* quantization */
+.qgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; font-family: var(--font-mono); font-size: .92rem; }
+.qgrid span { text-align: center; padding: .55rem .2rem; border-radius: 10px; background: var(--track); border: 1px solid var(--border); transition: color .5s, background .5s; }
+.q4 .qgrid span { color: var(--orange); background: rgba(244, 162, 97, .08); }
+.sizebar { position: relative; margin-top: 1.6rem; height: 46px; border-radius: 14px; background: var(--track); }
+.sizebar__fill { position: absolute; inset: 0 auto 0 0; border-radius: 14px; background: var(--grad); width: 95%; transition: width 1.4s var(--ease-out);
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 700 1rem var(--font-head); color: #04222a; }
+.sizebar__budget { position: absolute; top: -10px; bottom: -10px; left: 60%; width: 2px; background: var(--text); opacity: .7; }
+.sizebar__budget span { position: absolute; top: -1.6rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 .78rem var(--font-mono); color: var(--muted); }
+.verdict { margin-top: 1rem; font-weight: 700; font-family: var(--font-head); }
+.ok { color: var(--mint); } .bad { color: var(--red); }
+
+/* race bars */
+.race { display: grid; gap: 1.1rem; }
+.race__row { display: grid; grid-template-columns: 140px 1fr 74px; gap: 1rem; align-items: center; }
+.race__label { font-weight: 600; }
+.race__label small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.race__track { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.race__fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--grad); }
+.race__fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(244, 162, 97, .8); }
+.race__time { font-family: var(--font-mono); text-align: right; font-size: .95rem; }
+.race__done { color: var(--mint); }
+@media (max-width: 560px) { .race__row { grid-template-columns: 96px 1fr 64px; gap: .6rem; } }
+
+/* playground */
+.play { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
+@media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.field select { width: 100%; padding: .7rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text); font: 500 .95rem var(--font-body); }
+.switch { display: flex; align-items: center; gap: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; user-select: none; }
+.switch input { display: none; }
+.switch i { position: relative; width: 44px; height: 24px; border-radius: 99px; background: var(--track); border: 1px solid var(--border-strong); transition: background .3s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .3s var(--ease-out), background .3s; }
+.switch input:checked + i { background: rgba(244, 162, 97, .25); }
+.switch input:checked + i::after { transform: translateX(20px); background: var(--orange); }
+.speed { margin-top: 1.4rem; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.speed__num { font: 700 2.8rem/1 var(--font-head); }
+.speed__unit { color: var(--muted); font-size: .9rem; }
+.speed__math { margin-top: .6rem; font: .82rem var(--font-mono); color: var(--muted); }
+.speed__tag { display: inline-block; margin-top: .6rem; }
+.pipe { width: 100%; height: 130px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.screen { margin-top: 1rem; height: 220px; overflow: hidden; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2);
+  border: 1px solid var(--border); font-size: .98rem; line-height: 1.7; position: relative; }
+.screen__bar { display: flex; gap: 6px; margin-bottom: .7rem; }
+.screen__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.screen__bar i:nth-child(1) { background: #ff6b6b; } .screen__bar i:nth-child(2) { background: #f2b84b; } .screen__bar i:nth-child(3) { background: #5fd38d; }
+.screen .guess { color: var(--orange); transition: color 1.2s ease; }
+.screen .guess.settled { color: inherit; }
+.caret { display: inline-block; width: 2px; height: 1.05em; vertical-align: -.15em; background: var(--orange); animation: caret-blink 1s steps(1) infinite; }
+.screen__nofit { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 1.5rem; font-family: var(--font-head); font-size: 1.15rem; color: var(--red); background: var(--bg-2); }
+.screen.nofit .screen__nofit { display: grid; }
+.stat { font: .85rem var(--font-mono); color: var(--muted); margin-top: .6rem; }
+
+/* cache turns */
+.turns { display: grid; gap: .8rem; }
+.turn { display: grid; grid-template-columns: 70px 1fr 70px; gap: 1rem; align-items: center; font-size: .92rem; }
+.turn__track { height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.turn__fill { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width 1.2s var(--ease-out); }
+.turn__t { font-family: var(--font-mono); text-align: right; }
+
+/* experts */
+.experts { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.experts i { aspect-ratio: 1; border-radius: 5px; background: var(--track); border: 1px solid var(--border); transition: background .25s, box-shadow .25s, transform .25s; }
+.experts i.on { background: var(--orange); box-shadow: 0 0 12px rgba(244, 162, 97, .7); transform: scale(1.08); }
+.experts__meter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; font: .9rem var(--font-mono); color: var(--muted); }
+.experts__meter b { color: var(--text); }
+
+/* compare bars */
+.cmp { display: grid; gap: 1.6rem; }
+.cmp__q { font-weight: 600; margin-bottom: .55rem; }
+.cmp__q small { color: var(--muted); font-weight: 500; }
+.cmp__bar { display: grid; grid-template-columns: 150px 1fr; gap: .8rem; align-items: center; margin: .35rem 0; font-size: .88rem; }
+.cmp__track { height: 26px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.cmp__fill { height: 100%; width: 0; border-radius: 8px; display: flex; align-items: center; padding-left: 10px; white-space: nowrap;
+  font: 700 .8rem var(--font-mono); color: #04222a; transition: width 1.4s var(--ease-out); }
+.cmp__fill--mac { background: linear-gradient(90deg, #0a9396, #94d2bd); }
+.cmp__fill--nv { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.win::after { content: ' ✓'; }
+@media (max-width: 560px) { .cmp__bar { grid-template-columns: 96px 1fr; } }
+
+/* napkin table */
+.ntable { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ntable th, .ntable td { padding: .75rem .6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.ntable th { font: 600 .75rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ntable td.n { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+.ntable tr { transition: background .3s; }
+.ntable tbody tr:hover { background: var(--chip-bg); }
+
+/* questions + picks */
+.qcard { display: flex; gap: 1.1rem; align-items: flex-start; }
+.qcard__n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #04222a; font: 700 1.2rem var(--font-head); }
+.pick__tier { font: 600 .75rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.pick h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
+.pick p { color: var(--muted); font-size: .97rem; margin: 0; }
+
+.callout { position: relative; margin: 2rem 0; padding: 1.4rem 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.callout::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--grad); }
+.callout p:last-child { margin: 0; }
+.bigformula { text-align: center; font-family: var(--font-head); font-size: clamp(1.1rem, 1.6vw + .6rem, 1.6rem); line-height: 1.6; }
+
+/* footer */
+.site-footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--border); }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.site-footer__inner > div { display: flex; align-items: center; gap: .8rem; }
+.site-footer img { width: 32px; }
+
+@keyframes aurora-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-4vw,8vh,0) scale(.92); } }
+@keyframes live-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal], [data-hero-in], .w > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+html:not(.js) [data-reveal], html:not(.js) [data-hero-in], html:not(.js) .w > span { opacity: 1; transform: none; filter: none; }
+
+/* ---------- medical imaging demos ---------- */
+.democv { width: 100%; display: block; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); touch-action: pan-y; }
+.imgcv { width: 100%; display: block; background: #000; border-radius: 10px; border: 1px solid var(--border); }
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+@media (max-width: 680px) { .split2 { grid-template-columns: 1fr; } }
+.panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+.panels figure { margin: 0; }
+.panels figcaption, .figcap { margin-top: .5rem; font: 600 .72rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: center; }
+@media (max-width: 560px) { .panels { gap: .5rem; } .panels figcaption { font-size: .6rem; letter-spacing: .03em; } }
+.wipebox { max-width: 440px; margin: 0 auto; cursor: ew-resize; }
+.range { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 99px; background: var(--track); outline: none; margin: 1.1rem 0 .3rem; cursor: pointer; }
+.range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--orange); border: 3px solid var(--surface-solid); box-shadow: 0 0 12px rgba(244, 162, 97, .6); }
+.range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--orange); border: 3px solid var(--surface-solid); box-shadow: 0 0 12px rgba(244, 162, 97, .6); }
+.ctrl { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; }
+.readout { font: .86rem/1.6 var(--font-mono); color: var(--muted); margin-top: .7rem; }
+.readout b { color: var(--text); }
+.legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: .8rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .45rem; vertical-align: -1px; }
+.legend i.ring { background: transparent; border: 2px solid var(--orange); }
+.steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+.step { border: 1px solid var(--border); background: var(--chip-bg); color: var(--muted); padding: .75rem .35rem .65rem; border-radius: 12px;
+  font: 600 .8rem/1.3 var(--font-body); text-align: center; cursor: pointer; transition: border-color .3s, color .3s, transform .3s var(--ease-out); }
+.step:hover { transform: translateY(-2px); }
+.step b { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto .45rem; border-radius: 50%; border: 1px solid var(--chip-border);
+  font: 700 .9rem var(--font-head); color: var(--text); transition: background .3s, color .3s, border-color .3s; }
+.step.done b { border-color: var(--mint); color: var(--mint); }
+.step.on { color: var(--text); border-color: var(--orange); }
+.step.on b { background: var(--grad); color: #04222a; border-color: transparent; }
+@media (max-width: 640px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps__bar { height: 4px; border-radius: 4px; background: var(--track); margin: 1.1rem 0; overflow: hidden; }
+.steps__bar i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .6s var(--ease-out); }
+.steps__detail { min-height: 5.5em; padding: 1rem 1.15rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.steps__detail h3 { font-size: 1.1rem; margin-bottom: .35rem; }
+.steps__detail p { margin: 0; color: var(--muted); font-size: .95rem; }
+.reading { display: grid; gap: 1rem; }
+a.card.ref { display: block; color: var(--text); }
+a.card.ref:hover { color: var(--text); }
+.ref__meta { font: .78rem var(--font-mono); letter-spacing: .06em; color: var(--muted); }
+.ref h3 { font-size: 1.12rem; margin: .35rem 0 .3rem; }
+.ref p { margin: 0; color: var(--muted); font-size: .93rem; }
+.fam-cards .job h3 { font-size: 1.2rem; }
+
+</style>
+</head>
+<body>
+<div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+<header id="site-header" class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Berardino Barile, home">
+      <img src="/assets/logo-280.png" alt="Logo" width="36" height="35" />
+      <span>Berardino Barile</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/blog.html" class="is-active">Blog</a></li>
+        <li><a href="/presentation.html">Presentation</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero__badge" data-hero-in><span class="live-dot"></span>Blog · Medical AI</div>
+    <h1 data-hero-in>Generative AI for <span class="grad">medical imaging</span></h1>
+    <p class="hero__sub" data-hero-in>Models that learn to draw scans can fill gaps in scarce data, speed up MRI and turn one kind of scan into another. They can also draw anatomy that is not there.</p>
+    <div class="hero__formula" data-hero-in>
+      <span class="term term--a">learn what scans look like</span><span class="op">→</span>
+      <span class="term term--b">draw new ones</span><span class="op">→</span>
+      <span class="term term--c">prove they are true</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ================= 01 WHAT ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>01 / What a generative model is</p>
+    <h2 class="section-title" data-split>A model that learns to draw scans</h2>
+    <p class="lead" data-reveal>Most medical AI you hear about is a classifier: it looks at a scan and answers a question, such as lesion or no lesion. A <strong>generative model</strong> does the opposite job. It studies many scans until it has learned what a plausible scan looks like, and then it produces new ones.</p>
+    <p data-reveal>In statistical terms, it learns the <strong>probability distribution</strong> of the images and draws samples from it. Three families of models do most of this work today. They learn the same thing in very different ways. Switch between them below.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="fam">
+      <div class="viz__head">
+        <div class="viz__title">Three ways to learn to draw a scan</div>
+        <div class="seg" role="group" aria-label="Model family"><button class="on" data-f="vae">VAE</button><button data-f="gan">GAN</button><button data-f="diff">Diffusion</button></div>
+      </div>
+      <canvas class="democv" id="famcv" aria-label="Animated diagram of the selected model family"></canvas>
+      <p class="viz__cap" id="famcap"></p>
+    </div>
+  </div>
+  <div class="wide grid3 fam-cards">
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">VARIATIONAL AUTOENCODER</div><h3>Stable, a bit blurry</h3>
+      <p>Easy to train and quick to sample. Its images tend to be smoother than real scans.</p>
+      <span class="chip hl--alt">compress and rebuild</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">GENERATIVE ADVERSARIAL NETWORK</div><h3>Sharp, hard to train</h3>
+      <p>Produces crisp images in one pass, but training is a balancing act and can collapse onto a few kinds of output.</p>
+      <span class="chip" style="color:var(--gold)">generator vs critic</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">DIFFUSION MODEL</div><h3>Sharp and stable, slow</h3>
+      <p>High quality and steady training, but one image needs the network to run many times in a row.</p>
+      <span class="chip hl">remove noise step by step</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 DIFFUSION ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>02 / Diffusion models</p>
+    <h2 class="section-title" data-split>From noise to anatomy, one small step at a time</h2>
+    <p data-reveal>Diffusion models are behind most of the recent progress, so they deserve a closer look. Training starts from a real scan and adds a small amount of random <strong>Gaussian noise</strong>. Then a bit more, and more, over many steps, until nothing is left but noise. In the original formulation by Ho and colleagues the chain has <span class="hl">1,000</span> steps.</p>
+    <p data-reveal>The network has one job: look at a noisy image and predict the noise that was added. Once it is good at that, you can run the chain <strong>backwards</strong>. Start from pure noise, remove a little predicted noise, repeat, and a new scan appears. Drag the slider to move along the chain.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="diff">
+      <div class="viz__head">
+        <div class="viz__title">The diffusion chain on a brain slice</div>
+        <div class="ctrl" style="margin:0"><button class="btn btn--primary" id="dt-back" type="button">▶ Run backwards</button><button class="btn" id="dt-fwd" type="button">Add noise</button></div>
+      </div>
+      <div class="split2">
+        <div><canvas class="imgcv" id="diffimg" aria-label="Brain slice at the selected noise step"></canvas></div>
+        <div><canvas class="democv" id="diffchart" aria-label="How much of the image and of the noise remain at each step"></canvas></div>
+      </div>
+      <input class="range" id="dt" type="range" min="0" max="1000" step="1" value="1000" aria-label="Diffusion step" />
+      <div class="readout" id="dt-out"></div>
+      <p class="viz__cap">The slider applies the exact noising recipe a diffusion model trains on, with the standard linear schedule. Running backwards here returns the same brain because the demo knows the answer. A trained model starting from fresh noise lands on a different, new brain every time.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>Because the model is, at heart, a denoiser, it can also be steered. Give it an MRI and ask for the matching CT, or give it a blurry, incomplete scan and ask for a sharp one. This is called <strong>conditioning</strong>, and most of the medical uses below rely on it.</p>
+  </div>
+</section>
+
+<!-- ================= 03 SCARCE DATA ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>03 / Scarce data</p>
+    <h2 class="section-title" data-split>When a disease is rare, its data is rarer</h2>
+    <p data-reveal>Deep learning needs many labelled examples, and medical labels are expensive: a radiologist has to look at each scan, sometimes outline every lesion by hand. For a <strong>rare disease</strong>, a single hospital may only see a handful of cases. A classifier trained on that imbalance learns to say “common disease” almost every time.</p>
+    <p data-reveal>A generative model trained on the rare cases can produce extra, synthetic examples to balance the training set. This is <strong>data augmentation</strong> with a generator instead of simple flips and rotations. Each dot below is one scan, placed by two image features.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="aug">
+      <div class="viz__head">
+        <div class="viz__title">Growing a small rare-class dataset</div>
+        <div class="ctrl" style="margin:0"><button class="btn btn--primary" id="aug-go" type="button">Generate 60 synthetic cases</button><button class="btn" id="aug-reset" type="button">Reset</button></div>
+      </div>
+      <canvas class="democv" id="augcv" aria-label="Scatter plot of common, rare and synthetic cases"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>common disease · <b id="aug-c">160</b></span><span><i style="background:var(--orange)"></i>rare disease, real · <b id="aug-r">10</b></span><span><i class="ring"></i>rare disease, synthetic · <b id="aug-s">0</b></span></div>
+      <p class="viz__cap">The dashed outline is the area the real rare cases cover. Synthetic cases cluster around them: the model recombines what it saw.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>The catch.</strong> Synthetic cases cannot contain clinical information that the real cases did not. They can help a classifier see the rare class more often, but whether they help must be measured on real patients the model never saw.</p></div>
+    <p data-reveal>Synthetic data also promises easier <strong>sharing</strong>. Scans are personal health data, protected by rules such as the GDPR in Europe, so moving them between hospitals and research groups is slow. A synthetic dataset with the same statistics as the real one, but belonging to no real patient, would help a lot. That comes with one big condition, which section 08 covers: the model must not have memorised the patients it learned from.</p>
+  </div>
+</section>
+
+<!-- ================= 04 TRANSLATION ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>04 / Image-to-image translation</p>
+    <h2 class="section-title" data-split>Turning one kind of scan into another</h2>
+    <p data-reveal>Each imaging method sees the body differently. <strong>MRI</strong> shows soft tissue in great detail, and bone looks dark. <strong>CT</strong> measures how much each tissue absorbs X-rays, on a calibrated scale called Hounsfield units, so bone looks bright. Radiotherapy planning uses that density information from CT to compute the dose.</p>
+    <p data-reveal>A conditional generative model trained on matched pairs can learn <strong>image-to-image translation</strong>: from an MRI, predict a <strong>synthetic CT</strong>. If it works reliably, a patient could skip one scan. A second use is <strong>low-dose CT</strong>. CT uses ionising radiation, and lowering the dose lowers the exposure but makes the image noisier. A model trained on low-dose and normal-dose pairs learns to remove that noise.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="trans">
+      <div class="viz__head">
+        <div class="viz__title">Drag across the image</div>
+        <div class="seg" role="group" aria-label="Translation task"><button class="on" data-t="mr">MRI → CT</button><button data-t="ld">Low-dose → clean CT</button></div>
+      </div>
+      <div class="wipebox"><canvas class="imgcv" id="transcv" aria-label="Before and after comparison"></canvas></div>
+      <input class="range" id="tw" type="range" min="0" max="100" step="1" value="50" aria-label="Comparison position" style="max-width:440px;display:block;margin-inline:auto" />
+      <p class="viz__cap" id="transcap">Left of the line: the MRI the model receives. Right: the CT it should produce. Note how the skull flips from dark to bright, and how much lower the grey and white matter contrast is on CT. Both sides are drawn for illustration, not computed by a network.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 FAST MRI ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>05 / Faster MRI</p>
+    <h2 class="section-title" data-split>Skip lines, scan faster, then fill the gaps</h2>
+    <p data-reveal>An MRI scanner does not take a photo. It measures the image’s <strong>spatial frequencies</strong>, a space physicists call <strong>k-space</strong>, one line at a time. The centre of k-space holds the overall shapes and contrast; the outer parts hold the fine detail. The image is recovered with an inverse Fourier transform.</p>
+    <p data-reveal>Scan time grows with the number of lines measured, and long scans are hard on patients, who move and blur the image. Measuring fewer lines makes the scan faster, but a direct reconstruction then shows blur and ghost copies called <strong>aliasing</strong>. Classic methods, parallel imaging and compressed sensing, fill in part of what is missing. Learned models go further, because they know what a brain usually looks like.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="ksp">
+      <div class="viz__head">
+        <div class="viz__title">Keep fewer k-space lines</div>
+      </div>
+      <div class="panels">
+        <figure><canvas class="imgcv" id="k1" aria-label="k-space with kept lines"></canvas><figcaption>k-space, lines kept</figcaption></figure>
+        <figure><canvas class="imgcv" id="k2" aria-label="Direct reconstruction"></canvas><figcaption>Direct reconstruction</figcaption></figure>
+        <figure><canvas class="imgcv" id="k3" aria-label="Iterative reconstruction"></canvas><figcaption>Iterative reconstruction</figcaption></figure>
+      </div>
+      <input class="range" id="kr" type="range" min="10" max="100" step="5" value="25" aria-label="Percent of k-space lines kept" />
+      <div class="readout" id="k-out"></div>
+      <p class="viz__cap">Everything here is computed live in your browser: a real Fourier transform of the drawn slice, a random set of lines plus the centre, and on the right a simple iterative method (total-variation smoothing plus consistency with the measured lines, a classic compressed-sensing idea) standing in for a learned model.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>The more a reconstruction method knows about anatomy, the better it fills the gaps. That is exactly where the danger of section 07 comes from: knowing what a brain usually looks like is also what lets a model draw details that were never measured.</p>
+  </div>
+</section>
+
+<!-- ================= 06 ANOMALY ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>06 / Anomaly detection</p>
+    <h2 class="section-title" data-split>Spot the difference with a model that only knows healthy</h2>
+    <p data-reveal>Generators can also find disease without ever seeing a labelled lesion. Train the model only on <strong>healthy</strong> scans. Give it a new scan, and ask it for the closest healthy version it can draw. Whatever it cannot reproduce shows up in the difference between input and output.</p>
+    <p data-reveal>This is <strong>anomaly detection by reconstruction</strong>. Its appeal is that it needs no outlines drawn by experts and, in principle, flags abnormalities nobody thought to label.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="anom">
+      <div class="viz__head">
+        <div class="viz__title">Input, healthy reconstruction, difference</div>
+        <button class="btn" id="an-move" type="button">↻ New patient</button>
+      </div>
+      <div class="panels">
+        <figure><canvas class="imgcv" id="an1" aria-label="Input scan with a lesion"></canvas><figcaption>Input scan</figcaption></figure>
+        <figure><canvas class="imgcv" id="an2" aria-label="Healthy reconstruction"></canvas><figcaption>Healthy reconstruction</figcaption></figure>
+        <figure><canvas class="imgcv" id="an3" aria-label="Difference map"></canvas><figcaption>Difference</figcaption></figure>
+      </div>
+      <p class="viz__cap">The lesion lights up because the healthy-only model cannot draw it. The faint speckle and edges in the difference map are the method’s weakness in miniature.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>In practice the difference map also lights up for scanner artefacts, noise and normal anatomical variation. And if the model generalises too well, it may reproduce a subtle lesion faithfully, so the lesion disappears from the difference map. The method is attractive for screening ideas, much less so as a final answer.</p>
+  </div>
+</section>
+
+<!-- ================= 07 HALLUCINATION ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>07 / Hallucination and uncertainty</p>
+    <h2 class="section-title" data-split>When the model fills in what it expects</h2>
+    <p data-reveal>Reconstruction and translation both ask a model to complete missing information. It completes it with what is <strong>typical</strong>. Most of the time that is right. Sometimes it adds a structure that looks real but is not in the patient, or removes a small real one because healthy tissue is more typical. This is <strong>hallucination</strong>.</p>
+    <p data-reveal>In everyday photos a hallucinated detail is a curiosity. In a scan it is a false lesion, or a missed one, drawn in perfectly realistic texture. An obviously broken image gets rejected; a convincing wrong one gets read.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="hall">
+      <div class="viz__head">
+        <div class="viz__title">A model output from 25% of k-space</div>
+        <div class="ctrl" style="margin:0">
+          <label class="switch"><input type="checkbox" id="hall-unc"><i></i>With uncertainty map</label>
+          <button class="btn" id="hall-again" type="button">↻ Draw another sample</button>
+        </div>
+      </div>
+      <div class="panels">
+        <figure><canvas class="imgcv" id="ha1" aria-label="What the scanner measured"></canvas><figcaption>What was measured</figcaption></figure>
+        <figure><canvas class="imgcv" id="ha2" aria-label="Model output"></canvas><figcaption>Model output</figcaption></figure>
+        <figure><canvas class="imgcv" id="ha3" aria-label="Truth"></canvas><figcaption>Truth (unknown in practice)</figcaption></figure>
+      </div>
+      <div class="readout" id="hall-out"></div>
+      <p class="viz__cap">An illustration: the “model” here is a stand-in that sometimes adds a lesion-like spot where the measured data leaves room for one. The uncertainty map is the real per-pixel spread over 24 of its samples.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>The defence is to make the model say <strong>how sure it is</strong>. A generative model can be sampled more than once for the same input. Where the samples agree, the measured data pinned the answer down. Where they disagree, the model is guessing. The per-pixel spread of the samples is an <strong>uncertainty map</strong>, and Bayesian deep learning offers other ways to compute one.</p>
+    <p data-reveal>This is the part of the field closest to my own work on probabilistic deep learning and Bayesian inference. A model that returns a picture and nothing else asks the clinician for blind trust. A model that also shows where it is guessing can be checked.</p>
+  </div>
+</section>
+
+<!-- ================= 08 EVALUATION ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>08 / Evaluation and memorisation</p>
+    <h2 class="section-title" data-split>A beautiful image is not a correct one</h2>
+    <p data-reveal>The most common score for generated images is the <strong>Fréchet Inception Distance (FID)</strong>. It runs real and generated images through a network trained on everyday photos (ImageNet), and compares the averages and spread of its internal features over the two whole sets. Lower means the sets look statistically alike.</p>
+    <p data-reveal>That is useful, and it is not clinical validity. FID judges sets, not single images, so a few anatomically impossible scans barely move it. Its features come from photos of everyday objects, not from scans. A clinically useful check asks other questions: do experts accept the images, is the anatomy possible, and does a model trained with the synthetic data work on real patients?</p>
+    <p data-reveal>There is a second trap. Generative models can <strong>memorise</strong>: researchers have shown that image generators, diffusion models included, can reproduce near-copies of images from their training set. For patient data that is a <strong>privacy leak</strong>. Synthetic is not the same as anonymous.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="evalg">
+      <div class="viz__head">
+        <div class="viz__title">Twelve generated scans, three ways to check them</div>
+        <div class="seg" role="group" aria-label="Check"><button class="on" data-e="stats">Set statistics</button><button data-e="review">Image review</button><button data-e="copy">Copy check</button></div>
+      </div>
+      <canvas class="democv" id="evalcv" aria-label="Grid of generated scans with the selected check"></canvas>
+      <p class="viz__cap" id="evalcap"></p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>A basic safeguard is to compare every synthetic sample with its nearest neighbours in the training set before releasing anything. Training with <strong>differential privacy</strong> gives a formal limit on how much any single patient can influence the model, usually at some cost in image quality.</p>
+  </div>
+</section>
+
+<!-- ================= 09 SHIFT ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>09 / Bias and distribution shift</p>
+    <h2 class="section-title" data-split>Same brain, different scanner</h2>
+    <p data-reveal>CT values sit on a calibrated scale where water is 0 Hounsfield units. MRI intensities have <strong>no absolute unit</strong>: they change with the scanner vendor, the field strength, the protocol, and even across one image, because the coil sensitivity makes some regions brighter. That uneven shading is called the <strong>bias field</strong>.</p>
+    <p data-reveal>A model trained at one hospital learns that hospital’s look. Move it to another scanner and its inputs no longer match what it learned. This is <strong>distribution shift</strong>. Below, a simple lesion detector with a threshold tuned at Hospital A meets a scan from Hospital B.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="shift">
+      <div class="viz__head">
+        <div class="viz__title">A threshold tuned at Hospital A</div>
+        <div class="seg" role="group" aria-label="Scanner"><button class="on" data-s="a">Hospital A</button><button data-s="b">Hospital B</button><button data-s="n">B, normalised</button></div>
+      </div>
+      <div class="split2">
+        <div><canvas class="imgcv" id="shimg" aria-label="Scan with flagged pixels"></canvas><div class="figcap">Orange: pixels flagged as lesion</div></div>
+        <div><canvas class="democv" id="shhist" aria-label="Intensity histogram with the threshold"></canvas><div class="figcap">Intensity histogram and threshold</div></div>
+      </div>
+      <div class="readout" id="sh-out"></div>
+      <p class="viz__cap" id="shcap"></p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>Generative models inherit these problems twice. A generator trained at one site produces that site’s look, so synthetic data can hide the shift instead of fixing it. And if some patient groups (by age, sex, ethnicity or disease stage) are under-represented in the training scans, they are under-represented in the samples too. Augmentation copies the imbalance it was trained on unless someone checks for it.</p>
+  </div>
+</section>
+
+<!-- ================= 10 PRACTICAL ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>10 / Practical guidance</p>
+    <h2 class="section-title" data-split>From a promising paper to a patient</h2>
+    <p data-reveal>Software meant to support diagnosis or treatment is regulated as a <strong>medical device</strong>: in Europe under the Medical Device Regulation, in the United States by the FDA. A good benchmark score is the first step of a long path, not the end of it. Click through the stages.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="path">
+      <div class="viz__head">
+        <div class="viz__title">The validation path</div>
+        <button class="btn" id="path-replay" type="button">↻ Replay</button>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="steps__bar"><i id="steps-fill"></i></div>
+      <div class="steps__detail" id="steps-detail"></div>
+    </div>
+  </div>
+  <div class="wide grid2 viz">
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">1</div><div><h3 style="margin-bottom:.5rem">Judge outputs as evidence</h3><p class="muted" style="margin:0">A generated or reconstructed scan feeds a diagnosis. Check it against that task, not against your eye for realism.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">2</div><div><h3 style="margin-bottom:.5rem">Test where it will be used</h3><p class="muted" style="margin:0">Validate on other hospitals, scanners and patient groups before trusting a number measured at one site.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">3</div><div><h3 style="margin-bottom:.5rem">Ask how sure the model is</h3><p class="muted" style="margin:0">Prefer methods that return an uncertainty map, and show it to the people who read the scan.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">4</div><div><h3 style="margin-bottom:.5rem">Check for copies before sharing</h3><p class="muted" style="margin:0">Compare synthetic samples with their nearest training scans, and consider privacy-preserving training.</p></div></div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>The one thing to remember.</strong> A generative model draws what is plausible, not what is true. In medicine every generated pixel needs a way to be checked, and the model should show where it is guessing.</p></div>
+  </div>
+</section>
+
+<!-- ================= FURTHER READING ================= -->
+<section class="section">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>Further reading</p>
+    <div class="reading">
+      <a class="card card--lift ref" data-reveal href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">
+        <div class="ref__meta">Ho, Jain, Abbeel · 2020 · arXiv:2006.11239</div>
+        <h3>Denoising Diffusion Probabilistic Models</h3>
+        <p>The paper that made diffusion models practical for high-quality image generation.</p>
+      </a>
+      <a class="card card--lift ref" data-reveal href="https://arxiv.org/abs/2211.07804" target="_blank" rel="noopener">
+        <div class="ref__meta">Kazerouni et al. · 2022 · arXiv:2211.07804</div>
+        <h3>Diffusion Models for Medical Image Analysis: A Comprehensive Survey</h3>
+        <p>A map of how diffusion models are used across imaging modalities, organs and tasks.</p>
+      </a>
+      <a class="card card--lift ref" data-reveal href="https://arxiv.org/abs/1809.07294" target="_blank" rel="noopener">
+        <div class="ref__meta">Yi, Walia, Babyn · 2018 · arXiv:1809.07294</div>
+        <h3>Generative Adversarial Network in Medical Imaging: A Review</h3>
+        <p>A review of GANs for reconstruction, segmentation, detection and cross-modality synthesis.</p>
+      </a>
+    </div>
+    <p data-reveal style="margin-top:2rem"><a href="/blog.html">← Back to the blog</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div><img src="/assets/logo-280.png" alt="" width="32" height="31" /><span>© 2026 Berardino Barile | All rights reserved</span></div>
+  </div>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+  var redraws = [];
+
+  /* ---------- theme ---------- */
+  $('#theme-toggle').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('bnormal-theme', t); } catch (e) {}
+    readColors();
+    redraws.forEach(function (f) { f(); });
+  });
+
+  /* ---------- scroll: progress, header, back to top ---------- */
+  var prog = $('#scroll-progress'), header = $('#site-header'), toTop = $('#back-to-top');
+  function onScroll() {
+    var y = window.scrollY, max = root.scrollHeight - root.clientHeight || 1, p = Math.min(1, y / max);
+    prog.style.transform = 'scaleX(' + p + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    toTop.classList.toggle('is-visible', y > 700);
+    toTop.style.setProperty('--p', p);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  onScroll();
+
+  /* ---------- card spotlight ---------- */
+  $$('.card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- split titles into rising words ---------- */
+  $$('[data-split]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var outer = document.createElement('span'), inner = document.createElement('span');
+      outer.className = 'w'; inner.textContent = w; inner.style.transitionDelay = (i * 70) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer); el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var onReveal = {};
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    if (el.id && onReveal[el.id]) onReveal[el.id]();
+  }
+  var targets = $$('[data-reveal], [data-split]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(reveal);
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add('hero-in'); }, 80); });
+  $$('[data-hero-in]').forEach(function (el, i) { el.style.transitionDelay = (150 + i * 140) + 'ms'; });
+
+  /* ---------- count-up numbers ---------- */
+  function countTo(el, to, dec, dur) {
+    var from = parseFloat(el.dataset.v || '0'), t0 = performance.now(); dur = reduce ? 0 : (dur || 900);
+    el.dataset.v = to;
+    function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- hero network ---------- */
+  var colors = {};
+  function readColors() { colors.node = css('--net-node'); colors.line = css('--net-line'); colors.pulse = css('--net-pulse'); colors.mint = css('--mint'); colors.gold = css('--gold'); colors.orange = css('--orange'); colors.track = css('--track'); colors.muted = css('--muted'); colors.text = css('--text'); colors.red = css('--red'); colors.border = css('--border-strong'); colors.chip = css('--chip-bg'); colors.bg2 = css('--bg-2'); }
+  readColors();
+  (function net() {
+    var cv = $('#net'), ctx = cv.getContext('2d'), W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 }, running = true;
+    function resize() {
+      var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(28, W * H / 15000)));
+      nodes = []; for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: 1 + Math.random() * 1.8 });
+    }
+    resize(); window.addEventListener('resize', resize);
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+    var D = 140;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1;
+        dx = mouse.x - a.x; dy = mouse.y - a.y; d = Math.hypot(dx, dy);
+        if (d < 180) { a.x += dx * .004; a.y += dy * .004; }
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < D) {
+          ctx.globalAlpha = 1 - d / D; ctx.strokeStyle = colors.line;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (pulses.length < 14 && Math.random() < .0009) pulses.push({ a: a, b: b, t: 0 });
+        }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.node;
+      for (i = 0; i < nodes.length; i++) { ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = colors.pulse; ctx.shadowColor = colors.pulse; ctx.shadowBlur = 12;
+      for (i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i]; p.t += .018; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.t, p.a.y + (p.b.y - p.a.y) * p.t, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+    cv.classList.add('is-ready');
+    if (reduce) { running = false; frame = function () {}; return; }
+    new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+
+  /* =========================================================
+     Image toolkit: a stylised brain slice, noise, FFT, drawing
+     ========================================================= */
+  var N = 128, MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', HEAD = "'Space Grotesk', Inter, system-ui, sans-serif";
+  function mkRng(seed) { return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * r()); }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function noiseField(seed) { var r = mkRng(seed), a = new Float32Array(N * N); for (var i = 0; i < a.length; i++) a[i] = gauss(r); return a; }
+  function addNoise(arr, nz, s) { var o = new Float32Array(arr.length); for (var i = 0; i < arr.length; i++) o[i] = clamp01(arr[i] + nz[i] * s); return o; }
+  function blur(a, passes) {
+    var b = new Float32Array(a), t = new Float32Array(a.length);
+    for (var p = 0; p < passes; p++) {
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        var s = 0, c = 0;
+        for (var dy = -1; dy <= 1; dy++) { var yy = y + dy; if (yy < 0 || yy >= N) continue; for (var dx = -1; dx <= 1; dx++) { var xx = x + dx; if (xx < 0 || xx >= N) continue; s += b[yy * N + xx]; c++; } }
+        t[y * N + x] = s / c;
+      }
+      var sw = b; b = t; t = sw;
+    }
+    return b;
+  }
+  function brain(o) {
+    o = o || {};
+    var ct = o.mode === 'ct', sx = o.sx || 1, sy = o.sy || 1, rot = o.rot || 0, vent = o.vent || 1, les = o.lesions || [];
+    var r = mkRng(o.seed || 7), G = 17, grid = new Float32Array(G * G), k;
+    for (k = 0; k < grid.length; k++) grid[k] = r() * 2 - 1;
+    var cs = Math.cos(rot), sn = Math.sin(rot), a = new Float32Array(N * N);
+    var V = ct ? { scalp: .34, bone: 1, csf: .25, grey: .40, white: .47 } : { scalp: .5, bone: .1, csf: .07, grey: .46, white: .76 };
+    for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) {
+      var x = (j + .5) / N * 2 - 1, y = (i + .5) / N * 2 - 1;
+      var xr = (x * cs + y * sn) / sx, yr = (-x * sn + y * cs) / sy;
+      var th = Math.atan2(yr, xr), rho = Math.sqrt(xr * xr / .6084 + yr * yr / .8464);
+      var rb = .86 + .022 * Math.sin(13 * th) + .014 * Math.sin(21 * th + 1.3) + .008 * Math.sin(34 * th + .4);
+      var v;
+      if (rho > .985) v = 0;
+      else if (rho > .94) v = V.scalp;
+      else if (rho > .89) v = V.bone;
+      else if (rho > rb) v = V.csf;
+      else {
+        var depth = rb - rho;
+        v = depth < .085 + .025 * Math.sin(9 * th + 2) ? V.grey : V.white;
+        if (depth < .075 && Math.sin(26 * th + 4 * rho) > .9) v = V.csf;
+        if (Math.abs(xr) < .014 && (yr < -.4 || yr > .6)) v = V.csf;
+        for (var s = -1; s <= 1; s += 2) {
+          if (o.noVentL && s < 0) continue;
+          var vx = xr - s * .11, vy = yr + .02, ca = Math.cos(s * .35), sa = Math.sin(s * .35);
+          var ex = (vx * ca - vy * sa) / (.055 * vent), ey = (vx * sa + vy * ca) / (.2 * vent);
+          if (ex * ex + ey * ey < 1) v = V.csf;
+        }
+      }
+      if (rho < .94) {
+        var gx = (x + 1) / 2 * (G - 1), gy = (y + 1) / 2 * (G - 1), x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0, x1 = Math.min(G - 1, x0 + 1), y1 = Math.min(G - 1, y0 + 1);
+        var tx = grid[y0 * G + x0] * (1 - fx) * (1 - fy) + grid[y0 * G + x1] * fx * (1 - fy) + grid[y1 * G + x0] * (1 - fx) * fy + grid[y1 * G + x1] * fx * fy;
+        v += (ct ? .012 : .035) * tx;
+      }
+      for (k = 0; k < les.length; k++) { var L = les[k], ddx = x - L.x, ddy = y - L.y; v += L.a * (ct ? .3 : 1) * Math.exp(-(ddx * ddx + ddy * ddy) / (L.r * L.r)); }
+      a[i * N + j] = clamp01(v);
+    }
+    return blur(a, 1);
+  }
+  var off = document.createElement('canvas'); off.width = off.height = N; var offc = off.getContext('2d');
+  function paint(c, arr, x, y, w, h, map, alpha) {
+    var id = offc.createImageData(N, N), d = id.data;
+    for (var i = 0; i < arr.length; i++) {
+      var v = clamp01(arr[i]), k = i * 4;
+      if (map === 'heat') { d[k] = 255; d[k + 1] = 120 + 70 * v; d[k + 2] = 50 + 30 * v; d[k + 3] = 255 * Math.min(1, v * 1.5); }
+      else { var gr = v * 255; d[k] = d[k + 1] = d[k + 2] = gr; d[k + 3] = 255; }
+    }
+    offc.putImageData(id, 0, 0);
+    c.save(); c.globalAlpha = alpha == null ? 1 : alpha; c.imageSmoothingEnabled = true; c.drawImage(off, x, y, w, h); c.restore();
+  }
+  function fit(cv, aspect, minH) {
+    var w = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 300, h = Math.round(w * aspect);
+    if (minH && h < minH) h = minH;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px';
+    var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    return { c: c, w: w, h: h };
+  }
+  var rsT; window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { redraws.forEach(function (f) { f(); }); }, 150); });
+  function tag(c, txt, x, y, align, col, size, W) {
+    c.font = '600 ' + (size || 11) + 'px ' + MONO; c.textBaseline = 'top'; c.fillStyle = col || colors.muted;
+    var w = c.measureText(txt).width, al = align || 'left';
+    if (W) { var left = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (left < 2) x += 2 - left; if (left + w > W - 2) x -= left + w - (W - 2); }
+    c.textAlign = al; c.fillText(txt, x, y);
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function tween(dur, fn, done) {
+    if (reduce) { fn(1); if (done) done(); return { stop: function () {} }; }
+    var t0 = performance.now(), live = true;
+    function st(now) { if (!live) return; var k = Math.min(1, (now - t0) / dur); fn(k); if (k < 1) requestAnimationFrame(st); else if (done) done(); }
+    requestAnimationFrame(st);
+    return { stop: function () { live = false; } };
+  }
+  var ease = function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  function loop(el, fn) {
+    var on = false, vis = false, raf = 0;
+    function tick(t) { if (!on || !vis) { raf = 0; return; } fn(t); raf = requestAnimationFrame(tick); }
+    new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && on && !raf) raf = requestAnimationFrame(tick); }).observe(el);
+    return { start: function () { on = true; if (vis && !raf) raf = requestAnimationFrame(tick); } };
+  }
+  function segInit(card, attr, fn) {
+    $$('.seg button', card).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.seg button', card).forEach(function (x) { x.classList.toggle('on', x === b); });
+        fn(b.getAttribute(attr));
+      });
+    });
+  }
+
+  /* FFT (radix 2) for the k-space demos */
+  function fft1(re, im, n, inv) {
+    var i, j, k, len, t;
+    for (i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (len = 2; len <= n; len <<= 1) {
+      var ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < half; k++) {
+          var a = i + k, b = a + half, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+    if (inv) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  var fr = new Float64Array(N), fi = new Float64Array(N);
+  function fft2(re, im, inv) {
+    var x, y;
+    for (y = 0; y < N; y++) { for (x = 0; x < N; x++) { fr[x] = re[y * N + x]; fi[x] = im[y * N + x]; } fft1(fr, fi, N, inv); for (x = 0; x < N; x++) { re[y * N + x] = fr[x]; im[y * N + x] = fi[x]; } }
+    for (x = 0; x < N; x++) { for (y = 0; y < N; y++) { fr[y] = re[y * N + x]; fi[y] = im[y * N + x]; } fft1(fr, fi, N, inv); for (y = 0; y < N; y++) { re[y * N + x] = fr[y]; im[y * N + x] = fi[y]; } }
+  }
+
+  var BASE = brain({}), EPS = noiseField(11);
+  var FULLK = (function () { var re = Float64Array.from(BASE), im = new Float64Array(N * N); fft2(re, im, false); return { re: re, im: im }; })();
+  var CENTRE = [], OTHERS = [];
+  (function () { var r = mkRng(5), y; for (y = 0; y < N; y++) (Math.min(y, N - y) <= 5 ? CENTRE : OTHERS).push(y); for (var i = OTHERS.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = OTHERS[i]; OTHERS[i] = OTHERS[j]; OTHERS[j] = t; } })();
+  function maskFor(pct) { var keep = Math.max(CENTRE.length, Math.round(pct / 100 * N)), m = new Uint8Array(N), k; CENTRE.forEach(function (y) { m[y] = 1; }); for (k = 0; k < keep - CENTRE.length; k++) m[OTHERS[k]] = 1; return m; }
+  function zeroFill(m) {
+    var re = new Float64Array(N * N), im = new Float64Array(N * N), y, x, i;
+    for (y = 0; y < N; y++) if (m[y]) for (x = 0; x < N; x++) { i = y * N + x; re[i] = FULLK.re[i]; im[i] = FULLK.im[i]; }
+    fft2(re, im, true);
+    var o = new Float32Array(N * N); for (i = 0; i < o.length; i++) o[i] = Math.hypot(re[i], im[i]);
+    return o;
+  }
+  function tvStep(x, lam) {
+    var px = new Float64Array(N * N), py = new Float64Array(N * N), i, xx, y, gx, gy, m;
+    for (y = 0; y < N; y++) for (xx = 0; xx < N; xx++) { i = y * N + xx; gx = xx < N - 1 ? x[i + 1] - x[i] : 0; gy = y < N - 1 ? x[i + N] - x[i] : 0; m = Math.sqrt(gx * gx + gy * gy + 3e-4); px[i] = gx / m; py[i] = gy / m; }
+    for (y = 0; y < N; y++) for (xx = 0; xx < N; xx++) { i = y * N + xx; x[i] += lam * (px[i] - (xx > 0 ? px[i - 1] : 0) + py[i] - (y > 0 ? py[i - N] : 0)); }
+  }
+  function iterRecon(m, iters) {
+    var x = Float64Array.from(zeroFill(m)), im = new Float64Array(N * N), i, y, xx, it;
+    for (it = 0; it < iters; it++) {
+      tvStep(x, .004); tvStep(x, .004);
+      for (i = 0; i < x.length; i++) { x[i] = x[i] < 0 ? 0 : x[i] > 1 ? 1 : x[i]; im[i] = 0; }
+      fft2(x, im, false);
+      for (y = 0; y < N; y++) if (m[y]) for (xx = 0; xx < N; xx++) { i = y * N + xx; x[i] = FULLK.re[i]; im[i] = FULLK.im[i]; }
+      fft2(x, im, true);
+    }
+    var o = new Float32Array(N * N); for (i = 0; i < o.length; i++) o[i] = clamp01(x[i]);
+    return o;
+  }
+  function relErr(a) { var s = 0, t = 0; for (var i = 0; i < a.length; i++) { var d = a[i] - BASE[i]; s += d * d; t += BASE[i] * BASE[i]; } return Math.sqrt(s / t); }
+
+  /* diffusion schedule (linear betas, T = 1000) */
+  var T = 1000, abar = new Float64Array(T + 1); abar[0] = 1;
+  for (var tt = 1; tt <= T; tt++) abar[tt] = abar[tt - 1] * (1 - (1e-4 + (0.02 - 1e-4) * (tt - 1) / (T - 1)));
+  function noisy(x0, eps, t) { var sa = Math.sqrt(abar[t]), sn = Math.sqrt(1 - abar[t]), o = new Float32Array(N * N); for (var i = 0; i < o.length; i++) o[i] = clamp01(((x0[i] * 2 - 1) * sa + eps[i] * sn + 1) / 2); return o; }
+
+  /* ---------- 01 three families ---------- */
+  (function fam() {
+    var card = $('#fam'), cv = $('#famcv'), cap = $('#famcap'), mode = 'vae', g, lastT = 0;
+    var vaeOut = blur(BASE, 4), noiseImg = noisy(BASE, noiseField(5), T), fake = brain({ seed: 3, sx: .96, vent: 1.15 });
+    var chain = [1000, 600, 380, 200, 70, 0].map(function (t) { return noisy(BASE, EPS, t); });
+    var caps = {
+      vae: 'A VAE squeezes each scan into a short code and learns to rebuild it, while keeping the codes neatly organised. Pick a new code, decode it, and you get a new scan. The rebuilt images tend to be slightly blurry.',
+      gan: 'A GAN trains two networks against each other. The generator turns random noise into a scan; the critic tries to tell its fakes from real scans. Each gets better by beating the other.',
+      diff: 'A diffusion model learns to remove a little noise at a time. To generate, it starts from pure noise and applies the same network again and again until a scan appears.'
+    };
+    function size() { g = fit(cv, .34, (cv.clientWidth || 600) < 560 ? 170 : 240); }
+    function img(arr, cx, cy, s, hl) { paint(g.c, arr, cx - s / 2, cy - s / 2, s, s); g.c.lineWidth = hl ? 2.5 : 1; g.c.strokeStyle = hl ? colors.orange : colors.border; g.c.strokeRect(cx - s / 2, cy - s / 2, s, s); }
+    function box(cx, cy, w, h, txt, col) { var c = g.c; c.fillStyle = colors.bg2; c.strokeStyle = col; c.lineWidth = 1.5; rr(c, cx - w / 2, cy - h / 2, w, h, 10); c.fill(); c.stroke(); c.fillStyle = col; c.font = '700 ' + (g.w < 560 ? 11 : 13) + 'px ' + HEAD; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, cx, cy); }
+    function trap(xa, xb, cy, ha, hb) { var c = g.c; c.beginPath(); c.moveTo(xa, cy - ha / 2); c.lineTo(xb, cy - hb / 2); c.lineTo(xb, cy + hb / 2); c.lineTo(xa, cy + ha / 2); c.closePath(); c.fillStyle = colors.chip; c.fill(); c.strokeStyle = colors.mint; c.lineWidth = 1.5; c.stroke(); }
+    function arrow(x1, y1, x2, y2, col) { var c = g.c, a = Math.atan2(y2 - y1, x2 - x1); c.strokeStyle = col || colors.border; c.fillStyle = col || colors.border; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - 8 * Math.cos(a - .45), y2 - 8 * Math.sin(a - .45)); c.lineTo(x2 - 8 * Math.cos(a + .45), y2 - 8 * Math.sin(a + .45)); c.closePath(); c.fill(); }
+    function flow(pts, t, col, n, speed) {
+      var c = g.c, L = [0], i, k; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      var tot = L[L.length - 1]; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 10;
+      for (k = 0; k < n; k++) {
+        var d = (((t * (speed || .3)) + k / n) % 1) * tot;
+        for (i = 1; i < L.length && L[i] < d; i++);
+        if (i >= L.length) i = L.length - 1;
+        var f = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1), x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+        c.beginPath(); c.arc(x, y, 3.2, 0, 6.283); c.fill();
+      }
+      c.shadowBlur = 0;
+    }
+    function draw(t) {
+      lastT = t;
+      var c = g.c, W = g.w, H = g.h, cy = H * .45, s = Math.min(H * .5, W * .15), ly = cy + s / 2 + 12, k;
+      c.clearRect(0, 0, W, H);
+      var lab = function (txt, x) { tag(c, txt, x, ly, 'center', colors.muted, W < 560 ? 9 : 11, W); };
+      if (mode === 'vae') {
+        var x1 = W * .09, x5 = W * .91;
+        img(BASE, x1, cy, s); img(vaeOut, x5, cy, s);
+        trap(W * .19, W * .39, cy, s * .95, s * .3); trap(W * .61, W * .81, cy, s * .3, s * .95);
+        for (k = 0; k < 6; k++) { c.globalAlpha = .3 + .7 * (.5 + .5 * Math.sin(t * 3 + k * 1.3)); c.fillStyle = colors.orange; c.fillRect(W * .5 - 7, cy - 45 + k * 15 + 2, 14, 11); }
+        c.globalAlpha = 1;
+        flow([[x1 + s / 2, cy], [W * .5 - 10, cy]], t, colors.orange, 3, .45);
+        flow([[W * .5 + 10, cy], [x5 - s / 2, cy]], t, colors.mint, 3, .45);
+        lab('scan', x1); lab('encoder', W * .29); lab('short code', W * .5); lab('decoder', W * .71); lab('rebuilt scan', x5);
+      } else if (mode === 'gan') {
+        var xn = W * .08, xg = W * .27, xf = W * .47, xc = W * .68, xr = W * .9, bw = Math.max(70, W * .13), bh = 40;
+        img(noiseImg, xn, cy, s * .8); img(fake, xf, cy, s); img(BASE, xr, cy, s);
+        arrow(xn + s * .4 + 4, cy, xg - bw / 2 - 4, cy); arrow(xg + bw / 2 + 4, cy, xf - s / 2 - 4, cy);
+        arrow(xf + s / 2 + 4, cy, xc - bw / 2 - 4, cy); arrow(xr - s / 2 - 4, cy, xc + bw / 2 + 4, cy);
+        var verdict = Math.floor(t * .9) % 2 ? 'fake!' : 'real?';
+        box(xg, cy, bw, bh, 'Generator', colors.mint); box(xc, cy, bw, bh, 'Critic', colors.gold);
+        tag(c, verdict, xc, cy + bh / 2 + 6, 'center', verdict === 'fake!' ? colors.red : colors.mint, 11, W);
+        var top = cy - s / 2 - 22, arc = [];
+        for (k = 0; k <= 24; k++) { var u = k / 24, ax = (1 - u) * (1 - u) * xc + 2 * u * (1 - u) * ((xc + xg) / 2) + u * u * xg, ay = (1 - u) * (1 - u) * (cy - bh / 2) + 2 * u * (1 - u) * (top - 20) + u * u * (cy - bh / 2); arc.push([ax, ay]); }
+        c.strokeStyle = colors.border; c.setLineDash([4, 5]); c.lineWidth = 1.5; c.beginPath(); arc.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke(); c.setLineDash([]);
+        tag(c, 'feedback: how did you get caught?', (xc + xg) / 2, top - 22, 'center', colors.gold, W < 560 ? 9 : 11, W);
+        flow([[xn + s * .4, cy], [xf - s / 2, cy]], t, colors.mint, 2, .35);
+        flow([[xf + s / 2, cy], [xc - bw / 2, cy]], t, colors.orange, 2, .35);
+        flow(arc, t, colors.gold, 2, .3);
+        lab('random noise', xn); lab('generated scan', xf); lab('real scan', xr);
+      } else {
+        var n = chain.length, ss = Math.min(s, W / n * .72), sp = W / n, hi = Math.floor((t * .9) % (n + 1));
+        for (k = 0; k < n; k++) {
+          var cx = sp * (k + .5);
+          img(chain[k], cx, cy, ss, k === hi);
+          if (k < n - 1) arrow(cx + ss / 2 + 3, cy, cx + sp - ss / 2 - 3, cy, k < hi ? colors.orange : colors.border);
+        }
+        tag(c, 'the same denoising network, applied again and again', W / 2, cy - ss / 2 - 26, 'center', colors.gold, W < 560 ? 9 : 11, W);
+        lab('pure noise', sp * .5); lab('new scan', sp * (n - .5));
+      }
+    }
+    var L = loop(cv, function (now) { draw(now / 1000); });
+    segInit(card, 'data-f', function (m) { mode = m; cap.textContent = caps[m]; draw(lastT); });
+    cap.textContent = caps.vae;
+    size(); draw(0);
+    redraws.push(function () { size(); draw(lastT); });
+    onReveal.fam = function () { if (reduce) draw(0); else L.start(); };
+  })();
+
+  /* ---------- 02 diffusion chain ---------- */
+  (function diff() {
+    var cv = $('#diffimg'), ch = $('#diffchart'), sl = $('#dt'), out = $('#dt-out'), gi, gc, t = T, anim = null;
+    function size() { gi = fit(cv, 1); gc = fit(ch, .9); }
+    function draw() {
+      var arr = noisy(BASE, EPS, t), sa = Math.sqrt(abar[t]), sn = Math.sqrt(1 - abar[t]);
+      gi.c.clearRect(0, 0, gi.w, gi.h); paint(gi.c, arr, 0, 0, gi.w, gi.h);
+      var c = gc.c, W = gc.w, H = gc.h, pl = 36, pr = 14, pt = 30, pb = 34, X = function (s) { return pl + s / T * (W - pl - pr); }, Y = function (v) { return pt + (1 - v) * (H - pt - pb); };
+      c.clearRect(0, 0, W, H);
+      c.strokeStyle = colors.border; c.lineWidth = 1; c.beginPath(); c.moveTo(pl, pt); c.lineTo(pl, H - pb); c.lineTo(W - pr, H - pb); c.stroke();
+      [[function (s) { return Math.sqrt(abar[s]); }, colors.mint], [function (s) { return Math.sqrt(1 - abar[s]); }, colors.orange]].forEach(function (cu) {
+        c.strokeStyle = cu[1]; c.lineWidth = 2.5; c.beginPath();
+        for (var s = 0; s <= T; s += 5) { if (s) c.lineTo(X(s), Y(cu[0](s))); else c.moveTo(X(s), Y(cu[0](s))); }
+        c.stroke();
+      });
+      c.strokeStyle = colors.text; c.globalAlpha = .5; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(t), pt); c.lineTo(X(t), H - pb); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      [[sa, colors.mint], [sn, colors.orange]].forEach(function (p) { c.fillStyle = p[1]; c.shadowColor = p[1]; c.shadowBlur = 10; c.beginPath(); c.arc(X(t), Y(p[0]), 5, 0, 6.283); c.fill(); c.shadowBlur = 0; });
+      tag(c, '■ image weight', pl + 4, 6, 'left', colors.mint, 11); tag(c, '■ noise weight', W - pr, 6, 'right', colors.orange, 11);
+      tag(c, 'step 0', pl, H - pb + 8, 'left'); tag(c, '1000', W - pr, H - pb + 8, 'right'); tag(c, '1', pl - 6, pt - 5, 'right'); tag(c, '0', pl - 6, H - pb - 6, 'right');
+      out.innerHTML = 'step <b>' + t + '</b> / 1000 · image weight <b>' + sa.toFixed(2) + '</b> · noise weight <b>' + sn.toFixed(2) + '</b>';
+      sl.value = t;
+    }
+    function play(from, to, dur) { if (anim) anim.stop(); anim = tween(dur, function (k) { t = Math.round(from + (to - from) * k); draw(); }); }
+    sl.addEventListener('input', function () { if (anim) anim.stop(); t = +sl.value; draw(); });
+    $('#dt-back').addEventListener('click', function () { play(t === 0 ? T : t, 0, 4500); });
+    $('#dt-fwd').addEventListener('click', function () { play(t === T ? 0 : t, T, 3500); });
+    size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.diff = function () { t = T; play(T, 0, 5000); };
+  })();
+
+  /* ---------- 03 augmentation ---------- */
+  (function aug() {
+    var cv = $('#augcv'), g, r = mkRng(21), common = [], rare = [], syn = [], progA = 0, showC = 0, gen = 0, hull, anim, k;
+    for (k = 0; k < 160; k++) common.push({ x: .34 + gauss(r) * .11, y: .58 + gauss(r) * .12 });
+    for (k = 0; k < 10; k++) rare.push({ x: .76 + gauss(r) * .05, y: .3 + gauss(r) * .06 });
+    hull = (function (P) {
+      var p = P.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; }), cross = function (o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }, lo = [], up = [], i;
+      for (i = 0; i < p.length; i++) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); }
+      for (i = p.length - 1; i >= 0; i--) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); }
+      return lo.slice(0, -1).concat(up.slice(0, -1));
+    })(rare);
+    function size() { g = fit(cv, .5, 260); }
+    function draw() {
+      var c = g.c, W = g.w, H = g.h, pl = 16, pr = 16, pt = 16, pb = 26, X = function (v) { return pl + clamp01(v) * (W - pl - pr); }, Y = function (v) { return pt + clamp01(v) * (H - pt - pb); }, i, p, n = 0;
+      c.clearRect(0, 0, W, H);
+      c.strokeStyle = colors.track; c.lineWidth = 1;
+      for (i = 1; i < 10; i++) { c.beginPath(); c.moveTo(X(i / 10), pt); c.lineTo(X(i / 10), H - pb); c.stroke(); c.beginPath(); c.moveTo(pl, Y(i / 10)); c.lineTo(W - pr, Y(i / 10)); c.stroke(); }
+      tag(c, 'image feature 1 →', W - pr, H - 18, 'right'); tag(c, '↑ image feature 2', pl + 2, 2, 'left');
+      c.fillStyle = colors.mint; c.globalAlpha = .65;
+      for (i = 0; i < common.length * showC; i++) { p = common[i]; c.beginPath(); c.arc(X(p.x), Y(p.y), 3, 0, 6.283); c.fill(); }
+      c.globalAlpha = 1;
+      c.strokeStyle = colors.orange; c.setLineDash([5, 5]); c.lineWidth = 1.5; c.globalAlpha = .7 * showC; c.beginPath();
+      hull.forEach(function (q, j) { if (j) c.lineTo(X(q.x), Y(q.y)); else c.moveTo(X(q.x), Y(q.y)); }); c.closePath(); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      for (i = 0; i < syn.length; i++) {
+        p = syn[i]; var sc = clamp01((progA - p.d) * 8); if (sc <= 0) continue; if (sc >= 1) n++;
+        c.strokeStyle = colors.orange; c.lineWidth = 1.6; c.beginPath(); c.arc(X(p.x), Y(p.y), 3.6 * sc + (1 - sc) * 9, 0, 6.283); c.globalAlpha = .4 + .6 * sc; c.stroke(); c.globalAlpha = 1;
+      }
+      c.fillStyle = colors.orange; c.strokeStyle = colors.bg2; c.lineWidth = 2;
+      for (i = 0; i < rare.length * showC; i++) { p = rare[i]; c.beginPath(); c.arc(X(p.x), Y(p.y), 5, 0, 6.283); c.fill(); c.stroke(); }
+      $('#aug-s').textContent = n;
+    }
+    function generate() {
+      var r2 = mkRng(99 + gen++); syn = [];
+      for (var j = 0; j < 60; j++) { var q = rare[Math.floor(r2() * rare.length)]; syn.push({ x: q.x + gauss(r2) * .022, y: q.y + gauss(r2) * .022, d: j / 60 * .88 }); }
+      if (anim) anim.stop(); anim = tween(1900, function (kk) { progA = kk; draw(); }, function () { progA = 1; draw(); });
+    }
+    $('#aug-go').addEventListener('click', generate);
+    $('#aug-reset').addEventListener('click', function () { if (anim) anim.stop(); syn = []; progA = 0; draw(); });
+    size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.aug = function () { tween(900, function (kk) { showC = kk; draw(); }, function () { showC = 1; draw(); setTimeout(generate, reduce ? 0 : 500); }); };
+  })();
+
+  /* ---------- 04 translation wipe ---------- */
+  (function trans() {
+    var card = $('#trans'), cv = $('#transcv'), sl = $('#tw'), cap = $('#transcap'), mode = 'mr', g, wipe = .5, anim, dragging = false;
+    var CT = brain({ mode: 'ct' }), low = addNoise(CT, noiseField(31), .13), clean = addNoise(CT, noiseField(32), .012);
+    var sets = { mr: [BASE, CT, 'MRI', 'synthetic CT'], ld: [low, clean, 'low-dose CT', 'denoised CT'] };
+    var caps = {
+      mr: 'Left of the line: the MRI the model receives. Right: the CT it should produce. The skull flips from dark to bright, and grey and white matter look much more alike on CT. Both sides are drawn for illustration, not computed by a network.',
+      ld: 'Left: a low-dose CT, grainy because fewer X-ray photons reached the detector. Right: the cleaner image a denoising model aims for. Both sides are drawn for illustration, not computed by a network.'
+    };
+    function size() { g = fit(cv, 1); }
+    function draw() {
+      var c = g.c, W = g.w, H = g.h, s = sets[mode], xw = W * wipe;
+      c.clearRect(0, 0, W, H);
+      c.save(); c.beginPath(); c.rect(0, 0, xw, H); c.clip(); paint(c, s[0], 0, 0, W, H); c.restore();
+      c.save(); c.beginPath(); c.rect(xw, 0, W - xw, H); c.clip(); paint(c, s[1], 0, 0, W, H); c.restore();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.shadowColor = 'rgba(244,162,97,.9)'; c.shadowBlur = 10; c.beginPath(); c.moveTo(xw, 0); c.lineTo(xw, H); c.stroke();
+      c.fillStyle = '#f4a261'; c.beginPath(); c.arc(xw, H / 2, 9, 0, 6.283); c.fill(); c.shadowBlur = 0;
+      tag(c, s[2].toUpperCase(), 10, 10, 'left', '#e7f0f1', 11); tag(c, s[3].toUpperCase(), W - 10, 10, 'right', '#f4a261', 11);
+      sl.value = Math.round(wipe * 100);
+    }
+    function setFrom(e) { var r = cv.getBoundingClientRect(); wipe = clamp01((e.clientX - r.left) / r.width); draw(); }
+    cv.addEventListener('pointerdown', function (e) { dragging = true; if (anim) anim.stop(); setFrom(e); });
+    window.addEventListener('pointerup', function () { dragging = false; });
+    cv.addEventListener('pointermove', function (e) { if (dragging) setFrom(e); });
+    sl.addEventListener('input', function () { if (anim) anim.stop(); wipe = sl.value / 100; draw(); });
+    segInit(card, 'data-t', function (m) { mode = m; cap.textContent = caps[m]; draw(); });
+    size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.trans = function () { anim = tween(2600, function (k) { wipe = .5 + .42 * Math.sin(k * Math.PI * 2); draw(); }, function () { wipe = .5; draw(); }); };
+  })();
+
+  /* ---------- 05 k-space ---------- */
+  (function ksp() {
+    var cvs = [$('#k1'), $('#k2'), $('#k3')], gs = [], sl = $('#kr'), out = $('#k-out'), pct = 25, pend, zf, it, itPct = -1, KLOG = new Float32Array(N * N), mx = 0, x, y;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) { var s = ((y + N / 2) % N) * N + ((x + N / 2) % N), v = Math.log(1 + Math.hypot(FULLK.re[s], FULLK.im[s])); KLOG[y * N + x] = v; if (v > mx) mx = v; }
+    for (x = 0; x < KLOG.length; x++) KLOG[x] /= mx;
+    function size() { gs = cvs.map(function (c) { return fit(c, 1); }); }
+    function draw(full) {
+      var m = maskFor(pct), a = new Float32Array(N * N), kept = 0, g0 = gs[0], i;
+      for (y = 0; y < N; y++) { var on = m[(y + N / 2) % N]; if (on) kept++; for (x = 0; x < N; x++) a[y * N + x] = KLOG[y * N + x] * (on ? 1 : .08); }
+      paint(g0.c, a, 0, 0, g0.w, g0.h);
+      g0.c.fillStyle = '#f4a261'; for (y = 0; y < N; y++) if (m[(y + N / 2) % N]) g0.c.fillRect(0, y * g0.h / N, 3, Math.max(1, g0.h / N));
+      zf = zeroFill(m); paint(gs[1].c, zf, 0, 0, gs[1].w, gs[1].h);
+      if (full) { it = iterRecon(m, 40); itPct = pct; }
+      if (it) { paint(gs[2].c, it, 0, 0, gs[2].w, gs[2].h); if (itPct !== pct) { gs[2].c.fillStyle = 'rgba(0,0,0,.55)'; gs[2].c.fillRect(0, 0, gs[2].w, gs[2].h); tag(gs[2].c, 'computing…', gs[2].w / 2, gs[2].h / 2 - 6, 'center', '#e7f0f1', 11); } }
+      var acc = N / kept;
+      out.innerHTML = 'lines kept <b>' + kept + ' of ' + N + '</b> · acceleration <b>' + (acc < 9.95 ? acc.toFixed(1) : Math.round(acc)) + '×</b> · error vs full scan: direct <b>' + (relErr(zf) * 100).toFixed(1) + '%</b>' + (it && itPct === pct ? ', iterative <b>' + (relErr(it) * 100).toFixed(1) + '%</b>' : '');
+      sl.value = pct;
+    }
+    function schedule() { clearTimeout(pend); pend = setTimeout(function () { draw(true); }, 140); }
+    sl.addEventListener('input', function () { pct = +sl.value; draw(false); schedule(); });
+    size(); pct = 25; draw(true);
+    redraws.push(function () { size(); draw(false); });
+    onReveal.ksp = function () { tween(2200, function (k) { pct = Math.round((100 - 75 * ease(k)) / 5) * 5; draw(false); }, function () { pct = 25; draw(true); }); };
+  })();
+
+  /* ---------- 06 anomaly detection ---------- */
+  (function anom() {
+    var cvs = [$('#an1'), $('#an2'), $('#an3')], gs, r = mkRng(41), nA = noiseField(42), rec = addNoise(blur(BASE, 1), noiseField(43), .012), inp, dif, prog = 1;
+    function newCase() {
+      var lx, ly;
+      do { lx = (r() * 2 - 1) * .45; ly = (r() * 2 - 1) * .55; } while (!((Math.abs(lx) > .24 || Math.abs(ly) > .32) && (lx * lx / .36 + ly * ly / .52) < 1));
+      inp = addNoise(brain({ lesions: [{ x: lx, y: ly, r: .05 + r() * .03, a: .42 }] }), nA, .012);
+      dif = new Float32Array(N * N); for (var i = 0; i < dif.length; i++) dif[i] = clamp01(Math.abs(inp[i] - rec[i]) * 2.6 - .04);
+    }
+    function size() { gs = cvs.map(function (c) { return fit(c, 1); }); }
+    function draw() {
+      var g = gs[0]; paint(g.c, inp, 0, 0, g.w, g.h);
+      g = gs[1]; g.c.fillStyle = '#000'; g.c.fillRect(0, 0, g.w, g.h);
+      g.c.save(); g.c.beginPath(); g.c.rect(0, 0, g.w, g.h * prog); g.c.clip(); paint(g.c, rec, 0, 0, g.w, g.h); g.c.restore();
+      if (prog < 1) { g.c.fillStyle = '#f4a261'; g.c.shadowColor = '#f4a261'; g.c.shadowBlur = 12; g.c.fillRect(0, g.h * prog - 1, g.w, 2); g.c.shadowBlur = 0; }
+      g = gs[2]; g.c.fillStyle = '#000'; g.c.fillRect(0, 0, g.w, g.h); paint(g.c, inp, 0, 0, g.w, g.h, null, .22); paint(g.c, dif, 0, 0, g.w, g.h, 'heat', clamp01(prog * 1.4 - .4));
+    }
+    function run() { prog = 0; draw(); tween(1300, function (k) { prog = k; draw(); }); }
+    $('#an-move').addEventListener('click', function () { newCase(); run(); });
+    newCase(); size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.anom = run;
+  })();
+
+  /* ---------- 07 hallucination + uncertainty ---------- */
+  (function hall() {
+    var cvs = [$('#ha1'), $('#ha2'), $('#ha3')], gs, sw = $('#hall-unc'), out = $('#hall-out'), meas = zeroFill(maskFor(25)), smooth = blur(BASE, 1);
+    var spots = [{ x: .3, y: -.22 }, { x: -.33, y: .2 }, { x: .16, y: .44 }], rs = mkRng(81), cur, amp = 1, i;
+    function blob(sp) { var o = new Float32Array(N * N); for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var u = (x + .5) / N * 2 - 1 - sp.x, v = (y + .5) / N * 2 - 1 - sp.y; o[y * N + x] = Math.exp(-(u * u + v * v) / .0036); } return o; }
+    var blobs = spots.map(blob);
+    function sample(r, force) {
+      var nz = new Float32Array(N * N), j; for (j = 0; j < nz.length; j++) nz[j] = gauss(r) * .012;
+      var has = force || r() < .65, which = force ? 0 : Math.floor(r() * spots.length);
+      return { nz: nz, spot: has ? which : -1, a: .28 + r() * .18 };
+    }
+    function render(sm, a) { var o = new Float32Array(N * N); for (var j = 0; j < o.length; j++) o[j] = clamp01(smooth[j] + sm.nz[j] + (sm.spot >= 0 ? sm.a * a * blobs[sm.spot][j] : 0)); return o; }
+    var unc = (function () {
+      var r = mkRng(77), mean = new Float64Array(N * N), m2 = new Float64Array(N * N), n, j, mxu = 0;
+      for (n = 1; n <= 24; n++) { var o = render(sample(r, false), 1); for (j = 0; j < o.length; j++) { var d = o[j] - mean[j]; mean[j] += d / n; m2[j] += d * (o[j] - mean[j]); } }
+      var u = new Float32Array(N * N); for (j = 0; j < u.length; j++) { u[j] = Math.sqrt(m2[j] / 23); if (u[j] > mxu) mxu = u[j]; }
+      for (j = 0; j < u.length; j++) u[j] = clamp01((u[j] / mxu - .2) / .8);
+      return u;
+    })();
+    function size() { gs = cvs.map(function (c) { return fit(c, 1); }); }
+    function draw() {
+      var g = gs[0]; paint(g.c, meas, 0, 0, g.w, g.h);
+      g = gs[1]; paint(g.c, render(cur, amp), 0, 0, g.w, g.h); if (sw.checked) paint(g.c, unc, 0, 0, g.w, g.h, 'heat', .9);
+      if (cur.spot >= 0 && amp > .5 && !sw.checked) { var sp = spots[cur.spot], cx = (sp.x + 1) / 2 * g.w, cy = (sp.y + 1) / 2 * g.h; g.c.strokeStyle = '#ff8a80'; g.c.lineWidth = 1.5; g.c.setLineDash([4, 4]); g.c.beginPath(); g.c.arc(cx, cy, g.w * .09, 0, 6.283); g.c.stroke(); g.c.setLineDash([]); }
+      g = gs[2]; paint(g.c, BASE, 0, 0, g.w, g.h);
+      var msg = cur.spot >= 0 ? 'This sample contains a lesion-like spot (dashed circle) that is <b>not in the truth</b>.' : 'This sample happens to be clean. Draw again: the spot comes and goes.';
+      if (sw.checked) msg = 'Uncertainty map on: it is brightest exactly where repeated samples disagree, which is where the model invents detail. The measured data cannot settle those regions.';
+      out.innerHTML = msg;
+    }
+    function grow() { amp = 0; draw(); tween(1100, function (k) { amp = ease(k); draw(); }); }
+    sw.addEventListener('change', draw);
+    $('#hall-again').addEventListener('click', function () { cur = sample(rs, false); grow(); });
+    cur = sample(rs, true); size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.hall = function () { grow(); setTimeout(function () { sw.checked = true; draw(); }, reduce ? 0 : 2600); };
+  })();
+
+  /* ---------- 08 evaluation ---------- */
+  (function evalg() {
+    var card = $('#evalg'), cv = $('#evalcv'), cap = $('#evalcap'), mode = 'stats', g, k = 1, anim, gap = 8, ts, topY = 22, botY, botH, r = mkRng(61), i;
+    function params() { return { seed: 100 + Math.floor(r() * 1000), sx: .93 + r() * .12, sy: .95 + r() * .08, rot: (r() - .5) * .16, vent: .8 + r() * .45, lesions: r() < .4 ? [{ x: (r() - .5) * .6, y: (r() - .5) * .7, r: .05, a: .35 }] : [] }; }
+    var tp = [], gp = [];
+    for (i = 0; i < 6; i++) tp.push(params());
+    for (i = 0; i < 12; i++) gp.push(params());
+    gp[10] = JSON.parse(JSON.stringify(tp[4]));
+    gp[2].noVentL = true;
+    gp[7].lesions = [{ x: -.72, y: .3, r: .085, a: .9 }];
+    var flaws = { 2: 'one ventricle missing', 7: 'lesion outside the brain' };
+    var train = tp.map(function (p, j) { return addNoise(brain(p), noiseField(200 + j), .01); });
+    var gens = gp.map(function (p, j) { return addNoise(brain(p), noiseField(300 + j), .01); });
+    function hist(list) {
+      var h = new Float64Array(48), n = 0, j, s;
+      list.forEach(function (a) { for (j = 0; j < a.length; j++) if (a[j] > .03) { h[Math.min(47, Math.floor(a[j] * 48))]++; n++; } });
+      var o = new Float64Array(48); for (j = 0; j < 48; j++) { s = h[j] * 2 + (h[j - 1] || 0) + (h[j + 1] || 0); o[j] = s / 4 / n; }
+      return o;
+    }
+    var hT = hist(train), hG = hist(gens);
+    var caps = {
+      stats: 'Set statistics: the intensity histograms of the real and generated sets almost overlap. FID compares deep-network features rather than raw intensities, but it shares the same blind spot: it summarises whole sets.',
+      review: 'Image review: looking at each scan finds two that no real brain could produce. The set-level statistics barely changed because of them.',
+      copy: 'Copy check: comparing each sample with its nearest training scan reveals one near-duplicate of a real training image. Released as “synthetic”, it would leak that patient’s scan.'
+    };
+    function size() { var w = cv.clientWidth || 600; ts = (w - 5 * gap) / 6; botY = topY + 2 * ts + gap + 34; botH = Math.max(110, ts * 1.25); g = fit(cv, (botY + botH + 10) / w); }
+    function tile(arr, col, row, line, a) {
+      var x = col * (ts + gap), y = topY + row * (ts + gap); paint(g.c, arr, x, y, ts, ts);
+      if (line) { g.c.globalAlpha = a; g.c.strokeStyle = line; g.c.lineWidth = 3; g.c.strokeRect(x + 1.5, y + 1.5, ts - 3, ts - 3); g.c.globalAlpha = 1; }
+    }
+    function draw() {
+      var c = g.c, W = g.w, j;
+      c.clearRect(0, 0, W, g.h);
+      tag(c, 'GENERATED SET · 12 SCANS', 0, 2, 'left', colors.muted, 11);
+      for (j = 0; j < 12; j++) {
+        var line = null;
+        if (mode === 'review' && flaws[j]) line = colors.red;
+        if (mode === 'copy' && j === 10) line = colors.gold;
+        tile(gens[j], j % 6, Math.floor(j / 6), line, k);
+      }
+      if (mode === 'stats') {
+        tag(c, 'INTENSITY HISTOGRAM (BRAIN PIXELS)', 0, botY - 18, 'left', colors.muted, 11);
+        var mxh = 0; for (j = 0; j < 48; j++) mxh = Math.max(mxh, hT[j], hG[j]);
+        var X = function (b) { return b / 47 * W; }, Y = function (v) { return botY + botH - v / mxh * (botH - 8) * k; };
+        [[hT, colors.mint, []], [hG, colors.orange, [6, 5]]].forEach(function (h) {
+          c.strokeStyle = h[1]; c.lineWidth = 2.5; c.setLineDash(h[2]); c.beginPath();
+          for (var b = 0; b < 48; b++) { if (b) c.lineTo(X(b), Y(h[0][b])); else c.moveTo(X(b), Y(h[0][b])); }
+          c.stroke(); c.setLineDash([]);
+        });
+        tag(c, '— real set', W, botY - 18, 'right', colors.mint, 11); tag(c, '- - generated set', W - 100, botY - 18, 'right', colors.orange, 11);
+      } else if (mode === 'review') {
+        tag(c, 'ZOOM ON THE FLAGGED SCANS', 0, botY - 18, 'left', colors.muted, 11);
+        var zs = botH - 20, keys = [2, 7];
+        keys.forEach(function (key, n) {
+          var cx = W * (n ? .72 : .28), x0 = cx - zs / 2;
+          c.globalAlpha = k; paint(c, gens[key], x0, botY, zs, zs, null, k); c.strokeStyle = colors.red; c.lineWidth = 2; c.strokeRect(x0, botY, zs, zs);
+          tag(c, flaws[key], cx, botY + zs + 4, 'center', colors.red, 11, W); c.globalAlpha = 1;
+        });
+      } else {
+        tag(c, 'TRAINING SET (NEAREST NEIGHBOURS)', 0, botY - 18, 'left', colors.muted, 11);
+        var st = Math.min(ts, botH - 20);
+        for (j = 0; j < 6; j++) {
+          var x0 = j * (ts + gap) + (ts - st) / 2; paint(c, train[j], x0, botY, st, st, null, j === 4 ? 1 : .55);
+          if (j === 4) { c.globalAlpha = k; c.strokeStyle = colors.gold; c.lineWidth = 3; c.strokeRect(x0 + 1.5, botY + 1.5, st - 3, st - 3); c.globalAlpha = 1; }
+        }
+        var gx = 4 * (ts + gap) + ts / 2, gy = topY + 2 * ts + gap, tx = 4 * (ts + gap) + ts / 2;
+        c.strokeStyle = colors.gold; c.lineWidth = 2; c.setLineDash([5, 4]); c.globalAlpha = k; c.beginPath(); c.moveTo(gx, gy + 2); c.lineTo(tx, gy + 2 + (botY - gy - 4) * k); c.stroke(); c.setLineDash([]);
+        tag(c, 'near-copy', gx + 8, gy + 8, 'left', colors.gold, 11, W); c.globalAlpha = 1;
+      }
+    }
+    function set(m) { mode = m; cap.textContent = caps[m]; if (anim) anim.stop(); anim = tween(700, function (kk) { k = ease(kk); draw(); }); }
+    segInit(card, 'data-e', set);
+    cap.textContent = caps.stats;
+    size(); k = 0; draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.evalg = function () { set('stats'); };
+  })();
+
+  /* ---------- 09 scanner shift ---------- */
+  (function shift() {
+    var card = $('#shift'), cvI = $('#shimg'), cvH = $('#shhist'), out = $('#sh-out'), cap = $('#shcap'), gI, gH, THR = .9, i;
+    var raw = brain({ lesions: [{ x: .28, y: -.2, r: .05, a: .45 }, { x: -.3, y: .25, r: .045, a: .45 }] }), nA = noiseField(71), nB = noiseField(72);
+    var A = new Float32Array(N * N), B = new Float32Array(N * N), Nn = new Float32Array(N * N), M = new Uint8Array(N * N);
+    for (i = 0; i < raw.length; i++) {
+      var u = (i % N + .5) / N, w = (Math.floor(i / N) + .5) / N, b = clamp01((u + (1 - w)) / 2);
+      M[i] = raw[i] > .03 ? 1 : 0;
+      A[i] = M[i] ? clamp01(raw[i] + nA[i] * .02) : 0;
+      B[i] = M[i] ? clamp01(raw[i] * (.78 + .5 * b) + .05 + nB[i] * .035) : 0;
+    }
+    function stats(a) { var s = 0, s2 = 0, n = 0; for (var j = 0; j < a.length; j++) if (M[j]) { s += a[j]; s2 += a[j] * a[j]; n++; } var m = s / n; return [m, Math.sqrt(s2 / n - m * m)]; }
+    var sA = stats(A), sB = stats(B);
+    for (i = 0; i < B.length; i++) Nn[i] = M[i] ? clamp01((B[i] - sB[0]) / sB[1] * sA[1] + sA[0]) : 0;
+    var sets = { a: A, b: B, n: Nn }, shown = new Float32Array(A), anim;
+    function flagged(a) { var f = new Float32Array(N * N), c = 0; for (var j = 0; j < a.length; j++) if (M[j] && a[j] > THR) { f[j] = 1; c++; } return { f: f, c: c }; }
+    var cA = flagged(A).c;
+    var caps = {
+      a: 'Hospital A: the threshold was tuned here, so it flags the two lesions and little else.',
+      b: 'Hospital B: a different scanner with brighter, uneven shading (a bias field). The same threshold now flags large areas of healthy tissue.',
+      n: flagged(Nn).c > cA * 1.3 ? 'Matching the overall brightness and contrast to Hospital A removes part of the problem. The uneven shading across the image stays, and so do some false alarms.'
+        : 'Matching the overall brightness and contrast to Hospital A fixes this simple case. Real bias fields usually need their own correction step, and a detector can also fail on texture and noise changes that no brightness matching touches.'
+    };
+    function size() { gI = fit(cvI, 1); gH = fit(cvH, 1); }
+    function draw() {
+      var fl = flagged(shown);
+      paint(gI.c, shown, 0, 0, gI.w, gI.h); paint(gI.c, fl.f, 0, 0, gI.w, gI.h, 'heat', .85);
+      var c = gH.c, W = gH.w, H = gH.h, pl = 10, pr = 10, pt = 26, pb = 30, h = new Float64Array(50), mx = 0, j;
+      for (j = 0; j < shown.length; j++) if (M[j] && shown[j] > .15) h[Math.min(49, Math.floor(shown[j] * 50))]++;
+      for (j = 0; j < 50; j++) mx = Math.max(mx, h[j]);
+      c.clearRect(0, 0, W, H);
+      var bw = (W - pl - pr) / 50;
+      for (j = 0; j < 50; j++) { var bh = h[j] / mx * (H - pt - pb); c.fillStyle = (j + .5) / 50 > THR ? colors.orange : colors.mint; c.globalAlpha = (j + .5) / 50 > THR ? .95 : .55; c.fillRect(pl + j * bw + 1, H - pb - bh, bw - 2, bh); }
+      c.globalAlpha = 1;
+      var tx = pl + THR * (W - pl - pr);
+      c.strokeStyle = colors.text; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(tx, pt - 6); c.lineTo(tx, H - pb); c.stroke(); c.setLineDash([]);
+      tag(c, 'threshold from Hospital A', tx, 6, 'right', colors.text, 11, W);
+      tag(c, 'dark', pl, H - pb + 8, 'left'); tag(c, 'bright', W - pr, H - pb + 8, 'right');
+      return fl.c;
+    }
+    function set(m) {
+      cap.textContent = caps[m];
+      var from = new Float32Array(shown), to = sets[m];
+      if (anim) anim.stop();
+      anim = tween(700, function (k) { var e = ease(k); for (var j = 0; j < shown.length; j++) shown[j] = from[j] + (to[j] - from[j]) * e; draw(); }, function () {
+        countTo($('#sh-n'), draw(), 0, 700);
+      });
+    }
+    segInit(card, 'data-s', set);
+    cap.textContent = caps.a;
+    out.innerHTML = 'pixels flagged as lesion: <b id="sh-n">' + cA + '</b> · at Hospital A: <b>' + cA + '</b>';
+    $('#sh-n').dataset.v = cA;
+    size(); draw();
+    redraws.push(function () { size(); draw(); });
+    onReveal.shift = function () {
+      setTimeout(function () { $$('#shift .seg button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-s') === 'b'); }); set('b'); }, reduce ? 0 : 1400);
+    };
+  })();
+
+  /* ---------- 10 validation path ---------- */
+  (function path() {
+    var S = [
+      ['Held-out test', 'Measure performance on patients the model never saw, from the same hospital and scanners. Necessary, and the easiest test to pass.'],
+      ['External validation', 'Test at other hospitals, on other scanners, protocols and patient groups. This is where distribution shift shows up.'],
+      ['Reader study', 'Clinicians read the generated or reconstructed images, ideally without knowing which is which, to check whether their diagnoses change.'],
+      ['Prospective study', 'Run the model on new patients as they arrive, inside the real clinical workflow, instead of on a stored dataset.'],
+      ['Regulatory review', 'Software meant for diagnosis or treatment is a medical device. In Europe it falls under the Medical Device Regulation; in the United States the FDA reviews it.'],
+      ['Monitoring', 'Keep checking after deployment. Scanners get replaced and upgraded and patient populations change, so performance can drift.']
+    ];
+    var box = $('#steps'), fill = $('#steps-fill'), det = $('#steps-detail'), cur = 0, timer;
+    S.forEach(function (s, i) { box.insertAdjacentHTML('beforeend', '<button class="step" type="button" data-i="' + i + '"><b>' + (i + 1) + '</b>' + s[0] + '</button>'); });
+    var btns = $$('.step', box);
+    function set(i) {
+      cur = i;
+      btns.forEach(function (b, j) { b.classList.toggle('on', j === i); b.classList.toggle('done', j < i); });
+      fill.style.width = ((i + 1) / S.length * 100) + '%';
+      det.innerHTML = '<h3>' + (i + 1) + '. ' + S[i][0] + '</h3><p>' + S[i][1] + '</p>';
+    }
+    function play() { clearInterval(timer); set(0); if (reduce) { set(S.length - 1); return; } var i = 0; timer = setInterval(function () { i++; if (i >= S.length) { clearInterval(timer); return; } set(i); }, 1300); }
+    btns.forEach(function (b) { b.addEventListener('click', function () { clearInterval(timer); set(+b.getAttribute('data-i')); }); });
+    $('#path-replay').addEventListener('click', play);
+    set(0);
+    onReveal.path = play;
+  })();
+
+  // reduced motion / no observer: make sure every visual is in its final state
+  if (reduce || !('IntersectionObserver' in window)) Object.keys(onReveal).forEach(function (k) { onReveal[k](); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Understanding Causal Inference in Machine Learning - Berardino Barile</title>
+<meta name="description" content="Why machine learning models that learn correlations break when the world changes, and how causal models answer what happens if we act, and what would have happened if we had not." />
+<meta name="theme-color" content="#060d11" />
+<link rel="canonical" href="https://berardinobarile.it/blog/causal-inference-in-machine-learning.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Berardino Barile" />
+<meta property="og:title" content="Understanding Causal Inference in Machine Learning" />
+<meta property="og:description" content="Why machine learning models that learn correlations break when the world changes, and how causal models answer what happens if we act, and what would have happened if we had not." />
+<meta property="og:url" content="https://berardinobarile.it/blog/causal-inference-in-machine-learning.html" />
+<meta property="og:image" content="https://berardinobarile.it/assets/profile.jpg" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="/assets/logo-280.png" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('bnormal-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<style>
+/* ---------- tokens (same as berardinobarile.it) ---------- */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --grad: linear-gradient(120deg, #0a9396 0%, #e9d8a6 55%, #f4a261 100%);
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060d11; --bg-2: #0a161b;
+  --surface: rgba(14, 32, 39, 0.62); --surface-solid: #0e2027; --surface-hover: rgba(18, 42, 51, 0.78);
+  --border: rgba(148, 210, 189, 0.12); --border-strong: rgba(148, 210, 189, 0.24);
+  --text: #e7f0f1; --muted: #9db3b8;
+  --teal-bright: #0a9396; --mint: #94d2bd; --gold: #e9d8a6; --orange: #f4a261; --red: #ff8a80;
+  --link: #94d2bd;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 42px -10px rgba(10, 147, 150, 0.6);
+  --header-bg: rgba(6, 13, 17, 0.72);
+  --chip-bg: rgba(148, 210, 189, 0.08); --chip-border: rgba(148, 210, 189, 0.2);
+  --net-node: #94d2bd; --net-line: rgba(148, 210, 189, 0.22); --net-pulse: #f4a261;
+  --hero-glow: rgba(0, 95, 115, 0.55);
+  --aurora-1: #0a9396; --aurora-2: #e9d8a6; --aurora-3: #005f73;
+  --track: rgba(148, 210, 189, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8ef; --bg-2: #f3eedf;
+  --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(255, 255, 255, 0.96);
+  --border: rgba(0, 95, 115, 0.14); --border-strong: rgba(0, 95, 115, 0.28);
+  --text: #0b2a33; --muted: #4a6670;
+  --teal-bright: #0a7f8c; --mint: #2a8f80; --gold: #8a6d1a; --orange: #b85c1c; --red: #c0392b;
+  --link: #005f73;
+  --shadow: 0 10px 30px -14px rgba(0, 60, 70, 0.25);
+  --shadow-hover: 0 24px 50px -18px rgba(0, 60, 70, 0.35), 0 0 36px -12px rgba(10, 127, 140, 0.45);
+  --header-bg: rgba(251, 248, 239, 0.78);
+  --chip-bg: rgba(0, 95, 115, 0.06); --chip-border: rgba(0, 95, 115, 0.18);
+  --net-node: #005f73; --net-line: rgba(0, 95, 115, 0.2); --net-pulse: #e07a2f;
+  --hero-glow: rgba(10, 147, 150, 0.22);
+  --aurora-1: #0a9396; --aurora-2: #f4a261; --aurora-3: #94d2bd;
+  --track: rgba(0, 95, 115, 0.08);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+       background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .4s ease, color .4s ease; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+p { margin: 0 0 1.1em; }
+a { color: var(--link); text-decoration: none; transition: color .25s ease; }
+a:hover { color: var(--orange); }
+canvas, svg, img { display: block; max-width: 100%; }
+strong { color: var(--text); }
+.hl { color: var(--orange); font-weight: 700; }
+.hl--alt { color: var(--mint); font-weight: 700; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-theme='light'] .grad { background: linear-gradient(120deg, #005f73 0%, #0a7f8c 45%, #c0661f 100%); -webkit-background-clip: text; background-clip: text; }
+.mono { font-family: var(--font-mono); }
+.container { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.prose { width: min(100% - 2.5rem, 760px); margin-inline: auto; }
+.wide { width: min(100% - 2.5rem, 980px); margin-inline: auto; }
+::selection { background: rgba(244, 162, 97, .35); }
+
+/* ---------- scroll progress, header, back to top ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; background: var(--grad);
+  transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px rgba(244, 162, 97, .55); pointer-events: none; }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h); border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .4s ease; }
+.site-header.is-scrolled { background: var(--header-bg); border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.site-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; }
+.brand:hover { color: var(--text); }
+.brand img { width: 36px; transition: transform .6s var(--ease-out); }
+.brand:hover img { transform: rotate(-12deg) scale(1.08); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
+.site-nav a { position: relative; display: block; padding: .5rem .8rem; color: var(--muted); font-size: .93rem; font-weight: 500; }
+.site-nav a::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .28rem; height: 2px; border-radius: 2px;
+  background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--text); }
+.site-nav a:hover::after, .site-nav a.is-active::after { transform: scaleX(1); }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--chip-bg); color: var(--text); cursor: pointer; transition: transform .3s var(--ease-out), border-color .3s ease; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.icon-btn svg { width: 18px; height: 18px; }
+:root[data-theme='dark'] .i-moon, :root[data-theme='light'] .i-sun { display: none; }
+.i-sun { color: #f4a261; } .i-moon { color: #005f73; }
+@media (max-width: 720px) { .site-nav { display: none; } .site-header__actions { margin-left: auto; } }
+.back-to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 90; display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(24px) scale(.85);
+  transition: opacity .35s ease, visibility .35s ease, transform .45s var(--ease-out), border-color .35s ease; }
+.back-to-top::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(#f4a261 calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 92vh; min-height: 92svh; display: grid; align-content: center; text-align: center;
+  padding: calc(var(--header-h) + 3rem) 0 5rem; overflow: hidden; isolation: isolate; }
+.hero__net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.4s ease; }
+.hero__net.is-ready { opacity: 1; }
+.hero__glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 72% 42%, var(--hero-glow), transparent 70%),
+              radial-gradient(40% 40% at 15% 85%, rgba(244, 162, 97, .09), transparent 70%),
+              radial-gradient(35% 35% at 20% 15%, rgba(10, 147, 150, .12), transparent 70%); }
+.hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero__badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 auto 1.6rem; padding: .4rem .95rem; border-radius: var(--radius-pill);
+  background: var(--chip-bg); border: 1px solid var(--chip-border); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #94d2bd; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #94d2bd; animation: live-ping 2s ease-out infinite; }
+.hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); letter-spacing: -.035em; max-width: 15ch; margin: 0 auto .9rem; }
+.hero__sub { max-width: 40rem; margin: 0 auto 2.2rem; color: var(--gold); font-weight: 600; font-size: clamp(1.05rem, .6vw + .9rem, 1.3rem); }
+.hero__formula { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; font-family: var(--font-head);
+  font-size: clamp(1rem, 1.2vw + .6rem, 1.35rem); padding: 1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.term { padding: .25rem .7rem; border-radius: var(--radius-pill); border: 1px solid var(--chip-border); background: var(--chip-bg); }
+.term--a { color: var(--mint); } .term--b { color: var(--gold); } .term--c { color: var(--orange); }
+.op { color: var(--muted); }
+.scroll-hint { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px; border: 2px solid var(--border-strong); }
+.scroll-hint::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--orange); animation: wheel 1.8s ease-in-out infinite; }
+[data-hero-in] { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+.hero-in [data-hero-in] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); isolation: isolate; }
+.section--alt { background: var(--bg-2); }
+.section--alt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, rgba(244, 162, 97, .35) 50%, var(--border-strong) 80%, transparent); }
+.aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora__blob { position: absolute; width: clamp(280px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .18;
+  animation: aurora-drift 22s ease-in-out infinite alternate; }
+.aurora__blob--1 { top: 5%; left: -10%; background: var(--aurora-1); }
+.aurora__blob--2 { bottom: 0; right: -8%; background: var(--aurora-2); opacity: .12; animation-duration: 26s; animation-delay: -6s; }
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-family: var(--font-mono); font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--mint); }
+.eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: var(--grad); }
+.section-title { font-size: clamp(2rem, 3.2vw + .5rem, 3.2rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 1.4rem; }
+.lead { font-size: 1.18rem; color: var(--muted); }
+.prose p { color: var(--text); }
+.prose p.muted, .muted { color: var(--muted); }
+
+/* split words */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--ease-out); }
+.is-in .w > span, .is-in.w > span { transform: none; }
+
+/* reveal */
+[data-reveal] { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- cards ---------- */
+.card { position: relative; padding: clamp(1.4rem, 2.5vw, 2rem); border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); isolation: isolate;
+  transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease, background-color .35s ease; }
+.card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1; }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 210, 189, .14), transparent 45%); }
+@media (hover: hover) {
+  .card--lift:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: transparent; background-color: var(--surface-hover); }
+  .card:hover::before, .card:hover::after { opacity: 1; }
+}
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.job__num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); letter-spacing: .14em; }
+.job h3 { font-size: 1.35rem; margin: .5rem 0 .6rem; }
+.job p { color: var(--muted); font-size: .98rem; margin-bottom: 1rem; }
+.job__icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .9rem;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.job__icon svg { width: 26px; height: 26px; }
+.chip { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.viz { margin: 2.2rem auto; }
+.viz__head { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.viz__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+.viz__cap { font-size: .9rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* buttons / toggles */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.05rem; border-radius: var(--radius-pill); font: 600 .88rem var(--font-body);
+  border: 1px solid var(--border-strong); background: var(--chip-bg); color: var(--text); cursor: pointer;
+  transition: transform .3s var(--ease-out), border-color .3s ease, background .3s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.btn--primary { background: linear-gradient(120deg, #0a9396 0%, #94d2bd 45%, #e9d8a6 75%, #f4a261 100%); color: #04222a; border-color: transparent; }
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 .85rem var(--font-body); padding: .45rem .95rem; border-radius: var(--radius-pill); cursor: pointer; transition: background .3s, color .3s; }
+.seg button.on { background: var(--grad); color: #04222a; }
+
+/* quantization */
+.qgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; font-family: var(--font-mono); font-size: .92rem; }
+.qgrid span { text-align: center; padding: .55rem .2rem; border-radius: 10px; background: var(--track); border: 1px solid var(--border); transition: color .5s, background .5s; }
+.q4 .qgrid span { color: var(--orange); background: rgba(244, 162, 97, .08); }
+.sizebar { position: relative; margin-top: 1.6rem; height: 46px; border-radius: 14px; background: var(--track); }
+.sizebar__fill { position: absolute; inset: 0 auto 0 0; border-radius: 14px; background: var(--grad); width: 95%; transition: width 1.4s var(--ease-out);
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 700 1rem var(--font-head); color: #04222a; }
+.sizebar__budget { position: absolute; top: -10px; bottom: -10px; left: 60%; width: 2px; background: var(--text); opacity: .7; }
+.sizebar__budget span { position: absolute; top: -1.6rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 .78rem var(--font-mono); color: var(--muted); }
+.verdict { margin-top: 1rem; font-weight: 700; font-family: var(--font-head); }
+.ok { color: var(--mint); } .bad { color: var(--red); }
+
+/* race bars */
+.race { display: grid; gap: 1.1rem; }
+.race__row { display: grid; grid-template-columns: 140px 1fr 74px; gap: 1rem; align-items: center; }
+.race__label { font-weight: 600; }
+.race__label small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.race__track { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.race__fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--grad); }
+.race__fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(244, 162, 97, .8); }
+.race__time { font-family: var(--font-mono); text-align: right; font-size: .95rem; }
+.race__done { color: var(--mint); }
+@media (max-width: 560px) { .race__row { grid-template-columns: 96px 1fr 64px; gap: .6rem; } }
+
+/* playground */
+.play { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
+@media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.field select { width: 100%; padding: .7rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text); font: 500 .95rem var(--font-body); }
+.switch { display: flex; align-items: center; gap: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; user-select: none; }
+.switch input { display: none; }
+.switch i { position: relative; width: 44px; height: 24px; border-radius: 99px; background: var(--track); border: 1px solid var(--border-strong); transition: background .3s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .3s var(--ease-out), background .3s; }
+.switch input:checked + i { background: rgba(244, 162, 97, .25); }
+.switch input:checked + i::after { transform: translateX(20px); background: var(--orange); }
+.speed { margin-top: 1.4rem; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.speed__num { font: 700 2.8rem/1 var(--font-head); }
+.speed__unit { color: var(--muted); font-size: .9rem; }
+.speed__math { margin-top: .6rem; font: .82rem var(--font-mono); color: var(--muted); }
+.speed__tag { display: inline-block; margin-top: .6rem; }
+.pipe { width: 100%; height: 130px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.screen { margin-top: 1rem; height: 220px; overflow: hidden; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2);
+  border: 1px solid var(--border); font-size: .98rem; line-height: 1.7; position: relative; }
+.screen__bar { display: flex; gap: 6px; margin-bottom: .7rem; }
+.screen__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.screen__bar i:nth-child(1) { background: #ff6b6b; } .screen__bar i:nth-child(2) { background: #f2b84b; } .screen__bar i:nth-child(3) { background: #5fd38d; }
+.screen .guess { color: var(--orange); transition: color 1.2s ease; }
+.screen .guess.settled { color: inherit; }
+.caret { display: inline-block; width: 2px; height: 1.05em; vertical-align: -.15em; background: var(--orange); animation: caret-blink 1s steps(1) infinite; }
+.screen__nofit { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 1.5rem; font-family: var(--font-head); font-size: 1.15rem; color: var(--red); background: var(--bg-2); }
+.screen.nofit .screen__nofit { display: grid; }
+.stat { font: .85rem var(--font-mono); color: var(--muted); margin-top: .6rem; }
+
+/* cache turns */
+.turns { display: grid; gap: .8rem; }
+.turn { display: grid; grid-template-columns: 70px 1fr 70px; gap: 1rem; align-items: center; font-size: .92rem; }
+.turn__track { height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.turn__fill { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width 1.2s var(--ease-out); }
+.turn__t { font-family: var(--font-mono); text-align: right; }
+
+/* experts */
+.experts { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.experts i { aspect-ratio: 1; border-radius: 5px; background: var(--track); border: 1px solid var(--border); transition: background .25s, box-shadow .25s, transform .25s; }
+.experts i.on { background: var(--orange); box-shadow: 0 0 12px rgba(244, 162, 97, .7); transform: scale(1.08); }
+.experts__meter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; font: .9rem var(--font-mono); color: var(--muted); }
+.experts__meter b { color: var(--text); }
+
+/* compare bars */
+.cmp { display: grid; gap: 1.6rem; }
+.cmp__q { font-weight: 600; margin-bottom: .55rem; }
+.cmp__q small { color: var(--muted); font-weight: 500; }
+.cmp__bar { display: grid; grid-template-columns: 150px 1fr; gap: .8rem; align-items: center; margin: .35rem 0; font-size: .88rem; }
+.cmp__track { height: 26px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.cmp__fill { height: 100%; width: 0; border-radius: 8px; display: flex; align-items: center; padding-left: 10px; white-space: nowrap;
+  font: 700 .8rem var(--font-mono); color: #04222a; transition: width 1.4s var(--ease-out); }
+.cmp__fill--mac { background: linear-gradient(90deg, #0a9396, #94d2bd); }
+.cmp__fill--nv { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.win::after { content: ' ✓'; }
+@media (max-width: 560px) { .cmp__bar { grid-template-columns: 96px 1fr; } }
+
+/* napkin table */
+.ntable { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ntable th, .ntable td { padding: .75rem .6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.ntable th { font: 600 .75rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ntable td.n { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+.ntable tr { transition: background .3s; }
+.ntable tbody tr:hover { background: var(--chip-bg); }
+
+/* questions + picks */
+.qcard { display: flex; gap: 1.1rem; align-items: flex-start; }
+.qcard__n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #04222a; font: 700 1.2rem var(--font-head); }
+.pick__tier { font: 600 .75rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.pick h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
+.pick p { color: var(--muted); font-size: .97rem; margin: 0; }
+
+.callout { position: relative; margin: 2rem 0; padding: 1.4rem 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.callout::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--grad); }
+.callout p:last-child { margin: 0; }
+.bigformula { text-align: center; font-family: var(--font-head); font-size: clamp(1.1rem, 1.6vw + .6rem, 1.6rem); line-height: 1.6; }
+
+/* footer */
+.site-footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--border); }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.site-footer__inner > div { display: flex; align-items: center; gap: .8rem; }
+.site-footer img { width: 32px; }
+
+@keyframes aurora-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-4vw,8vh,0) scale(.92); } }
+@keyframes live-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal], [data-hero-in], .w > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+html:not(.js) [data-reveal], html:not(.js) [data-hero-in], html:not(.js) .w > span { opacity: 1; transform: none; filter: none; }
+/* ---------- causal post: demo pieces ---------- */
+.cv { width: 100%; height: 320px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.cv--tiles { height: 260px; }
+.cv--short { height: 280px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; margin-top: 1.1rem; }
+.range { display: flex; align-items: center; gap: .8rem; flex: 1 1 280px; font: 600 .82rem var(--font-mono); color: var(--muted); }
+.range b { color: var(--text); min-width: 3.6em; text-align: right; }
+.range input { flex: 1; accent-color: #f4a261; min-width: 120px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1.1rem; }
+.statbox { padding: .9rem 1.05rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.statbox__k { font: 600 .72rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.statbox__v { font: 700 1.9rem/1.15 var(--font-head); margin-top: .3rem; }
+.statbox__s { font-size: .85rem; color: var(--muted); }
+.mbar { height: 8px; margin-top: .55rem; border-radius: 99px; background: var(--track); overflow: hidden; }
+.mbar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width .3s ease; }
+.mbar--bad i { background: linear-gradient(90deg, #ff8a80, #f4a261); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .8rem; font-size: .85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+.split-dag { display: grid; grid-template-columns: 280px 1fr; gap: 1.25rem; align-items: center; }
+@media (max-width: 820px) { .split2, .split-dag { grid-template-columns: 1fr; } }
+
+/* ladder of questions */
+.ladder { display: grid; grid-template-columns: 250px 1fr; gap: 1.4rem; }
+@media (max-width: 760px) { .ladder { grid-template-columns: 1fr; } }
+.rungs { display: grid; gap: .6rem; }
+.rung { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border);
+  cursor: pointer; text-align: left; color: var(--muted); font: 600 .95rem var(--font-body); transition: border-color .3s, color .3s, transform .3s var(--ease-out); }
+.rung span { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--track); font: 700 .9rem var(--font-head); transition: background .3s, color .3s; }
+.rung.on { color: var(--text); border-color: var(--orange); transform: translateX(6px); }
+.rung.on span { background: var(--grad); color: #04222a; }
+.panel { padding: 1.2rem 1.3rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.panel__k { font: 600 .72rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+.panel__q { font: 600 1.15rem/1.45 var(--font-head); margin-bottom: 1rem; }
+.panel__n { font-family: var(--font-mono); color: var(--orange); margin-bottom: 1rem; }
+.pop { animation: pop .5s var(--ease-out); }
+
+/* tiles + levels */
+.lvls { display: grid; gap: .5rem; }
+.lvl { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: .7rem; padding: .6rem .8rem; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-2); color: var(--muted); font-weight: 600; font-size: .92rem; cursor: pointer; text-align: left; font-family: var(--font-body); transition: border-color .3s, color .3s; }
+.lvl span { font: 700 .8rem var(--font-mono); }
+.lvl.on { color: var(--text); border-color: var(--orange); }
+.lvl__axis { display: flex; justify-content: space-between; font: 600 .7rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: .4rem; }
+.code { white-space: pre; overflow-x: auto; font: .9rem/1.7 var(--font-mono); padding: .9rem 1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); color: var(--gold); margin-bottom: 1rem; }
+.cap-yes { color: var(--mint); font-weight: 700; } .cap-no { color: var(--red); font-weight: 700; } .cap-mid { color: var(--gold); font-weight: 700; }
+
+/* equations + DAGs */
+.eqs { font: .95rem/1.9 var(--font-mono); padding: .9rem 1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.eq { display: block; transition: opacity .4s, color .4s; }
+.eq.cut { opacity: .35; text-decoration: line-through; }
+.eq.new { color: var(--orange); font-weight: 700; }
+.eq[hidden] { display: none; }
+.dag { width: 100%; height: auto; }
+.dag .edge { stroke: var(--mint); stroke-width: 2.5; fill: none; transition: opacity .5s; }
+.dag .edge.cut { opacity: .16; stroke-dasharray: 5 6; }
+.dag .ah { fill: var(--mint); }
+.dag .node circle { fill: var(--surface-solid); stroke: var(--border-strong); stroke-width: 2; transition: stroke .4s; }
+.dag .node text { fill: var(--text); font: 700 17px 'Space Grotesk', sans-serif; text-anchor: middle; dominant-baseline: central; }
+.dag .node.set circle { stroke: var(--orange); stroke-width: 3; }
+.dag .lbl { fill: var(--muted); font: 12px Inter, sans-serif; text-anchor: middle; }
+.dag .lbl--set { fill: var(--orange); font-weight: 700; }
+
+/* modules */
+.mods { display: grid; gap: .8rem; margin-top: 1.1rem; }
+.mods__row { display: grid; grid-template-columns: 170px 1fr 1fr 86px; gap: .8rem; align-items: stretch; }
+.mods__name { font-weight: 700; font-size: .95rem; align-self: center; }
+.mods__name small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.mod { padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); font: .88rem var(--font-mono); transition: border-color .35s, box-shadow .35s; }
+.mod b { display: block; font: 700 .8rem var(--font-body); margin-top: .25rem; color: var(--mint); }
+.mod.changed { border-color: var(--red); box-shadow: 0 0 18px -6px rgba(255, 138, 128, .6); }
+.mod.changed b { color: var(--red); }
+.mods__n { align-self: center; text-align: right; font: 700 1.2rem var(--font-head); }
+@media (max-width: 700px) { .mods__row { grid-template-columns: 1fr 1fr; } .mods__name { grid-column: 1 / -1; } .mods__n { grid-column: 1 / -1; text-align: left; } }
+
+/* bipolar meters */
+.bips { display: grid; gap: .9rem; margin-top: 1.1rem; }
+.bip { display: grid; grid-template-columns: 170px 1fr 84px; gap: .9rem; align-items: center; }
+.bip__lab { font-weight: 600; }
+.bip__track { position: relative; height: 18px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bip__track::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--border-strong); z-index: 1; }
+.bip__track i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--grad); border-radius: 99px; }
+.bip__v { font-family: var(--font-mono); text-align: right; font-size: .92rem; }
+.bip.moved .bip__lab { color: var(--orange); }
+@media (max-width: 560px) { .bip { grid-template-columns: 1fr 70px; } .bip__track { grid-column: 1 / -1; grid-row: 2; } }
+.dis-msg { margin-top: 1rem; font-weight: 600; font-family: var(--font-head); }
+
+/* advantage cards + reading */
+.adv__see { font: 600 .8rem var(--font-mono); letter-spacing: .08em; }
+.reading a { display: block; font-family: var(--font-head); font-weight: 600; font-size: 1.08rem; line-height: 1.4; color: var(--text); }
+.reading a:hover { color: var(--orange); }
+.reading .job__num { margin-bottom: .6rem; }
+@media (max-width: 560px) {
+  .viz__head .seg { flex-wrap: wrap; border-radius: 18px; }
+  .seg button { padding: .4rem .7rem; font-size: .8rem; }
+  .rung.on { transform: none; }
+}
+@keyframes pop { 0% { opacity: .2; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+<header id="site-header" class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Berardino Barile, home">
+      <img src="/assets/logo-280.png" alt="Logo" width="36" height="35" />
+      <span>Berardino Barile</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/blog.html" class="is-active">Blog</a></li>
+        <li><a href="/presentation.html">Presentation</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero__badge" data-hero-in><span class="live-dot"></span>Blog · Causality</div>
+    <h1 data-hero-in>Understanding <span class="grad">causal inference</span> in machine learning</h1>
+    <p class="hero__sub" data-hero-in>Why models that learn correlations break when the world changes, and how causal models answer two harder questions: what happens if we act, and what would have happened if we had not.</p>
+    <div class="hero__formula" data-hero-in>
+      <span class="op">seeing</span>
+      <span class="term term--a">P(Y | X)</span><span class="op">≠</span>
+      <span class="term term--c">P(Y | do(X))</span>
+      <span class="op">doing</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ================= 01 BIG PICTURE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>01 / The big picture</p>
+    <h2 class="section-title" data-split>Patterns are not reasons</h2>
+    <p class="lead" data-reveal>Causality is a basic idea in science and in <strong>Artificial Intelligence (AI)</strong>. It gives us a structured way to describe how the variables of a system influence one another.</p>
+    <p data-reveal>Machine learning models are very good at recognising patterns and making predictions. But under the hood they rely on <strong>statistical associations</strong>, things that tend to happen together, and not on <strong>causal relationships</strong>, things that make other things happen.</p>
+    <p data-reveal>The difference matters. A correlation is useful for prediction while the environment stays the same. It fails when someone intervenes, when the data distribution shifts, or when a task asks for reasoning beyond the training data.</p>
+    <p data-reveal>A causal model can answer two kinds of question a purely statistical one cannot: interventions, <strong><em>what happens if we change X?</em></strong>, and counterfactuals, <strong><em>what would have happened if X had been different?</em></strong> Click through the three kinds of question below.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="ladder">
+      <div class="viz__head">
+        <div class="viz__title">Three kinds of question</div>
+        <div class="seg" role="group" aria-label="Question type"><button class="on" data-r="see">Seeing</button><button data-r="act">Doing</button><button data-r="imagine">Imagining</button></div>
+      </div>
+      <div class="ladder">
+        <div class="rungs">
+          <button class="rung" type="button" data-k="imagine"><span>3</span>Imagining · counterfactual</button>
+          <button class="rung" type="button" data-k="act"><span>2</span>Doing · intervention</button>
+          <button class="rung on" type="button" data-k="see"><span>1</span>Seeing · association</button>
+        </div>
+        <div class="panel" id="lad-panel">
+          <div class="panel__k">The question</div>
+          <div class="panel__q" id="lad-q"></div>
+          <div class="panel__k">In symbols</div>
+          <div class="panel__n" id="lad-n"></div>
+          <div class="panel__k">Can a model of correlations answer it?</div>
+          <div id="lad-a"></div>
+        </div>
+      </div>
+      <p class="viz__cap">Each step up needs more knowledge about how the data was produced. Correlations alone only reach the first step.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 IID / OOD ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>02 / When the world moves</p>
+    <h2 class="section-title" data-split>The i.i.d. assumption and its failure</h2>
+    <p data-reveal>Models trained on large datasets usually assume the data is <strong>independent and identically distributed (<em>i.i.d.</em>)</strong>: every example is drawn on its own from one fixed distribution, and the data seen after deployment comes from that same distribution.</p>
+    <p data-reveal>Real-world data is rarely <em>i.i.d.</em> It comes from complex processes in which underlying causal mechanisms interact. Systems deployed in changing environments meet <strong>distribution shifts</strong> all the time, and a model applied outside its training domain is prone to fail. Healthcare, autonomous driving and financial modelling are clear cases: there, models must make reliable decisions while conditions change.</p>
+    <p data-reveal>Deep neural networks learn intricate mappings between inputs and outputs. They often capture high-dimensional correlations that work well inside the dataset and fail on <strong>out-of-distribution samples</strong>, because the model never learned the mechanism that generated the data. Some of those correlations are <strong>spurious</strong>: they hold in the training data only by accident of how it was collected.</p>
+    <p data-reveal>Here is a toy version. A classifier must tell cows (circles) from camels (triangles). In the training photos, cows stand on grass and camels on sand <span class="hl">95%</span> of the time. A shortcut model learns "green means cow". A causal model learns the shape of the animal. Drag the slider to change the world the model is deployed in.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="ood">
+      <div class="viz__head">
+        <div class="viz__title">Same task, new place</div>
+        <div class="seg" role="group" aria-label="Highlight mistakes of"><button class="on" data-v="short">Shortcut model</button><button data-v="causal">Causal model</button></div>
+      </div>
+      <canvas class="cv cv--tiles" id="ood-cv" role="img" aria-label="Grid of animals on grass or sand; mistakes of the selected model are outlined in red"></canvas>
+      <div class="legend"><span><i style="background:#4f9d69"></i>grass</span><span><i style="background:#d8b878"></i>sand</span><span>● cow · ▲ camel</span><span><i style="background:transparent;border:2px solid var(--red)"></i>mistake of the highlighted model</span></div>
+      <div class="ctrl">
+        <label class="range" for="ood-p">Animals on their usual background <input type="range" id="ood-p" min="0" max="100" step="1" value="95" /><b id="ood-pl">95%</b></label>
+        <button class="btn" id="ood-replay" type="button">↻ Replay the shift</button>
+      </div>
+      <div class="stats">
+        <div class="statbox"><div class="statbox__k">Shortcut model · reads the background</div><div class="statbox__v" id="ood-s">0%</div><div class="mbar mbar--bad"><i id="ood-sb"></i></div></div>
+        <div class="statbox"><div class="statbox__k">Causal model · reads the shape</div><div class="statbox__v grad" id="ood-c">0%</div><div class="mbar"><i id="ood-cb"></i></div></div>
+      </div>
+      <p class="viz__cap">Simulated data. At 95%, the training condition, the shortcut looks better than the causal model. Move the slider down and only the causal model keeps its accuracy.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>This is why even state-of-the-art models struggle with tasks that need counterfactuals, reasoning under interventions, or transferring knowledge to new domains. Causal reasoning aims instead at the true causal structure that explains the data, not only the statistical dependencies inside it.</p>
+  </div>
+</section>
+
+<!-- ================= 03 ADVANTAGES ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>03 / What causality buys</p>
+    <h2 class="section-title" data-split>Five reasons to learn causal representations</h2>
+    <p data-reveal>Bringing <strong>causal representation learning</strong> into machine learning gives five concrete advantages. Each one has its own demo further down the page.</p>
+  </div>
+  <div class="wide grid3" style="margin-top:2.2rem">
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">01</div><h3>Robust generalization</h3>
+      <p>Models that learn causal mechanisms instead of <strong>spurious correlations</strong> adapt better to distribution shifts and unseen conditions.</p>
+      <span class="chip adv__see hl--alt">See section 02</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">02</div><h3>Interventional understanding</h3>
+      <p>Causal models reason about the effects of actions, which is critical in healthcare and policy-making.</p>
+      <span class="chip adv__see hl--alt">See section 05</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">03</div><h3>Counterfactual reasoning</h3>
+      <p>Beyond standard predictions, they answer <em>what-if</em> questions, which improves decisions and interpretability.</p>
+      <span class="chip adv__see hl--alt">See section 01</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">04</div><h3>Transfer and adaptability</h3>
+      <p>Reusable causal structures carry knowledge between tasks that are related but different.</p>
+      <span class="chip adv__see hl--alt">See section 08</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">05</div><h3>Interpretability</h3>
+      <p>Unlike black-box neural networks, causal models give more transparent reasoning, which trustworthy AI needs.</p>
+      <span class="chip adv__see hl--alt">See section 07</span>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">THE CATCH</div><h3>It is hard</h3>
+      <p>Raw data does not come with its causal relationships labelled. The causal variables are often hidden and must be inferred.</p>
+      <span class="chip" style="color:var(--gold)">Causal discovery</span>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal style="margin-top:2rem">Most real-world data, unlike the structured datasets of classic causal inference, has no explicit causal labels. Causal variables are often <strong>latent</strong>: we have to infer them from observed correlations, which makes <strong>causal discovery</strong> a difficult but essential step. Building causal reasoning into deep learning also means moving from purely associative learning towards structured representations that follow the principles of causality.</p>
+    <p data-reveal>The rest of this post walks through those principles: how causal models differ from statistical ones, the Common Cause Principle, and why independent, disentangled mechanisms make models more reliable.</p>
+  </div>
+</section>
+
+<!-- ================= 04 LEVELS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>04 / Levels of causal modelling</p>
+    <h2 class="section-title" data-split>From differential equations to plain probabilities</h2>
+    <p data-reveal>We can model a system at different levels of detail. Each level gives a different degree of insight and predictive power.</p>
+    <p data-reveal><strong>Mechanistic models</strong> sit at the bottom. Physical systems can be described by differential equations that fully capture how variables evolve over time. They allow precise predictions, reasoning about interventions, and reading the causal structure straight from physical principles. They usually need domain expertise and are rarely built from observational data alone.</p>
+    <p data-reveal><strong><em>Structural Causal Models (SCMs)</em></strong> abstract one step. A set of structural equations says how each variable depends on its causes, with a deterministic part and an independent noise term. An intervention changes one equation and leaves the rest alone.</p>
+    <p data-reveal><strong>Causal graphical models</strong> abstract further. They encode causes as a <strong><em>Directed Acyclic Graph (DAG)</em></strong>, arrows with no loops, which fixes which variables are independent given others. They separate correlation from causation and support predictions under interventions, but usually need extra assumptions to be identified from observational data.</p>
+    <p data-reveal><strong>Statistical models</strong> sit at the top. They describe only probabilistic dependencies. They can be very accurate under <em>i.i.d.</em> conditions and fail when the distribution changes or when we ask about interventions.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="levels">
+      <div class="viz__head">
+        <div class="viz__title">What each level can answer</div>
+        <div class="seg" role="group" aria-label="Model level"><button class="on" data-l="mech">Mechanistic</button><button data-l="scm">SCM</button><button data-l="graph">Causal graph</button><button data-l="stat">Statistical</button></div>
+      </div>
+      <div class="split2">
+        <div>
+          <div class="lvls" id="lvls"></div>
+          <div class="lvl__axis"><span>more detail</span><span>more abstract</span></div>
+        </div>
+        <div id="lvl-panel">
+          <div class="panel__k">What the model looks like</div>
+          <div class="code" id="lvl-code"></div>
+          <table class="ntable"><tbody id="lvl-caps"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>The ladder shows a trade-off between expressiveness, interpretability and learnability. Mechanistic models are the most detailed and accurate, and often impossible to build from data. Statistical models are strong at pattern recognition and cannot predict reliably under interventions or domain shifts. <strong>SCMs and causal graphical models</strong> sit in the middle: expressive enough for causal reasoning, practical enough to learn from data.</p>
+  </div>
+</section>
+
+<!-- ================= 05 SCM: SEE VS DO ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>05 / Structural causal models</p>
+    <h2 class="section-title" data-split>Seeing is not doing</h2>
+    <p data-reveal>Here is a small SCM with three variables. <strong>Z</strong> is a hidden common cause, <strong>X</strong> is something we could act on, <strong>Y</strong> is the outcome. By construction, raising X by one unit raises Y by exactly <span class="hl">0.5</span>.</p>
+    <p data-reveal><strong>Observing</strong> means looking at the cases where X happened to be near some value. <strong>Intervening</strong>, written <span class="mono">do(X = x)</span>, means setting X ourselves. In the SCM that is one surgical change: replace the equation of X with <span class="mono">X := x</span> and keep every other equation. Slide x, then switch between the two.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="seedo">
+      <div class="viz__head">
+        <div class="viz__title">Observe X, or set X</div>
+        <div class="seg" role="group" aria-label="Mode"><button class="on" data-m="see">Observe X = x</button><button data-m="do">Intervene do(X = x)</button></div>
+      </div>
+      <div class="split-dag">
+        <div>
+          <svg class="dag" viewBox="0 0 320 210" aria-hidden="true">
+            <defs><marker id="ah-sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+            <line class="edge" id="sd-zx" x1="140" y1="68" x2="88" y2="138" marker-end="url(#ah-sd)"/>
+            <line class="edge" x1="180" y1="68" x2="232" y2="138" marker-end="url(#ah-sd)"/>
+            <line class="edge" x1="98" y1="160" x2="222" y2="160" marker-end="url(#ah-sd)"/>
+            <g class="node"><circle cx="160" cy="50" r="24"/><text x="160" y="50">Z</text></g>
+            <g class="node" id="sd-xn"><circle cx="70" cy="160" r="24"/><text x="70" y="160">X</text></g>
+            <g class="node"><circle cx="250" cy="160" r="24"/><text x="250" y="160">Y</text></g>
+            <text class="lbl" x="160" y="150">effect 0.5</text>
+            <text class="lbl lbl--set" id="sd-cutlbl" x="70" y="200" opacity="0">set by us</text>
+          </svg>
+          <div class="eqs">
+            <span class="eq">Z := N<sub>Z</sub></span>
+            <span class="eq" id="sd-eqx">X := Z + 0.6·N<sub>X</sub></span>
+            <span class="eq new" id="sd-eqdo" hidden>X := <span id="sd-eqv">1.00</span></span>
+            <span class="eq">Y := 0.5·X + Z + 0.5·N<sub>Y</sub></span>
+          </div>
+        </div>
+        <canvas class="cv" id="sd-cv" role="img" aria-label="Scatter of X and Y; highlighted points are the ones used to answer the question"></canvas>
+      </div>
+      <div class="ctrl">
+        <label class="range" for="sd-x">x <input type="range" id="sd-x" min="-2" max="2" step="0.05" value="0" /><b id="sd-xl">0.00</b></label>
+      </div>
+      <div class="stats">
+        <div class="statbox"><div class="statbox__k">Seeing · E[Y | X = x]</div><div class="statbox__v" id="sd-see">0</div><div class="statbox__s">average Y of the points near x</div></div>
+        <div class="statbox"><div class="statbox__k">Doing · E[Y | do(X = x)]</div><div class="statbox__v grad" id="sd-do">0</div><div class="statbox__s">average Y after we set X = x</div></div>
+      </div>
+      <p class="viz__cap">360 simulated cases. Gold dashed line: what observation suggests, about 1.2 per unit. Mint line: the true effect, 0.5 per unit. The gap is Z: cases with a high X also tend to have a high Z.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>A model trained on observations learns the gold line. It predicts well as long as nobody touches X. The moment a doctor, a policy maker or a product team <em>sets</em> X, the right answer is the mint line, and only a causal model knows it.</p>
+    <p data-reveal>The same equations also answer counterfactuals. For one particular case we keep its noise terms, the things that made that case unique, change X, and recompute Y. That is how an SCM answers <em>"what would have happened to this person if X had been different?"</em></p>
+  </div>
+</section>
+
+<!-- ================= 06 COMMON CAUSE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>06 / The Common Cause Principle</p>
+    <h2 class="section-title" data-split>Why the shop wants to sell you a second laptop</h2>
+    <p data-reveal>Alice is shopping online for a laptop rucksack, a backpack with a padded laptop compartment. The shop's recommendation system suggests she also buys a laptop. That is odd: she almost certainly owns one already, otherwise she would not need the rucksack.</p>
+    <p data-reveal>The system has seen that people who buy laptop rucksacks often also buy laptops. It has not accounted for the cause underneath: most of those users owned a laptop before they ever searched for a rucksack. <strong>Correlation does not imply causation.</strong></p>
+    <div class="callout" data-reveal><p><strong>The Common Cause Principle.</strong> If two variables <em>X</em> and <em>Y</em> are statistically dependent, then either one causes the other, or a third variable <em>Z</em> causally influences both. In the common cause case, <em>Z</em> explains the entire dependence: once we control for <em>Z</em>, <em>X</em> and <em>Y</em> become statistically independent.</p></div>
+    <p data-reveal>The classic illustration uses the number of storks (<em>X</em>) and the human birth rate (<em>Y</em>), which go up and down together across regions. Suppose a third factor, economic development (<em>Z</em>), drives both. Toggle "control for Z" and the correlation disappears.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="storks">
+      <div class="viz__head">
+        <div class="viz__title">Storks and births, region by region</div>
+        <div class="seg" role="group" aria-label="Analysis"><button class="on" data-z="raw">All regions</button><button data-z="ctrl">Control for Z</button></div>
+      </div>
+      <canvas class="cv" id="st-cv" role="img" aria-label="Scatter of storks against birth rate across regions"></canvas>
+      <div class="legend" id="st-leg"><span><i style="background:#0a9396"></i>more developed region</span><span><i style="background:#f4a261"></i>less developed region</span></div>
+      <div class="stats">
+        <div class="statbox"><div class="statbox__k">Correlation between storks and births</div><div class="statbox__v" id="st-r">0.00</div><div class="mbar"><i id="st-rb"></i></div></div>
+        <div class="statbox"><div class="statbox__k">What you are looking at</div><div class="statbox__s" id="st-what" style="margin-top:.4rem;font-size:.95rem;color:var(--text)"></div></div>
+      </div>
+      <p class="viz__cap">Simulated regions. Development lowers both the number of storks and the birth rate; storks have no effect on births at all.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 THREE STORIES ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>07 / Three stories, one dataset</p>
+    <h2 class="section-title" data-split>The data alone cannot tell you which arrow is real</h2>
+    <p data-reveal>The storks and births correlation has three possible causal explanations:</p>
+    <p data-reveal><strong>Direct causation, <em>X → Y</em>.</strong> If storks really bring babies, more storks means more births.<br><strong>Reverse causation, <em>X ← Y</em>.</strong> If babies somehow attract storks, the birth rate drives the number of storks.<br><strong>Common cause, <em>X ← Z → Y</em>.</strong> If economic development drives both, <em>Z</em> explains the correlation.</p>
+    <p data-reveal>Switch between the three graphs. Each one generates its own data, and the clouds look the same. Without extra assumptions, observational data cannot separate these cases: the three models can produce exactly the same set of distributions over <em>X</em> and <em>Y</em>. Then run the experiment.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="dags">
+      <div class="viz__head">
+        <div class="viz__title">Pick the true story</div>
+        <div class="seg" role="group" aria-label="Causal graph"><button class="on" data-g="xy">X → Y</button><button data-g="yx">X ← Y</button><button data-g="z">X ← Z → Y</button></div>
+      </div>
+      <div class="split-dag">
+        <svg class="dag" id="dag-svg" viewBox="0 0 320 210" aria-hidden="true"></svg>
+        <canvas class="cv cv--short" id="dag-cv" role="img" aria-label="Scatter of X and Y generated by the selected causal graph"></canvas>
+      </div>
+      <div class="ctrl"><button class="btn btn--primary" id="dag-do" type="button">Run the experiment: do(X = 2)</button></div>
+      <div class="stats">
+        <div class="statbox"><div class="statbox__k">Observed correlation</div><div class="statbox__v" id="dag-r">0.00</div><div class="statbox__s">nearly identical for all three graphs</div></div>
+        <div class="statbox"><div class="statbox__k">Average Y after do(X = 2)</div><div class="statbox__v grad" id="dag-y">–</div><div class="statbox__s" id="dag-ys">press the button to intervene</div></div>
+      </div>
+      <p class="viz__cap">Each graph is tuned so X and Y have the same correlation, 0.7. Only the intervention reveals the difference: Y moves to about 1.4 if X causes Y, and stays at 0 otherwise.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>So a causal model holds genuinely more information than a statistical one. Two models can agree on every observed probability and still disagree on what happens when we act. That extra information is also what makes causal models easier to interpret: the graph says, in plain arrows, which variable drives which.</p>
+  </div>
+</section>
+
+<!-- ================= 08 ICM ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>08 / Independent Causal Mechanisms</p>
+    <h2 class="section-title" data-split>Change one part, keep the rest</h2>
+    <p data-reveal>The principle of <strong><em>Independent Causal Mechanisms (ICM)</em></strong> says that the process generating a system's data is made of autonomous mechanisms that do not inform or influence one another.</p>
+    <p data-reveal>This gives <strong>modularity</strong>. When one mechanism changes, for example through an intervention, the model only needs to re-learn that module, not the whole system. Statistical models tend to entangle the dependencies, which makes them fragile when the distribution changes.</p>
+    <p data-reveal>Take a cause and its effect, such as a patient's age and an outcome that depends on it. A new hospital may treat older patients: the distribution of the cause moves, while the way the cause produces the effect stays the same. Write the joint distribution in the causal direction and one module changes. Write it the other way round and both change. Drag the shift.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="icm">
+      <div class="viz__head">
+        <div class="viz__title">Shift the cause, count what breaks</div>
+        <button class="btn" id="icm-replay" type="button">↻ Replay</button>
+      </div>
+      <canvas class="cv" id="icm-cv" role="img" aria-label="Scatter of cause and effect with two fitted lines"></canvas>
+      <div class="legend"><span><i style="background:#94d2bd"></i>effect from cause (causal module)</span><span><i style="background:#e9d8a6"></i>cause from effect (anticausal module)</span><span>dashed: before the shift</span></div>
+      <div class="ctrl">
+        <label class="range" for="icm-m">Shift of the cause <input type="range" id="icm-m" min="-1.5" max="1.5" step="0.05" value="0" /><b id="icm-ml">0.00</b></label>
+      </div>
+      <div class="mods">
+        <div class="mods__row">
+          <div class="mods__name">Causal split<small>cause, then effect given cause</small></div>
+          <div class="mod" id="m-c1">P(cause)<b>unchanged</b></div>
+          <div class="mod" id="m-c2">P(effect | cause)<b>unchanged</b></div>
+          <div class="mods__n" id="m-n1">0 of 2</div>
+        </div>
+        <div class="mods__row">
+          <div class="mods__name">Anticausal split<small>effect, then cause given effect</small></div>
+          <div class="mod" id="m-a1">P(effect)<b>unchanged</b></div>
+          <div class="mod" id="m-a2">P(cause | effect)<b>unchanged</b></div>
+          <div class="mods__n" id="m-n2">0 of 2</div>
+        </div>
+      </div>
+      <p class="viz__cap">Simulated data: effect = 0.8 × cause + noise. The count on the right is how many modules must be re-learned after the shift.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 DISENTANGLEMENT ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>09 / Disentangled representations</p>
+    <h2 class="section-title" data-split>One knob per cause</h2>
+    <p data-reveal>Consider a person's age and sex. Age is a continuous variable that grows over time. Sex is a categorical trait determined at birth. They are causally independent: the mechanism behind one does not influence the mechanism behind the other.</p>
+    <p data-reveal>In a medical database that records both, changing someone's recorded age has no effect on their biological sex, and changing the recorded sex leaves their age alone. Males and females exist at every age, and ageing happens regardless of sex.</p>
+    <p data-reveal>That independence means we can build a <strong>disentangled representation</strong>: one internal variable per factor, so each can be changed without touching the other. If changing sex also altered age, the two would be tangled together and hard to study separately.</p>
+    <p data-reveal>The same holds in economics. Market trends, consumer behaviour, inflation and government policy all move GDP and employment. If a representation mixes inflation and consumer demand into the same internal variables, the effect of a <strong>tax reduction</strong> cannot be separated from broader market swings, and the conclusions mislead. In healthcare, a model predicting <strong>hospital readmission</strong> should encode patient comorbidities, treatment protocols and socioeconomic status separately, so a policy maker can simulate a targeted change, such as hospital staffing ratios, while holding socioeconomic factors fixed.</p>
+    <p data-reveal>Pick a case and a representation, then turn the knobs.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="dis">
+      <div class="viz__head">
+        <div class="seg" role="group" aria-label="Case"><button class="on" data-s="pat">Patient</button><button data-s="eco">Economy</button><button data-s="hosp">Hospital</button></div>
+        <div class="seg" role="group" aria-label="Representation"><button data-d="ent">Entangled</button><button class="on" data-d="dis">Disentangled</button></div>
+      </div>
+      <div class="ctrl" style="margin-top:0">
+        <label class="range" for="dis-1">Knob 1 <input type="range" id="dis-1" min="-100" max="100" step="1" value="0" /><b id="dis-1l">0</b></label>
+        <label class="range" for="dis-2">Knob 2 <input type="range" id="dis-2" min="-100" max="100" step="1" value="0" /><b id="dis-2l">0</b></label>
+      </div>
+      <div class="bips">
+        <div class="bip" id="bip-a"><span class="bip__lab" id="dis-al">Age</span><div class="bip__track"><i id="dis-a"></i></div><span class="bip__v" id="dis-av">45 yrs</span></div>
+        <div class="bip" id="bip-b"><span class="bip__lab" id="dis-bl">Sex</span><div class="bip__track"><i id="dis-b"></i></div><span class="bip__v" id="dis-bv">female</span></div>
+      </div>
+      <p class="dis-msg" id="dis-msg"></p>
+      <p class="viz__cap">The knobs stand for a model's internal variables. Disentangled: each knob drives one real factor. Entangled: every knob drives a mix of both.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>In practice, disentangled representations come from structured models: <strong><em>structural equation models (SEMs)</em></strong>, <strong>variational autoencoders (VAEs) with disentanglement constraints</strong>, or <strong>self-supervised learning</strong> methods that push factors apart. By separating latent factors explicitly, they give a foundation for modelling interventions, reasoning about counterfactuals and generalizing to new environments, in line with the ICM principle.</p>
+  </div>
+</section>
+
+<!-- ================= 10 TAKEAWAYS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>10 / Takeaways</p>
+    <h2 class="section-title" data-split>Beyond correlation-based learning</h2>
+    <p data-reveal>Relying only on correlations limits what a model can do. Understanding causal relationships is what makes AI systems robust, generalizable and interpretable, and causal representation learning brings better generalization, interventional understanding, counterfactual reasoning and transfer.</p>
+    <p data-reveal>The levels of causal modelling, the Common Cause Principle and the Independent Causal Mechanisms principle all point the same way: keep mechanisms separate and independent. Systems built like this adapt to changing environments, decide reliably under uncertainty and give actionable insight in healthcare, economics and policy-making. As causal representation learning matures, it moves AI towards more robust and trustworthy applications.</p>
+  </div>
+  <div class="wide grid2 viz">
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">1</div><div><h3 style="margin-bottom:.5rem">Ask what will change</h3><p class="muted" style="margin:0">If deployment data can drift from training data, a correlation that worked yesterday may fail tomorrow.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">2</div><div><h3 style="margin-bottom:.5rem">Separate seeing from doing</h3><p class="muted" style="margin:0">If the model's output drives an action, you need <span class="mono">P(Y | do(X))</span>, not <span class="mono">P(Y | X)</span>.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">3</div><div><h3 style="margin-bottom:.5rem">Look for the common cause</h3><p class="muted" style="margin:0">Before trusting a correlation, ask which third variable could drive both sides, like laptop ownership behind the rucksack.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">4</div><div><h3 style="margin-bottom:.5rem">Keep mechanisms modular</h3><p class="muted" style="margin:0">Disentangled, independent modules mean a change in the world costs one re-learned piece, not a whole new model.</p></div></div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>The one thing to remember.</strong> A correlation tells you what goes together in the data you have. A causal model tells you what happens when you, or the world, change something.</p></div>
+  </div>
+</section>
+
+<!-- ================= FURTHER READING ================= -->
+<section class="section" style="padding-block:clamp(3rem,6vw,5rem)">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>Further reading</p>
+  </div>
+  <div class="wide grid3 reading">
+    <div class="card card--lift" data-reveal><div class="job__num">SCIENTIFIC REPORTS</div><a href="https://www.nature.com/articles/s41598-024-60348-4">Causal impact evaluation of occupational safety policies on firms’ default using machine learning uplift modelling</a></div>
+    <div class="card card--lift" data-reveal><div class="job__num">ARXIV</div><a href="https://arxiv.org/pdf/2407.00744">Disentangled Representations For Causal Cognition</a></div>
+    <div class="card card--lift" data-reveal><div class="job__num">ARXIV</div><a href="https://arxiv.org/pdf/2102.11107">Towards Causal Representation Learning</a></div>
+  </div>
+  <div class="prose">
+    <p data-reveal style="margin-top:2.2rem"><a href="/blog.html">← Back to the blog</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div><img src="/assets/logo-280.png" alt="" width="32" height="31" /><span>© 2026 Berardino Barile | All rights reserved</span></div>
+  </div>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+
+  /* ---------- theme ---------- */
+  $('#theme-toggle').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('bnormal-theme', t); } catch (e) {}
+    readColors();
+  });
+
+  /* ---------- scroll: progress, header, back to top ---------- */
+  var prog = $('#scroll-progress'), header = $('#site-header'), toTop = $('#back-to-top');
+  function onScroll() {
+    var y = window.scrollY, max = root.scrollHeight - root.clientHeight || 1, p = Math.min(1, y / max);
+    prog.style.transform = 'scaleX(' + p + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    toTop.classList.toggle('is-visible', y > 700);
+    toTop.style.setProperty('--p', p);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  onScroll();
+
+  /* ---------- card spotlight ---------- */
+  $$('.card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- split titles into rising words ---------- */
+  $$('[data-split]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var outer = document.createElement('span'), inner = document.createElement('span');
+      outer.className = 'w'; inner.textContent = w; inner.style.transitionDelay = (i * 70) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer); el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var onReveal = {};
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    if (el.id && onReveal[el.id]) onReveal[el.id]();
+  }
+  var targets = $$('[data-reveal], [data-split]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(reveal);
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add('hero-in'); }, 80); });
+  $$('[data-hero-in]').forEach(function (el, i) { el.style.transitionDelay = (150 + i * 140) + 'ms'; });
+
+  /* ---------- count-up numbers ---------- */
+  function countTo(el, to, dec, dur) {
+    var from = parseFloat(el.dataset.v || '0'), t0 = performance.now(); dur = reduce ? 0 : (dur || 900);
+    el.dataset.v = to;
+    function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  $$('[data-count]').forEach(function (el) {
+    var card = el.closest('[data-reveal]'); if (!card.id) card.id = 'c' + Math.random().toString(36).slice(2);
+    onReveal[card.id] = function () { countTo(el, parseFloat(el.dataset.count), 1, 1600); };
+  });
+
+  /* ---------- hero network ---------- */
+  var colors = {};
+  function readColors() { colors.node = css('--net-node'); colors.line = css('--net-line'); colors.pulse = css('--net-pulse'); colors.mint = css('--mint'); colors.gold = css('--gold'); colors.orange = css('--orange'); colors.track = css('--track'); colors.muted = css('--muted'); colors.text = css('--text'); }
+  readColors();
+  (function net() {
+    var cv = $('#net'), ctx = cv.getContext('2d'), W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 }, running = true;
+    function resize() {
+      var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(28, W * H / 15000)));
+      nodes = []; for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: 1 + Math.random() * 1.8 });
+    }
+    resize(); window.addEventListener('resize', resize);
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+    var D = 140;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1;
+        dx = mouse.x - a.x; dy = mouse.y - a.y; d = Math.hypot(dx, dy);
+        if (d < 180) { a.x += dx * .004; a.y += dy * .004; }
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < D) {
+          ctx.globalAlpha = 1 - d / D; ctx.strokeStyle = colors.line;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (pulses.length < 14 && Math.random() < .0009) pulses.push({ a: a, b: b, t: 0 });
+        }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.node;
+      for (i = 0; i < nodes.length; i++) { ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = colors.pulse; ctx.shadowColor = colors.pulse; ctx.shadowBlur = 12;
+      for (i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i]; p.t += .018; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.t, p.a.y + (p.b.y - p.a.y) * p.t, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+    cv.classList.add('is-ready');
+    if (reduce) { running = false; frame = function () {}; return; }
+    new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+  /* ================= causal post demos ================= */
+  var redraws = [];
+  function readExtra() { colors.grid = css('--border-strong'); colors.red = css('--red'); colors.bg2 = css('--bg-2'); }
+  readExtra();
+  $('#theme-toggle').addEventListener('click', function () { readExtra(); redraws.forEach(function (f) { f(); }); });
+  var rsT;
+  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { redraws.forEach(function (f) { f(); }); }, 120); });
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v); }
+  function avg(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : 0; }
+  function fit(xs, ys) {
+    var mx = avg(xs), my = avg(ys), sxy = 0, sxx = 0, syy = 0;
+    for (var i = 0; i < xs.length; i++) { var dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+    var b = sxx ? sxy / sxx : 0;
+    return { b: b, a: my - b * mx, r: (sxx && syy) ? sxy / Math.sqrt(sxx * syy) : 0, mx: mx, my: my };
+  }
+  function setup(cv) {
+    var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
+    var ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
+    return { ctx: ctx, W: r.width, H: r.height };
+  }
+  function plane(c, xr, yr) {
+    var p = { l: 40, r: 14, t: 14, b: 32 }, w = c.W - p.l - p.r, h = c.H - p.t - p.b;
+    return { p: p, w: w, h: h,
+      x: function (v) { return p.l + (v - xr[0]) / (xr[1] - xr[0]) * w; },
+      y: function (v) { return p.t + h - (v - yr[0]) / (yr[1] - yr[0]) * h; } };
+  }
+  function axes(c, f, xl, yl) {
+    var ctx = c.ctx;
+    ctx.strokeStyle = colors.grid; ctx.lineWidth = 1; ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(f.p.l, f.p.t); ctx.lineTo(f.p.l, f.p.t + f.h); ctx.lineTo(f.p.l + f.w, f.p.t + f.h); ctx.stroke();
+    ctx.fillStyle = colors.muted; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(xl, f.p.l + f.w, f.p.t + f.h + 21);
+    ctx.save(); ctx.translate(f.p.l - 12, f.p.t); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText(yl, 0, 0); ctx.restore();
+  }
+  function dot(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
+  function seg2(ctx, f, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(f.x(x1), f.y(y1)); ctx.lineTo(f.x(x2), f.y(y2)); ctx.stroke(); }
+  function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function tween(dur, fn, done) {
+    if (reduce || !dur) { fn(1); if (done) done(); return function () {}; }
+    var t0 = performance.now(), id, stopped = false;
+    function st(now) {
+      if (stopped) return;
+      var k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      fn(e);
+      if (k < 1) id = requestAnimationFrame(st); else if (done) done();
+    }
+    id = requestAnimationFrame(st);
+    return function () { stopped = true; cancelAnimationFrame(id); };
+  }
+  function onSeg(id, attr, fn) {
+    $$('#' + id + ' .seg button[data-' + attr + ']').forEach(function (b) { b.addEventListener('click', function () { fn(b.getAttribute('data-' + attr), true); }); });
+  }
+  function markSeg(id, attr, v) {
+    $$('#' + id + ' .seg button[data-' + attr + ']').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-' + attr) === v); });
+  }
+  function hexMix(a, b, k) {
+    var pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
+    var pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
+    return 'rgb(' + pa.map(function (v, i) { return Math.round(v + (pb[i] - v) * k); }).join(',') + ')';
+  }
+  function fmt(v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); }
+
+  /* ---------- 01 ladder of questions ---------- */
+  (function ladder() {
+    var D = {
+      see: { q: 'Among shoppers who bought a laptop rucksack, how many also bought a laptop?', n: 'P(laptop | rucksack)',
+        a: '<span class="cap-yes">Yes.</span> Count it in past purchase data. This is what most machine learning does.' },
+      act: { q: 'If we put rucksacks on sale, will more people buy laptops?', n: 'P(laptop | do(rucksack on sale))',
+        a: '<span class="cap-no">No.</span> The data shows what shoppers did, not what they would do if we changed something. We need to know what causes what.' },
+      imagine: { q: 'Alice bought a laptop after seeing our ad. Would she have bought it without the ad?', n: 'P(laptop without ad | saw ad, bought laptop)',
+        a: '<span class="cap-no">No.</span> It asks about a world that never happened, for one specific person. Only a full causal model of the mechanism can answer.' }
+    };
+    var timers = [];
+    function set(k, user) {
+      if (user) { timers.forEach(clearTimeout); timers = []; }
+      markSeg('ladder', 'r', k);
+      $$('#ladder .rung').forEach(function (el) { el.classList.toggle('on', el.dataset.k === k); });
+      $('#lad-q').textContent = D[k].q; $('#lad-n').textContent = D[k].n; $('#lad-a').innerHTML = D[k].a;
+      var p = $('#lad-panel'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+    }
+    onSeg('ladder', 'r', set);
+    $$('#ladder .rung').forEach(function (el) { el.addEventListener('click', function () { set(el.dataset.k, true); }); });
+    set('see');
+    onReveal.ladder = function () {
+      if (reduce) return;
+      timers.push(setTimeout(function () { set('act'); }, 1800));
+      timers.push(setTimeout(function () { set('imagine'); }, 3600));
+      timers.push(setTimeout(function () { set('see'); }, 5400));
+    };
+  })();
+
+  /* ---------- 02 out of distribution ---------- */
+  (function ood() {
+    var cv = $('#ood-cv'), sl = $('#ood-p'), N = 60, r = rng(7), tiles = [], view = 'short', stop = function () {};
+    // exact proportions: background ranks spread evenly, and exactly 6 of 60 tiles (10%) fool the shape reader
+    function shuffled(a) { for (var j = a.length - 1; j > 0; j--) { var q = Math.floor(r() * (j + 1)), t = a[j]; a[j] = a[q]; a[q] = t; } return a; }
+    var ranks = shuffled(Array.apply(null, Array(N)).map(function (_, j) { return (j + .5) / N; }));
+    var hard = shuffled(Array.apply(null, Array(N)).map(function (_, j) { return j; })).slice(0, 6);
+    for (var i = 0; i < N; i++) tiles.push({ cow: r() < .5, b: ranks[i], u: hard.indexOf(i) >= 0 ? 1 : 0 });
+    function draw() {
+      var p = +sl.value / 100, c = setup(cv), ctx = c.ctx;
+      var cols = c.W < 560 ? 10 : 15, rows = Math.ceil(N / cols), gap = 6;
+      var s = Math.min((c.W - 24 - gap * (cols - 1)) / cols, (c.H - 24 - gap * (rows - 1)) / rows);
+      var ox = (c.W - (s * cols + gap * (cols - 1))) / 2, oy = (c.H - (s * rows + gap * (rows - 1))) / 2, okS = 0, okC = 0;
+      tiles.forEach(function (t, i) {
+        var typical = t.b < p, grass = t.cow ? typical : !typical;
+        var oks = grass === t.cow, okc = t.u < .9;
+        if (oks) okS++; if (okc) okC++;
+        var x = ox + (i % cols) * (s + gap), y = oy + Math.floor(i / cols) * (s + gap);
+        ctx.fillStyle = grass ? '#4f9d69' : '#d8b878'; rrect(ctx, x, y, s, s, Math.min(8, s / 5)); ctx.fill();
+        ctx.fillStyle = '#10262d';
+        if (t.cow) dot(ctx, x + s / 2, y + s / 2, s * .24);
+        else { ctx.beginPath(); ctx.moveTo(x + s / 2, y + s * .24); ctx.lineTo(x + s * .76, y + s * .72); ctx.lineTo(x + s * .24, y + s * .72); ctx.closePath(); ctx.fill(); }
+        var wrong = view === 'short' ? !oks : !okc;
+        if (wrong) { ctx.lineWidth = 3; ctx.strokeStyle = colors.red; rrect(ctx, x + 1.5, y + 1.5, s - 3, s - 3, Math.min(7, s / 5)); ctx.stroke(); }
+      });
+      var as = Math.round(okS / N * 100), ac = Math.round(okC / N * 100);
+      $('#ood-s').textContent = as + '%'; $('#ood-c').textContent = ac + '%';
+      $('#ood-sb').style.width = as + '%'; $('#ood-cb').style.width = ac + '%';
+      $('#ood-pl').textContent = Math.round(p * 100) + '%' + (Math.round(p * 100) === 95 ? ' · training' : '');
+    }
+    sl.addEventListener('input', function () { stop(); draw(); });
+    onSeg('ood', 'v', function (v) { view = v; markSeg('ood', 'v', v); draw(); });
+    function shift() {
+      stop(); sl.value = 95; draw();
+      setTimeout(function () { stop = tween(2600, function (e) { sl.value = Math.round(95 - 80 * e); draw(); }); }, reduce ? 0 : 900);
+    }
+    $('#ood-replay').addEventListener('click', shift);
+    redraws.push(draw); draw();
+    onReveal.ood = shift;
+  })();
+
+  /* ---------- 04 levels of modelling ---------- */
+  (function levels() {
+    var ROWS = ['Predict when nothing changes', 'Predict after a shift or intervention', 'Answer counterfactual what-ifs', 'Learn it from data'];
+    var Y = ['cap-yes', 'Yes'], N = ['cap-no', 'No'];
+    var L = {
+      mech: { n: 'Mechanistic model', code: 'dx/dt = f(x, t)\n# full physics of how each variable\n# evolves over time', c: [Y, Y, Y, ['cap-mid', 'Rarely: needs domain expertise']] },
+      scm: { n: 'Structural causal model', code: 'Z := f_Z(N_Z)\nX := f_X(Z, N_X)\nY := f_Y(X, Z, N_Y)', c: [Y, Y, Y, ['cap-mid', 'With assumptions']] },
+      graph: { n: 'Causal graphical model', code: 'Z → X,  Z → Y,  X → Y\n# arrows only, no equations', c: [Y, Y, ['cap-no', 'No: needs the equations'], ['cap-mid', 'With assumptions']] },
+      stat: { n: 'Statistical model', code: 'P(X, Y, Z)\n# only which values go together', c: [Y, N, N, Y] }
+    };
+    var order = ['mech', 'scm', 'graph', 'stat'], box = $('#lvls'), timers = [];
+    order.forEach(function (k, i) { box.insertAdjacentHTML('beforeend', '<button class="lvl" type="button" data-k="' + k + '"><span>L' + (i + 1) + '</span>' + L[k].n + '</button>'); });
+    function set(k, user) {
+      if (user) { timers.forEach(clearTimeout); timers = []; }
+      markSeg('levels', 'l', k);
+      $$('.lvl', box).forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
+      $('#lvl-code').textContent = L[k].code;
+      $('#lvl-caps').innerHTML = ROWS.map(function (row, i) { return '<tr><td>' + row + '</td><td class="' + L[k].c[i][0] + '" style="text-align:right">' + L[k].c[i][1] + '</td></tr>'; }).join('');
+      var p = $('#lvl-panel'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+    }
+    onSeg('levels', 'l', set);
+    $$('.lvl', box).forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.k, true); }); });
+    set('mech');
+    onReveal.levels = function () { if (reduce) return; ['scm', 'graph', 'stat'].forEach(function (k, i) { timers.push(setTimeout(function () { set(k); }, 1500 * (i + 1))); }); };
+  })();
+
+  /* ---------- 05 seeing vs doing ---------- */
+  (function seedo() {
+    var cv = $('#sd-cv'), sl = $('#sd-x'), r = rng(11), S = [], n = 360, mode = 'see', k = 0, stopK = function () {}, stopX = function () {};
+    for (var i = 0; i < n; i++) { var z = gauss(r), nx = gauss(r), ny = gauss(r); S.push({ z: z, x: z + .6 * nx, ny: ny }); }
+    function yOf(s, x) { return .5 * x + s.z + .5 * s.ny; }
+    function draw() {
+      var x0 = +sl.value, c = setup(cv), ctx = c.ctx, f = plane(c, [-3.4, 3.4], [-5, 5]);
+      axes(c, f, 'X', 'Y');
+      if (k < 1) { ctx.globalAlpha = .16 * (1 - k); ctx.fillStyle = colors.orange; ctx.fillRect(f.x(x0 - .25), f.p.t, f.x(x0 + .25) - f.x(x0 - .25), f.h); ctx.globalAlpha = 1; }
+      var sumS = 0, cS = 0, sumD = 0;
+      S.forEach(function (s) {
+        var yo = yOf(s, s.x), yd = yOf(s, x0), inb = Math.abs(s.x - x0) < .25;
+        if (inb) { sumS += yo; cS++; }
+        sumD += yd;
+        var px = s.x + (x0 - s.x) * k, py = yo + (yd - yo) * k;
+        var hot = mode === 'do' ? true : inb;
+        ctx.fillStyle = hot ? colors.orange : colors.mint; ctx.globalAlpha = hot ? .85 : .3;
+        dot(ctx, f.x(px), f.y(py), hot ? 2.8 : 2.2);
+      });
+      ctx.globalAlpha = 1; ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = colors.gold; seg2(ctx, f, -3.4, -3.4 * 1.235, 3.4, 3.4 * 1.235);
+      ctx.setLineDash([]); ctx.strokeStyle = colors.mint; seg2(ctx, f, -3.4, -1.7, 3.4, 1.7);
+      var vs = cS ? sumS / cS : NaN, vd = sumD / n, mv = mode === 'do' ? vd : vs;
+      if (isFinite(mv)) {
+        ctx.fillStyle = colors.text; ctx.strokeStyle = colors.orange; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(f.x(x0) - 18, f.y(mv)); ctx.lineTo(f.x(x0) + 18, f.y(mv)); ctx.stroke();
+        dot(ctx, f.x(x0), f.y(mv), 5);
+      }
+      $('#sd-see').textContent = isFinite(vs) ? fmt(vs) : '–';
+      $('#sd-do').textContent = fmt(vd);
+      $('#sd-xl').textContent = x0.toFixed(2); $('#sd-eqv').textContent = x0.toFixed(2);
+    }
+    function setMode(m, user) {
+      mode = m; markSeg('seedo', 'm', m);
+      var d = m === 'do';
+      $('#sd-zx').classList.toggle('cut', d); $('#sd-xn').classList.toggle('set', d);
+      $('#sd-eqx').classList.toggle('cut', d); $('#sd-eqdo').hidden = !d;
+      $('#sd-cutlbl').setAttribute('opacity', d ? '1' : '0');
+      stopK(); var from = k, to = d ? 1 : 0;
+      stopK = tween(user ? 900 : 0, function (e) { k = from + (to - from) * e; draw(); });
+    }
+    onSeg('seedo', 'm', setMode);
+    sl.addEventListener('input', function () { stopX(); draw(); });
+    redraws.push(draw); draw();
+    onReveal.seedo = function () { stopX = tween(1600, function (e) { sl.value = (1.5 * e).toFixed(2); draw(); }); };
+  })();
+
+  /* ---------- 06 storks ---------- */
+  (function storks() {
+    var cv = $('#st-cv'), r = rng(392), n = 90, P = [], k = 0, mode = 'raw', stop = function () {};
+    for (var i = 0; i < n; i++) { var z = gauss(r); P.push({ z: z, x: -.9 * z + .45 * gauss(r), y: -.9 * z + .45 * gauss(r) }); }
+    var zs = P.map(function (p) { return p.z; }), fx = fit(zs, P.map(function (p) { return p.x; })), fy = fit(zs, P.map(function (p) { return p.y; }));
+    var zmin = Math.min.apply(null, zs), zmax = Math.max.apply(null, zs);
+    P.forEach(function (p) { p.rx = p.x - fx.b * (p.z - fx.mx); p.ry = p.y - fy.b * (p.z - fy.mx); });
+    var rRaw = fit(P.map(function (p) { return p.x; }), P.map(function (p) { return p.y; })).r;
+    var rCtl = fit(P.map(function (p) { return p.rx; }), P.map(function (p) { return p.ry; })).r;
+    if (Math.abs(rCtl) < .005) rCtl = 0;
+    function draw() {
+      var c = setup(cv), ctx = c.ctx, f = plane(c, [-3, 3], [-3, 3]);
+      axes(c, f, 'storks →', 'birth rate →');
+      var xs = [], ys = [];
+      P.forEach(function (p) {
+        var x = p.x + (p.rx - p.x) * k, y = p.y + (p.ry - p.y) * k; xs.push(x); ys.push(y);
+        var zc = hexMix('#0a9396', '#f4a261', (zmax - p.z) / (zmax - zmin));
+        ctx.fillStyle = k > 0 ? zc : colors.mint; ctx.globalAlpha = .85;
+        dot(ctx, f.x(x), f.y(y), 4);
+      });
+      ctx.globalAlpha = 1;
+      var ft = fit(xs, ys);
+      ctx.strokeStyle = colors.orange; ctx.lineWidth = 2.5; seg2(ctx, f, -3, ft.a - 3 * ft.b, 3, ft.a + 3 * ft.b);
+      $('#st-leg').style.opacity = k > 0 ? 1 : .35;
+    }
+    function set(m, user) {
+      mode = m; markSeg('storks', 'z', m);
+      var ctl = m === 'ctrl', rv = ctl ? rCtl : rRaw, el = $('#st-r');
+      countTo(el, rv, 2, 1000);
+      $('#st-rb').style.width = Math.abs(rv) * 100 + '%';
+      $('#st-what').textContent = ctl
+        ? 'Each region compared only with regions at the same level of development. The tilt disappears: storks tell you nothing more about births.'
+        : 'Raw counts across all regions. More storks go with more births, a strong correlation.';
+      stop(); var from = k, to = ctl ? 1 : 0;
+      stop = tween(user === undefined ? 0 : 1100, function (e) { k = from + (to - from) * e; draw(); });
+    }
+    onSeg('storks', 'z', set);
+    redraws.push(draw);
+    set('raw');
+    onReveal.storks = function () { set('raw'); setTimeout(function () { if (mode === 'raw') set('ctrl', true); }, reduce ? 0 : 2200); };
+  })();
+
+  /* ---------- 07 three graphs ---------- */
+  (function dags() {
+    var rho = .7, s = Math.sqrt(1 - rho * rho), n = 170, cur = [], model = 'xy', doOn = false, stop = function () {}, timers = [];
+    function gen(m, seed) {
+      var r = rng(seed), out = [];
+      for (var i = 0; i < n; i++) {
+        var x, y, dy;
+        if (m === 'xy') { x = gauss(r); var e = gauss(r); y = rho * x + s * e; dy = rho * 2 + s * e; }
+        else if (m === 'yx') { y = gauss(r); x = rho * y + s * gauss(r); dy = y; }
+        else { var z = gauss(r); x = Math.sqrt(rho) * z + Math.sqrt(1 - rho) * gauss(r); y = Math.sqrt(rho) * z + Math.sqrt(1 - rho) * gauss(r); dy = y; }
+        out.push({ x: x, y: y, dy: dy });
+      }
+      return out;
+    }
+    var D = { xy: gen('xy', 41), yx: gen('yx', 42), z: gen('z', 43) };
+    var R = {}; Object.keys(D).forEach(function (k) { R[k] = fit(D[k].map(function (p) { return p.x; }), D[k].map(function (p) { return p.y; })).r; });
+    function target() { return D[model].map(function (p) { return doOn ? { x: 2, y: p.dy } : { x: p.x, y: p.y }; }); }
+    cur = target();
+    var POS = { X: [70, 160], Y: [250, 160], Z: [160, 50] };
+    function edge(a, b, cut) {
+      var A = POS[a], B = POS[b], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      return '<line class="edge' + (cut ? ' cut' : '') + '" x1="' + (A[0] + ux * 28) + '" y1="' + (A[1] + uy * 28) + '" x2="' + (B[0] - ux * 28) + '" y2="' + (B[1] - uy * 28) + '" marker-end="url(#ah-dg)"/>';
+    }
+    function node(k, cls) { return '<g class="node ' + (cls || '') + '"><circle cx="' + POS[k][0] + '" cy="' + POS[k][1] + '" r="24"/><text x="' + POS[k][0] + '" y="' + POS[k][1] + '">' + k + '</text></g>'; }
+    function svg() {
+      var h = '<defs><marker id="ah-dg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+      if (model === 'xy') h += edge('X', 'Y', false);
+      if (model === 'yx') h += edge('Y', 'X', doOn);
+      if (model === 'z') h += edge('Z', 'X', doOn) + edge('Z', 'Y', false) + node('Z');
+      h += node('X', doOn ? 'set' : '') + node('Y');
+      h += '<text class="lbl" x="70" y="200">storks</text><text class="lbl" x="250" y="200">births</text>';
+      if (model === 'z') h += '<text class="lbl" x="160" y="14">development</text>';
+      if (doOn) h += '<text class="lbl lbl--set" x="70" y="118">do(X = 2)</text>';
+      $('#dag-svg').innerHTML = h;
+    }
+    function draw() {
+      var c = setup($('#dag-cv')), ctx = c.ctx, f = plane(c, [-3.2, 3.2], [-3.2, 3.2]);
+      axes(c, f, 'X · storks', 'Y · births');
+      ctx.fillStyle = doOn ? colors.orange : colors.mint; ctx.globalAlpha = .75;
+      cur.forEach(function (p) { dot(ctx, f.x(p.x), f.y(p.y), 3); });
+      ctx.globalAlpha = 1;
+    }
+    function go(dur) {
+      var from = cur.map(function (p) { return { x: p.x, y: p.y }; }), to = target();
+      stop(); stop = tween(dur, function (e) { cur = from.map(function (p, i) { return { x: p.x + (to[i].x - p.x) * e, y: p.y + (to[i].y - p.y) * e }; }); draw(); });
+      svg();
+      $('#dag-r').textContent = R[model].toFixed(2);
+      if (doOn) { var m = avg(D[model].map(function (p) { return p.dy; })); $('#dag-y').textContent = fmt(m); $('#dag-ys').textContent = m > .7 ? 'Y follows X: the arrow X → Y is real' : 'Y does not move: X has no effect on Y'; }
+      else { $('#dag-y').textContent = '–'; $('#dag-ys').textContent = 'press the button to intervene'; }
+      $('#dag-do').textContent = doOn ? 'Back to observing' : 'Run the experiment: do(X = 2)';
+    }
+    function setModel(m, user) { if (user) { timers.forEach(clearTimeout); timers = []; } model = m; markSeg('dags', 'g', m); go(900); }
+    onSeg('dags', 'g', setModel);
+    $('#dag-do').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; doOn = !doOn; go(1000); });
+    redraws.push(draw);
+    go(0);
+    onReveal.dags = function () { if (reduce) return; ['yx', 'z', 'xy'].forEach(function (m, i) { timers.push(setTimeout(function () { setModel(m); }, 1700 * (i + 1))); }); };
+  })();
+
+  /* ---------- 08 independent mechanisms ---------- */
+  (function icm() {
+    var cv = $('#icm-cv'), sl = $('#icm-m'), r = rng(31), n = 220, E1 = [], E2 = [], stop = function () {};
+    for (var i = 0; i < n; i++) { E1.push(gauss(r)); E2.push(gauss(r)); }
+    function sample(m) { var xs = E1.map(function (e) { return m + e; }); return { xs: xs, ys: xs.map(function (x, i) { return .8 * x + .6 * E2[i]; }) }; }
+    var s0 = sample(0), c0 = fit(s0.xs, s0.ys), a0 = fit(s0.ys, s0.xs);
+    function mark(id, changed) { var el = $('#' + id); el.classList.toggle('changed', changed); $('b', el).textContent = changed ? 'changed: re-learn' : 'unchanged: reuse'; }
+    function draw() {
+      var m = +sl.value, sm = sample(m), cf = fit(sm.xs, sm.ys), af = fit(sm.ys, sm.xs);
+      var c = setup(cv), ctx = c.ctx, f = plane(c, [-4.5, 4.5], [-4.5, 4.5]);
+      axes(c, f, 'cause →', 'effect →');
+      ctx.fillStyle = colors.muted; ctx.globalAlpha = .45;
+      sm.xs.forEach(function (x, i) { dot(ctx, f.x(x), f.y(sm.ys[i]), 2.4); });
+      ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = colors.mint; seg2(ctx, f, -4.5, c0.a - 4.5 * c0.b, 4.5, c0.a + 4.5 * c0.b);
+      ctx.strokeStyle = colors.gold; seg2(ctx, f, a0.a - 4.5 * a0.b, -4.5, a0.a + 4.5 * a0.b, 4.5);
+      ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 3;
+      ctx.strokeStyle = colors.mint; seg2(ctx, f, -4.5, cf.a - 4.5 * cf.b, 4.5, cf.a + 4.5 * cf.b);
+      ctx.strokeStyle = colors.gold; seg2(ctx, f, af.a - 4.5 * af.b, -4.5, af.a + 4.5 * af.b, 4.5);
+      var tol = .12;
+      var pc = Math.abs(cf.mx - c0.mx) > tol, pec = Math.abs(cf.a - c0.a) > tol || Math.abs(cf.b - c0.b) > .05;
+      var pe = Math.abs(cf.my - c0.my) > tol, pce = Math.abs(af.a - a0.a) > tol || Math.abs(af.b - a0.b) > .05;
+      mark('m-c1', pc); mark('m-c2', pec); mark('m-a1', pe); mark('m-a2', pce);
+      $('#m-n1').textContent = (pc + pec) + ' of 2'; $('#m-n2').textContent = (pe + pce) + ' of 2';
+      $('#m-n1').className = 'mods__n ' + (pc + pec > 1 ? 'bad' : 'ok'); $('#m-n2').className = 'mods__n ' + (pe + pce > 1 ? 'bad' : 'ok');
+      $('#icm-ml').textContent = fmt(m);
+    }
+    sl.addEventListener('input', function () { stop(); draw(); });
+    function play() { stop(); sl.value = 0; draw(); setTimeout(function () { stop = tween(2000, function (e) { sl.value = (1.2 * e).toFixed(2); draw(); }); }, reduce ? 0 : 700); }
+    $('#icm-replay').addEventListener('click', play);
+    redraws.push(draw); draw();
+    onReveal.icm = play;
+  })();
+
+  /* ---------- 09 disentanglement ---------- */
+  (function dis() {
+    var SC = {
+      pat: { a: 'Age', b: 'Sex', av: function (v) { return Math.round(45 + v * 35) + ' yrs'; }, bv: function (v) { return v < 0 ? 'female' : 'male'; } },
+      eco: { a: 'Tax policy', b: 'Market conditions' },
+      hosp: { a: 'Hospital staffing', b: 'Socioeconomic status' }
+    };
+    var sc = 'pat', mode = 'dis', k1 = $('#dis-1'), k2 = $('#dis-2'), stop = function () {}, last = [0, 0];
+    function bar(el, v) { el.style.left = (v >= 0 ? 50 : 50 + v * 50) + '%'; el.style.width = Math.abs(v) * 50 + '%'; }
+    function update() {
+      var l1 = +k1.value / 100, l2 = +k2.value / 100, A, B, S = SC[sc];
+      if (mode === 'dis') { A = l1; B = l2; } else { A = .77 * l1 + .64 * l2; B = -.64 * l1 + .77 * l2; }
+      A = Math.max(-1, Math.min(1, A)); B = Math.max(-1, Math.min(1, B));
+      bar($('#dis-a'), A); bar($('#dis-b'), B);
+      $('#dis-al').textContent = S.a; $('#dis-bl').textContent = S.b;
+      $('#dis-av').textContent = S.av ? S.av(A) : fmt(A); $('#dis-bv').textContent = S.bv ? S.bv(B) : fmt(B);
+      $('#bip-a').classList.toggle('moved', Math.abs(A - last[0]) > .001); $('#bip-b').classList.toggle('moved', Math.abs(B - last[1]) > .001);
+      last = [A, B];
+      $('#dis-1l').textContent = k1.value; $('#dis-2l').textContent = k2.value;
+      $('#dis-msg').innerHTML = mode === 'dis'
+        ? '<span class="ok">Knob 1 changes only ' + S.a.toLowerCase() + '. Knob 2 changes only ' + S.b.toLowerCase() + '.</span> You can intervene on one factor and hold the other fixed.'
+        : '<span class="bad">Each knob moves both ' + S.a.toLowerCase() + ' and ' + S.b.toLowerCase() + '.</span> No single knob changes one factor alone, so their effects get confused.';
+    }
+    [k1, k2].forEach(function (k) { k.addEventListener('input', function () { stop(); update(); }); });
+    onSeg('dis', 's', function (v) { sc = v; markSeg('dis', 's', v); update(); });
+    onSeg('dis', 'd', function (v) { mode = v; markSeg('dis', 'd', v); update(); });
+    update();
+    onReveal.dis = function () {
+      stop = tween(1400, function (e) { k1.value = Math.round(70 * e); update(); }, function () {
+        if (reduce) return;
+        setTimeout(function () { mode = 'ent'; markSeg('dis', 'd', 'ent'); update(); }, 1200);
+      });
+    };
+  })();
+
+  // reduced motion / no observer: make sure every visual is in its final state
+  if (reduce || !('IntersectionObserver' in window)) Object.keys(onReveal).forEach(function (k) { onReveal[k](); });
+})();
+</script>
+</body>
+</html>

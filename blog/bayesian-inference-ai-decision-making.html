@@ -1,0 +1,1607 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How Bayesian Inference Can Improve AI Decision Making - Berardino Barile</title>
+<meta name="description" content="Priors, likelihoods, posteriors and expected utility: how Bayesian inference lets AI systems measure what they do not know and decide with risk in mind." />
+<meta name="theme-color" content="#060d11" />
+<link rel="canonical" href="https://berardinobarile.it/blog/bayesian-inference-ai-decision-making.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Berardino Barile" />
+<meta property="og:title" content="How Bayesian Inference Can Improve AI Decision Making" />
+<meta property="og:description" content="Priors, likelihoods, posteriors and expected utility: how Bayesian inference lets AI systems measure what they do not know and decide with risk in mind." />
+<meta property="og:url" content="https://berardinobarile.it/blog/bayesian-inference-ai-decision-making.html" />
+<meta property="og:image" content="https://berardinobarile.it/assets/profile.jpg" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="/assets/logo-280.png" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('bnormal-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<style>
+/* ---------- tokens (same as berardinobarile.it) ---------- */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --grad: linear-gradient(120deg, #0a9396 0%, #e9d8a6 55%, #f4a261 100%);
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060d11; --bg-2: #0a161b;
+  --surface: rgba(14, 32, 39, 0.62); --surface-solid: #0e2027; --surface-hover: rgba(18, 42, 51, 0.78);
+  --border: rgba(148, 210, 189, 0.12); --border-strong: rgba(148, 210, 189, 0.24);
+  --text: #e7f0f1; --muted: #9db3b8;
+  --teal-bright: #0a9396; --mint: #94d2bd; --gold: #e9d8a6; --orange: #f4a261; --red: #ff8a80;
+  --link: #94d2bd;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 42px -10px rgba(10, 147, 150, 0.6);
+  --header-bg: rgba(6, 13, 17, 0.72);
+  --chip-bg: rgba(148, 210, 189, 0.08); --chip-border: rgba(148, 210, 189, 0.2);
+  --net-node: #94d2bd; --net-line: rgba(148, 210, 189, 0.22); --net-pulse: #f4a261;
+  --hero-glow: rgba(0, 95, 115, 0.55);
+  --aurora-1: #0a9396; --aurora-2: #e9d8a6; --aurora-3: #005f73;
+  --track: rgba(148, 210, 189, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8ef; --bg-2: #f3eedf;
+  --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(255, 255, 255, 0.96);
+  --border: rgba(0, 95, 115, 0.14); --border-strong: rgba(0, 95, 115, 0.28);
+  --text: #0b2a33; --muted: #4a6670;
+  --teal-bright: #0a7f8c; --mint: #2a8f80; --gold: #8a6d1a; --orange: #b85c1c; --red: #c0392b;
+  --link: #005f73;
+  --shadow: 0 10px 30px -14px rgba(0, 60, 70, 0.25);
+  --shadow-hover: 0 24px 50px -18px rgba(0, 60, 70, 0.35), 0 0 36px -12px rgba(10, 127, 140, 0.45);
+  --header-bg: rgba(251, 248, 239, 0.78);
+  --chip-bg: rgba(0, 95, 115, 0.06); --chip-border: rgba(0, 95, 115, 0.18);
+  --net-node: #005f73; --net-line: rgba(0, 95, 115, 0.2); --net-pulse: #e07a2f;
+  --hero-glow: rgba(10, 147, 150, 0.22);
+  --aurora-1: #0a9396; --aurora-2: #f4a261; --aurora-3: #94d2bd;
+  --track: rgba(0, 95, 115, 0.08);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+       background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .4s ease, color .4s ease; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+p { margin: 0 0 1.1em; }
+a { color: var(--link); text-decoration: none; transition: color .25s ease; }
+a:hover { color: var(--orange); }
+canvas, svg, img { display: block; max-width: 100%; }
+strong { color: var(--text); }
+.hl { color: var(--orange); font-weight: 700; }
+.hl--alt { color: var(--mint); font-weight: 700; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-theme='light'] .grad { background: linear-gradient(120deg, #005f73 0%, #0a7f8c 45%, #c0661f 100%); -webkit-background-clip: text; background-clip: text; }
+.mono { font-family: var(--font-mono); }
+.container { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.prose { width: min(100% - 2.5rem, 760px); margin-inline: auto; }
+.wide { width: min(100% - 2.5rem, 980px); margin-inline: auto; }
+::selection { background: rgba(244, 162, 97, .35); }
+
+/* ---------- scroll progress, header, back to top ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; background: var(--grad);
+  transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px rgba(244, 162, 97, .55); pointer-events: none; }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h); border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .4s ease; }
+.site-header.is-scrolled { background: var(--header-bg); border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.site-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; }
+.brand:hover { color: var(--text); }
+.brand img { width: 36px; transition: transform .6s var(--ease-out); }
+.brand:hover img { transform: rotate(-12deg) scale(1.08); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
+.site-nav a { position: relative; display: block; padding: .5rem .8rem; color: var(--muted); font-size: .93rem; font-weight: 500; }
+.site-nav a::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .28rem; height: 2px; border-radius: 2px;
+  background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--text); }
+.site-nav a:hover::after, .site-nav a.is-active::after { transform: scaleX(1); }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--chip-bg); color: var(--text); cursor: pointer; transition: transform .3s var(--ease-out), border-color .3s ease; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.icon-btn svg { width: 18px; height: 18px; }
+:root[data-theme='dark'] .i-moon, :root[data-theme='light'] .i-sun { display: none; }
+.i-sun { color: #f4a261; } .i-moon { color: #005f73; }
+@media (max-width: 720px) { .site-nav { display: none; } .site-header__actions { margin-left: auto; } }
+.back-to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 90; display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(24px) scale(.85);
+  transition: opacity .35s ease, visibility .35s ease, transform .45s var(--ease-out), border-color .35s ease; }
+.back-to-top::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(#f4a261 calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 92vh; min-height: 92svh; display: grid; align-content: center; text-align: center;
+  padding: calc(var(--header-h) + 3rem) 0 5rem; overflow: hidden; isolation: isolate; }
+.hero__net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.4s ease; }
+.hero__net.is-ready { opacity: 1; }
+.hero__glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 72% 42%, var(--hero-glow), transparent 70%),
+              radial-gradient(40% 40% at 15% 85%, rgba(244, 162, 97, .09), transparent 70%),
+              radial-gradient(35% 35% at 20% 15%, rgba(10, 147, 150, .12), transparent 70%); }
+.hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero__badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 auto 1.6rem; padding: .4rem .95rem; border-radius: var(--radius-pill);
+  background: var(--chip-bg); border: 1px solid var(--chip-border); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #94d2bd; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #94d2bd; animation: live-ping 2s ease-out infinite; }
+.hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); letter-spacing: -.035em; max-width: 15ch; margin: 0 auto .9rem; }
+.hero__sub { max-width: 40rem; margin: 0 auto 2.2rem; color: var(--gold); font-weight: 600; font-size: clamp(1.05rem, .6vw + .9rem, 1.3rem); }
+.hero__formula { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; font-family: var(--font-head);
+  font-size: clamp(1rem, 1.2vw + .6rem, 1.35rem); padding: 1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.term { padding: .25rem .7rem; border-radius: var(--radius-pill); border: 1px solid var(--chip-border); background: var(--chip-bg); }
+.term--a { color: var(--mint); } .term--b { color: var(--gold); } .term--c { color: var(--orange); }
+.op { color: var(--muted); }
+.scroll-hint { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px; border: 2px solid var(--border-strong); }
+.scroll-hint::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--orange); animation: wheel 1.8s ease-in-out infinite; }
+[data-hero-in] { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+.hero-in [data-hero-in] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); isolation: isolate; }
+.section--alt { background: var(--bg-2); }
+.section--alt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, rgba(244, 162, 97, .35) 50%, var(--border-strong) 80%, transparent); }
+.aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora__blob { position: absolute; width: clamp(280px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .18;
+  animation: aurora-drift 22s ease-in-out infinite alternate; }
+.aurora__blob--1 { top: 5%; left: -10%; background: var(--aurora-1); }
+.aurora__blob--2 { bottom: 0; right: -8%; background: var(--aurora-2); opacity: .12; animation-duration: 26s; animation-delay: -6s; }
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-family: var(--font-mono); font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--mint); }
+.eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: var(--grad); }
+.section-title { font-size: clamp(2rem, 3.2vw + .5rem, 3.2rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 1.4rem; }
+.lead { font-size: 1.18rem; color: var(--muted); }
+.prose p { color: var(--text); }
+.prose p.muted, .muted { color: var(--muted); }
+
+/* split words */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--ease-out); }
+.is-in .w > span, .is-in.w > span { transform: none; }
+
+/* reveal */
+[data-reveal] { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- cards ---------- */
+.card { position: relative; padding: clamp(1.4rem, 2.5vw, 2rem); border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); isolation: isolate;
+  transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease, background-color .35s ease; }
+.card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1; }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 210, 189, .14), transparent 45%); }
+@media (hover: hover) {
+  .card--lift:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: transparent; background-color: var(--surface-hover); }
+  .card:hover::before, .card:hover::after { opacity: 1; }
+}
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.job__num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); letter-spacing: .14em; }
+.job h3 { font-size: 1.35rem; margin: .5rem 0 .6rem; }
+.job p { color: var(--muted); font-size: .98rem; margin-bottom: 1rem; }
+.job__icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .9rem;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.job__icon svg { width: 26px; height: 26px; }
+.chip { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.viz { margin: 2.2rem auto; }
+.viz__head { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.viz__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+.viz__cap { font-size: .9rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* buttons / toggles */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.05rem; border-radius: var(--radius-pill); font: 600 .88rem var(--font-body);
+  border: 1px solid var(--border-strong); background: var(--chip-bg); color: var(--text); cursor: pointer;
+  transition: transform .3s var(--ease-out), border-color .3s ease, background .3s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.btn--primary { background: linear-gradient(120deg, #0a9396 0%, #94d2bd 45%, #e9d8a6 75%, #f4a261 100%); color: #04222a; border-color: transparent; }
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 .85rem var(--font-body); padding: .45rem .95rem; border-radius: var(--radius-pill); cursor: pointer; transition: background .3s, color .3s; }
+.seg button.on { background: var(--grad); color: #04222a; }
+
+/* quantization */
+.qgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; font-family: var(--font-mono); font-size: .92rem; }
+.qgrid span { text-align: center; padding: .55rem .2rem; border-radius: 10px; background: var(--track); border: 1px solid var(--border); transition: color .5s, background .5s; }
+.q4 .qgrid span { color: var(--orange); background: rgba(244, 162, 97, .08); }
+.sizebar { position: relative; margin-top: 1.6rem; height: 46px; border-radius: 14px; background: var(--track); }
+.sizebar__fill { position: absolute; inset: 0 auto 0 0; border-radius: 14px; background: var(--grad); width: 95%; transition: width 1.4s var(--ease-out);
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 700 1rem var(--font-head); color: #04222a; }
+.sizebar__budget { position: absolute; top: -10px; bottom: -10px; left: 60%; width: 2px; background: var(--text); opacity: .7; }
+.sizebar__budget span { position: absolute; top: -1.6rem; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 .78rem var(--font-mono); color: var(--muted); }
+.verdict { margin-top: 1rem; font-weight: 700; font-family: var(--font-head); }
+.ok { color: var(--mint); } .bad { color: var(--red); }
+
+/* race bars */
+.race { display: grid; gap: 1.1rem; }
+.race__row { display: grid; grid-template-columns: 140px 1fr 74px; gap: 1rem; align-items: center; }
+.race__label { font-weight: 600; }
+.race__label small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.race__track { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.race__fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--grad); }
+.race__fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(244, 162, 97, .8); }
+.race__time { font-family: var(--font-mono); text-align: right; font-size: .95rem; }
+.race__done { color: var(--mint); }
+@media (max-width: 560px) { .race__row { grid-template-columns: 96px 1fr 64px; gap: .6rem; } }
+
+/* playground */
+.play { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
+@media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.field select { width: 100%; padding: .7rem .85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text); font: 500 .95rem var(--font-body); }
+.switch { display: flex; align-items: center; gap: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; user-select: none; }
+.switch input { display: none; }
+.switch i { position: relative; width: 44px; height: 24px; border-radius: 99px; background: var(--track); border: 1px solid var(--border-strong); transition: background .3s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .3s var(--ease-out), background .3s; }
+.switch input:checked + i { background: rgba(244, 162, 97, .25); }
+.switch input:checked + i::after { transform: translateX(20px); background: var(--orange); }
+.speed { margin-top: 1.4rem; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.speed__num { font: 700 2.8rem/1 var(--font-head); }
+.speed__unit { color: var(--muted); font-size: .9rem; }
+.speed__math { margin-top: .6rem; font: .82rem var(--font-mono); color: var(--muted); }
+.speed__tag { display: inline-block; margin-top: .6rem; }
+.pipe { width: 100%; height: 130px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.screen { margin-top: 1rem; height: 220px; overflow: hidden; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2);
+  border: 1px solid var(--border); font-size: .98rem; line-height: 1.7; position: relative; }
+.screen__bar { display: flex; gap: 6px; margin-bottom: .7rem; }
+.screen__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.screen__bar i:nth-child(1) { background: #ff6b6b; } .screen__bar i:nth-child(2) { background: #f2b84b; } .screen__bar i:nth-child(3) { background: #5fd38d; }
+.screen .guess { color: var(--orange); transition: color 1.2s ease; }
+.screen .guess.settled { color: inherit; }
+.caret { display: inline-block; width: 2px; height: 1.05em; vertical-align: -.15em; background: var(--orange); animation: caret-blink 1s steps(1) infinite; }
+.screen__nofit { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 1.5rem; font-family: var(--font-head); font-size: 1.15rem; color: var(--red); background: var(--bg-2); }
+.screen.nofit .screen__nofit { display: grid; }
+.stat { font: .85rem var(--font-mono); color: var(--muted); margin-top: .6rem; }
+
+/* cache turns */
+.turns { display: grid; gap: .8rem; }
+.turn { display: grid; grid-template-columns: 70px 1fr 70px; gap: 1rem; align-items: center; font-size: .92rem; }
+.turn__track { height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.turn__fill { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width 1.2s var(--ease-out); }
+.turn__t { font-family: var(--font-mono); text-align: right; }
+
+/* experts */
+.experts { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.experts i { aspect-ratio: 1; border-radius: 5px; background: var(--track); border: 1px solid var(--border); transition: background .25s, box-shadow .25s, transform .25s; }
+.experts i.on { background: var(--orange); box-shadow: 0 0 12px rgba(244, 162, 97, .7); transform: scale(1.08); }
+.experts__meter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; font: .9rem var(--font-mono); color: var(--muted); }
+.experts__meter b { color: var(--text); }
+
+/* compare bars */
+.cmp { display: grid; gap: 1.6rem; }
+.cmp__q { font-weight: 600; margin-bottom: .55rem; }
+.cmp__q small { color: var(--muted); font-weight: 500; }
+.cmp__bar { display: grid; grid-template-columns: 150px 1fr; gap: .8rem; align-items: center; margin: .35rem 0; font-size: .88rem; }
+.cmp__track { height: 26px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.cmp__fill { height: 100%; width: 0; border-radius: 8px; display: flex; align-items: center; padding-left: 10px; white-space: nowrap;
+  font: 700 .8rem var(--font-mono); color: #04222a; transition: width 1.4s var(--ease-out); }
+.cmp__fill--mac { background: linear-gradient(90deg, #0a9396, #94d2bd); }
+.cmp__fill--nv { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.win::after { content: ' ✓'; }
+@media (max-width: 560px) { .cmp__bar { grid-template-columns: 96px 1fr; } }
+
+/* napkin table */
+.ntable { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ntable th, .ntable td { padding: .75rem .6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.ntable th { font: 600 .75rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ntable td.n { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+.ntable tr { transition: background .3s; }
+.ntable tbody tr:hover { background: var(--chip-bg); }
+
+/* questions + picks */
+.qcard { display: flex; gap: 1.1rem; align-items: flex-start; }
+.qcard__n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #04222a; font: 700 1.2rem var(--font-head); }
+.pick__tier { font: 600 .75rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.pick h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
+.pick p { color: var(--muted); font-size: .97rem; margin: 0; }
+
+.callout { position: relative; margin: 2rem 0; padding: 1.4rem 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.callout::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--grad); }
+.callout p:last-child { margin: 0; }
+.bigformula { text-align: center; font-family: var(--font-head); font-size: clamp(1.1rem, 1.6vw + .6rem, 1.6rem); line-height: 1.6; }
+
+/* footer */
+.site-footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--border); }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.site-footer__inner > div { display: flex; align-items: center; gap: .8rem; }
+.site-footer img { width: 32px; }
+
+@keyframes aurora-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-4vw,8vh,0) scale(.92); } }
+@keyframes live-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal], [data-hero-in], .w > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+html:not(.js) [data-reveal], html:not(.js) [data-hero-in], html:not(.js) .w > span { opacity: 1; transform: none; filter: none; }
+
+/* ---------- demos for this post ---------- */
+.ctrl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem 1.4rem; margin-top: 1.3rem; }
+.rng label { display: flex; justify-content: space-between; gap: .5rem; font: 600 .74rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.rng label b { color: var(--text); letter-spacing: 0; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--track); outline: none; margin: .4rem 0; }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--orange); border: 2px solid var(--surface-solid); box-shadow: 0 0 10px rgba(244, 162, 97, .6); cursor: pointer; }
+input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--orange); border: 2px solid var(--surface-solid); box-shadow: 0 0 10px rgba(244, 162, 97, .6); cursor: pointer; }
+input[type='range']:focus-visible { box-shadow: 0 0 0 3px rgba(244, 162, 97, .35); }
+.plot { width: 100%; height: 260px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); touch-action: manipulation; }
+.plot--tall { height: 320px; }
+.plot--short { height: 170px; }
+.plot--grid { height: auto; aspect-ratio: 8 / 5; }
+.plot--tiles { height: auto; aspect-ratio: 2 / 1; }
+.plot--click { cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .85rem; color: var(--muted); margin-top: .75rem; }
+.legend i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: .45rem; }
+.readout { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.readout .chip { font-weight: 500; color: var(--muted); }
+.readout .chip b { color: var(--text); font-family: var(--font-mono); font-weight: 700; }
+.btns { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.big { font: 700 2.6rem/1 var(--font-head); }
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+@media (max-width: 700px) { .split2 { grid-template-columns: 1fr; } }
+.panel { padding: 1.1rem 1.2rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.panel__t { font: 600 .74rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; }
+.pbar { display: grid; grid-template-columns: 84px 1fr; gap: .7rem; align-items: center; margin: .5rem 0; font-size: .9rem; }
+.pbar__track { height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.pbar__fill { height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width .9s var(--ease-out); }
+.pbar__fill--warm { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.answer { font: 700 2rem/1.1 var(--font-head); margin: .3rem 0 .4rem; }
+.input-tag { font-family: var(--font-mono); font-size: .9rem; color: var(--gold); margin-bottom: 1rem; min-height: 1.4em; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; margin-top: .9rem; }
+.meter i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(90deg, #94d2bd, #e9d8a6, #ff8a80); transition: width .9s var(--ease-out); }
+.status { margin-top: .9rem; font-family: var(--font-head); font-weight: 700; min-height: 1.5em; }
+.warn { color: var(--gold); }
+.coins { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; margin-top: .9rem; }
+.coins span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 .66rem var(--font-mono); color: #04222a; animation: coin-in .45s var(--ease-out); }
+.coins .h { background: #f4a261; } .coins .t { background: #94d2bd; }
+@keyframes coin-in { from { transform: scale(0) rotateY(180deg); } to { transform: none; } }
+.math { font-family: var(--font-head); }
+.math sub { font-size: .65em; }
+.def { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin-top: 1.2rem; font-size: .92rem; color: var(--muted); }
+.def b { display: block; font-family: var(--font-head); font-size: 1.05rem; }
+.refs { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.refs li { padding: .9rem 1.1rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); font-size: .95rem; color: var(--muted); }
+.refs li strong { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+<header id="site-header" class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Berardino Barile, home">
+      <img src="/assets/logo-280.png" alt="Logo" width="36" height="35" />
+      <span>Berardino Barile</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/blog.html" class="is-active">Blog</a></li>
+        <li><a href="/presentation.html">Presentation</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero__badge" data-hero-in><span class="live-dot"></span>Blog · Bayesian AI</div>
+    <h1 data-hero-in>How Bayesian inference can improve <span class="grad">AI decision making</span></h1>
+    <p class="hero__sub" data-hero-in>Real data is noisy, incomplete and always shifting. Bayesian inference turns learning into belief updating, so a system knows what it does not know and decides with the risk in view.</p>
+    <div class="hero__formula" data-hero-in>
+      <span class="term term--c">posterior</span><span class="op">∝</span>
+      <span class="term term--b">likelihood</span><span class="op">×</span>
+      <span class="term term--a">prior</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ================= 01 UNCERTAINTY ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>01 / Why AI needs probabilities</p>
+    <h2 class="section-title" data-split>A world that never gives a clean answer</h2>
+    <p class="lead" data-reveal>AI systems work in a world of uncertainty. Real data is <strong>incomplete, ambiguous, noisy</strong>, and it shifts over time.</p>
+    <p data-reveal>A deterministic program always follows fixed rules. A learning system is different: data, model assumptions and randomness during training and inference all shape it. Even when we treat a deployed model as deterministic, the process behind it is not, because it reflects uncertain information and partial observation.</p>
+    <p data-reveal>Many failures of deployed AI have little to do with average accuracy. They come from <strong>behaviour under uncertainty</strong>. A model can score well on a benchmark and still be dangerously overconfident on rare cases, distribution shift, missing context or noisy sensors. The deterministic mindset breeds a brittle habit: produce one prediction, then act as if it were true.</p>
+    <p data-reveal>Probabilistic reasoning makes uncertainty a <strong>first-class object</strong>. The system can say “I am unsure”, “these alternatives are plausible”, “the evidence is weak” or “this input looks out of scope”. That opens the door to safer actions and better escalation policies. Switch the input below and compare the two systems.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="unsure">
+      <div class="viz__head">
+        <div class="viz__title">Same image classifier, two ways to answer</div>
+        <div class="seg" role="group" aria-label="Input"><button class="on" data-u="0">Clear cat</button><button data-u="1">Blurry: cat or fox?</button><button data-u="2">A toaster</button></div>
+      </div>
+      <div class="input-tag" id="u-input"></div>
+      <div class="split2">
+        <div class="panel">
+          <div class="panel__t">Single answer</div>
+          <div class="answer" id="u-point">Cat</div>
+          <div class="muted" style="font-size:.92rem">Always one label. The system acts as if it were true.</div>
+          <div class="status bad" id="u-point-st"></div>
+        </div>
+        <div class="panel">
+          <div class="panel__t">Uncertainty-aware</div>
+          <div id="u-bars"></div>
+          <div class="panel__t" style="margin:1rem 0 0">How unsure it is</div>
+          <div class="meter"><i id="u-meter"></i></div>
+          <div class="status" id="u-st"></div>
+        </div>
+      </div>
+      <p class="viz__cap">A toy illustration: the bars show how belief spreads across the labels the model knows.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>Key idea.</strong> The goal is not only to predict. It is to measure what the system does not know, then make decisions that respect that uncertainty.</p></div>
+  </div>
+</section>
+
+<!-- ================= 02 FORMULA ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>02 / Bayes’ theorem</p>
+    <h2 class="section-title" data-split>Bayesian inference in one formula</h2>
+    <p data-reveal>Bayesian inference treats learning as <strong>belief updating</strong>. Instead of forcing a single answer, it keeps a whole distribution of possibilities, updates it when new evidence arrives, and hands decisions a picture of the risk. The engine is Bayes’ theorem:</p>
+    <div class="callout bigformula" data-reveal>
+      <span class="hl">P(θ | D)</span> = <span style="color:var(--gold)">P(D | θ)</span> × <span class="hl--alt">P(θ)</span> ÷ <span class="muted">P(D)</span>
+      <div class="def">
+        <div><b class="hl--alt">P(θ) · prior</b>what you believed about θ before the data</div>
+        <div><b style="color:var(--gold)">P(D | θ) · likelihood</b>how well each θ explains the data D</div>
+        <div><b class="hl">P(θ | D) · posterior</b>the updated belief</div>
+        <div><b class="muted">P(D)</b>a normalizing constant</div>
+      </div>
+    </div>
+    <p data-reveal>Here <strong>θ</strong> stands for the parameters or hypotheses and <strong>D</strong> for the observed data. In plain words, the posterior combines what you believed before with what the new data suggests, and produces an updated belief. The normalizing term only makes sure the result is a valid probability distribution, one that adds up to 1.</p>
+    <p data-reveal>Take the simplest possible θ: the chance that a coin lands heads. Set a prior, add some flips, and watch the curves multiply. Wherever the prior or the likelihood is near zero, the posterior is near zero too.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="bayes">
+      <div class="viz__head">
+        <div class="viz__title">Prior × likelihood → posterior, for a coin’s chance of heads</div>
+        <button class="btn" id="b-replay" type="button">↻ Replay</button>
+      </div>
+      <canvas class="plot plot--tall" id="bayes-cv" aria-label="Prior, likelihood and posterior curves"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>prior</span><span><i style="background:var(--gold)"></i>likelihood (the flips)</span><span><i style="background:var(--orange)"></i>posterior</span></div>
+      <div class="ctrl">
+        <div class="rng"><label for="b-m">Prior guess <b id="b-m-v"></b></label><input type="range" id="b-m" min="10" max="90" value="50" /></div>
+        <div class="rng"><label for="b-k">Prior strength <b id="b-k-v"></b></label><input type="range" id="b-k" min="0" max="60" value="10" /></div>
+        <div class="rng"><label for="b-h">Heads seen <b id="b-h-v"></b></label><input type="range" id="b-h" min="0" max="40" value="7" /></div>
+        <div class="rng"><label for="b-t">Tails seen <b id="b-t-v"></b></label><input type="range" id="b-t" min="0" max="40" value="3" /></div>
+      </div>
+      <div class="readout" id="b-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 PRIOR LIKELIHOOD POSTERIOR ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>03 / Intuition</p>
+    <h2 class="section-title" data-split>Priors, likelihoods and posteriors</h2>
+    <p data-reveal>These three objects are more than symbols. They map directly to how we want an intelligent system to behave.</p>
+  </div>
+  <div class="wide grid3" style="margin-top:1.4rem">
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">BEFORE</div><h3 class="hl--alt">Prior</h3>
+      <p>What the system believes before it sees new evidence. It can encode domain knowledge, base rates, physical constraints or sensible defaults.</p>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">EVIDENCE</div><h3 style="color:var(--gold)">Likelihood</h3>
+      <p>How compatible the observed evidence is with each hypothesis. It reflects the assumptions about how the data was generated, the observation model.</p>
+    </div>
+    <div class="card card--lift job" data-reveal>
+      <div class="job__num">AFTER</div><h3 class="hl">Posterior</h3>
+      <p>The updated belief after combining prior and evidence. It reflects both what you knew and what you observed.</p>
+    </div>
+  </div>
+  <div class="prose" style="margin-top:2.2rem">
+    <p data-reveal>This is what AI needs. When data is <strong>limited</strong>, priors stabilize learning. When data is <strong>abundant</strong>, the evidence dominates and the prior matters less. When the world changes, the posterior adapts as new evidence comes in.</p>
+    <p data-reveal>Below, two systems watch the same coin. One starts with a flat prior: every bias looks equally likely. The other starts convinced the coin is fair, a belief worth 60 imaginary flips. Early on they disagree. As the flips pile up, both curves move toward the truth and close in on each other.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="flips">
+      <div class="viz__head">
+        <div class="viz__title">Beliefs updating one flip at a time</div>
+        <div class="btns"><button class="btn" id="f-one" type="button">Flip once</button><button class="btn btn--primary" id="f-play" type="button">Pause</button><button class="btn" id="f-reset" type="button">↻ Reset</button></div>
+      </div>
+      <canvas class="plot" id="flips-cv" aria-label="Two posterior curves updating as coin flips arrive"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>flat prior</span><span><i style="background:var(--orange)"></i>“it’s a fair coin” prior</span><span><i style="background:var(--text);height:2px"></i>true chance of heads</span></div>
+      <div class="coins" id="f-coins" aria-hidden="true"></div>
+      <div class="ctrl">
+        <div class="rng"><label for="f-p">True chance of heads <b id="f-p-v"></b></label><input type="range" id="f-p" min="5" max="95" value="75" /></div>
+      </div>
+      <div class="readout" id="f-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 DIAGNOSIS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>04 / Diagnosis under uncertainty</p>
+    <h2 class="section-title" data-split>A positive test is not a diagnosis</h2>
+    <p data-reveal>Picture a disease that is rare and a test that is imperfect. A positive result does not automatically make the disease likely. The <strong>prior</strong> is the base rate, how common the disease is. The <strong>likelihood</strong> captures the test: how often it catches a sick person (<em>sensitivity</em>) and how often it clears a healthy one (<em>specificity</em>). The <strong>posterior</strong> is the probability of disease given the result.</p>
+    <p data-reveal>Keeping the three apart prevents a common failure: treating evidence as definitive without asking how common the condition is. Below, 1,000 people take the test. Move the prevalence and watch what a positive result is worth.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="test">
+      <div class="viz__head">
+        <div class="viz__title">1,000 people, one test</div>
+        <div class="btns">
+          <div class="seg" role="group" aria-label="View"><button class="on" data-v="all">Everyone</button><button data-v="pos">Positives only</button></div>
+          <button class="btn" id="t-replay" type="button">↻ Test again</button>
+        </div>
+      </div>
+      <canvas class="plot plot--grid" id="test-cv" aria-label="Grid of 1,000 people coloured by disease and test result"></canvas>
+      <div class="legend"><span><i style="background:var(--orange)"></i>sick, tests positive</span><span><i style="background:var(--gold)"></i>healthy, tests positive</span><span><i style="background:var(--red)"></i>sick, missed by the test</span><span><i style="background:var(--muted)"></i>healthy, tests negative</span></div>
+      <div class="ctrl">
+        <div class="rng"><label for="t-prev">Prevalence <b id="t-prev-v"></b></label><input type="range" id="t-prev" min="1" max="200" value="10" /></div>
+        <div class="rng"><label for="t-sens">Sensitivity <b id="t-sens-v"></b></label><input type="range" id="t-sens" min="500" max="999" value="990" /></div>
+        <div class="rng"><label for="t-spec">Specificity <b id="t-spec-v"></b></label><input type="range" id="t-spec" min="500" max="999" value="950" /></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-end;margin-top:1.2rem">
+        <div><div class="job__num">CHANCE OF DISEASE AFTER A POSITIVE</div><div class="big grad"><span id="t-post">0</span>%</div></div>
+        <p class="muted" id="t-words" style="margin:0;flex:1;min-width:240px;font-size:.95rem"></p>
+      </div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>With a <span class="hl">1%</span> base rate, a test that catches 99% of cases and clears 95% of healthy people gives a positive result only about a <span class="hl">17%</span> chance of being real. The healthy group is so much larger that its small error rate produces more positives than the disease does.</p>
+    <p data-reveal>The same logic reaches far beyond medicine. In <strong>anomaly detection</strong>, base rates matter. In <strong>fraud detection</strong>, false positives matter. In <strong>safety-critical robotics</strong>, sensor noise matters. Bayesian inference forces the system to keep all of these in the loop.</p>
+  </div>
+</section>
+
+<!-- ================= 05 DISTRIBUTIONS ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>05 / Distributions, not points</p>
+    <h2 class="section-title" data-split>Knowing where you have not looked</h2>
+    <p data-reveal>Bayesian inference improves decisions because it produces <strong>distributions</strong> instead of point estimates. That shift changes how a system behaves in concrete ways:</p>
+  </div>
+  <div class="wide grid3" style="margin-top:1.4rem">
+    <div class="card card--lift job" data-reveal><div class="job__num">01</div><h3>Quantified uncertainty</h3><p>The model expresses confidence and communicates ambiguity. That supports deferral, escalation and safer defaults.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">02</div><h3>Robustness</h3><p>Uncertainty widens when the input is noisy, incomplete or out of distribution, which cuts down brittle, overconfident actions.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">03</div><h3>Learning from little data</h3><p>Priors encode structure and stop a tiny sample from producing extreme conclusions.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">04</div><h3>Sequential updating</h3><p>Beliefs update as evidence arrives, so the system adapts continually instead of waiting for the next retraining.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">05</div><h3>Transparency</h3><p>Every change of belief ties back to evidence and assumptions, which gives a story of why the belief changed.</p></div>
+  </div>
+  <div class="prose" style="margin-top:2.2rem">
+    <p data-reveal>Robustness is the easiest to see. Below, a regression model learns a curve from points that only cover the left half of the range. The single best line keeps the same apparent confidence everywhere. The Bayesian version draws a band of plausible curves, and that band grows as soon as it leaves the data. Click anywhere on the chart to add a point.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="band">
+      <div class="viz__head">
+        <div class="viz__title">Prediction with and without uncertainty</div>
+        <div class="btns">
+          <div class="seg" role="group" aria-label="Model"><button data-b="line">Single best line</button><button class="on" data-b="band">With uncertainty</button></div>
+          <button class="btn" id="band-reset" type="button">↻ Reset</button>
+        </div>
+      </div>
+      <canvas class="plot plot--tall plot--click" id="band-cv" aria-label="Regression line with an uncertainty band; click to add data points"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>observed data</span><span><i style="background:var(--orange)"></i>best guess</span><span><i style="background:rgba(244,162,97,.35);height:10px"></i>95% band of plausible values</span></div>
+      <div class="readout" id="band-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 EXPECTED UTILITY ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>06 / From belief to action</p>
+    <h2 class="section-title" data-split>Decide on the average, not the best guess</h2>
+    <p data-reveal>Bayesian inference connects naturally to <strong>decision theory</strong>. If a system holds uncertainty about the world, it should choose actions by weighing both outcomes and probabilities. The standard framing is expected utility:</p>
+    <div class="callout bigformula" data-reveal>
+      <span class="hl">a*</span> = argmax<sub style="font-size:.6em">a</sub> &nbsp;E<sub style="font-size:.6em">θ ~ P(θ | D)</sub> [ <span class="hl--alt">U(a, θ)</span> ]
+    </div>
+    <p data-reveal><strong>U(a, θ)</strong> is a <strong>utility function</strong>. It encodes what you value, such as safety, cost, accuracy or revenue, and the expectation averages it over the uncertainty in θ. This blocks a common shortcut: acting as if the most likely prediction were certainly true.</p>
+    <p data-reveal>Try it on a robot that must cross a spot where an obstacle might be. Driving on costs nothing if the way is clear and a lot if it is not. Stopping to check always costs one unit of delay. A loss is simply a negative utility, so the best action is the one with the lowest <strong>expected loss</strong>.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="decide">
+      <div class="viz__head">
+        <div class="viz__title">200 trips past the same uncertain spot</div>
+        <button class="btn btn--primary" id="d-run" type="button">▶ Run 200 trips</button>
+      </div>
+      <div class="ctrl" style="margin-top:0;margin-bottom:1.2rem">
+        <div class="rng"><label for="d-p">Belief: chance of obstacle <b id="d-p-v"></b></label><input type="range" id="d-p" min="1" max="60" value="20" /></div>
+        <div class="rng"><label for="d-c">Cost of a crash <b id="d-c-v"></b></label><input type="range" id="d-c" min="2" max="50" value="20" /></div>
+      </div>
+      <div class="split2">
+        <div class="panel">
+          <div class="panel__t">Act on the best guess</div>
+          <div class="muted" id="d-g-rule" style="font-size:.9rem;min-height:2.8em"></div>
+          <canvas class="plot plot--tiles" id="d-g-cv" style="margin-top:.6rem" aria-hidden="true"></canvas>
+          <div class="readout"><span class="chip">total loss <b id="d-g-loss">0</b></span><span class="chip">crashes <b id="d-g-crash">0</b></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel__t">Act on expected loss</div>
+          <div class="muted" id="d-e-rule" style="font-size:.9rem;min-height:2.8em"></div>
+          <canvas class="plot plot--tiles" id="d-e-cv" style="margin-top:.6rem" aria-hidden="true"></canvas>
+          <div class="readout"><span class="chip">total loss <b id="d-e-loss">0</b></span><span class="chip">crashes <b id="d-e-crash">0</b></span></div>
+        </div>
+      </div>
+      <div class="legend"><span><i style="background:var(--mint)"></i>drove on, way clear (loss 0)</span><span><i style="background:var(--red)"></i>drove on, crashed</span><span><i style="background:var(--gold)"></i>stopped to check (loss 1)</span></div>
+      <p class="viz__cap" id="d-cap"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 REAL WORLD ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>07 / Real-world examples</p>
+    <h2 class="section-title" data-split>Robots, clinics and recommendations</h2>
+    <p data-reveal><strong>Robotics and autonomy.</strong> Robots and autonomous systems act with noisy sensors and partial observability. Probabilistic filters, such as <strong>Kalman filters</strong> and <strong>particle filters</strong>, keep a belief distribution over the state (position, velocity, map structure) and update it as each new measurement arrives. When uncertainty is high, the system can slow down, gather more information or pick a safer action.</p>
+    <p data-reveal>The robot below runs a Kalman filter. Between measurements its belief spreads out; each sensor reading pulls it back in. Cut the sensor and watch the belief widen and the robot slow down.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="kalman">
+      <div class="viz__head">
+        <div class="viz__title">Where is the robot? A belief that breathes</div>
+        <div class="seg" role="group" aria-label="Sensor"><button class="on" data-k="on">Sensor on</button><button data-k="off">Sensor blackout</button></div>
+      </div>
+      <canvas class="plot" id="kalman-cv" aria-label="Robot on a track with its position belief"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>true position</span><span><i style="background:var(--gold)"></i>sensor reading</span><span><i style="background:var(--orange)"></i>belief about position</span></div>
+      <div class="ctrl">
+        <div class="rng"><label for="k-noise">Sensor noise <b id="k-noise-v"></b></label><input type="range" id="k-noise" min="1" max="12" value="4" /></div>
+      </div>
+      <div class="readout" id="k-out"></div>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal><strong>Healthcare decision support.</strong> Clinical decisions often have to combine base rates, imperfect tests and uncertain symptoms, the problem from section 04 at full scale. <strong>Bayesian networks</strong> and other probabilistic models join these pieces into calibrated probabilities. That supports triage policies, risk stratification, and workflows that defer to an expert when uncertainty stays high.</p>
+    <p data-reveal><strong>Recommendations and experimentation.</strong> A recommender faces a trade-off between <strong>exploration</strong> (trying items it knows little about) and <strong>exploitation</strong> (showing what already works). Bayesian approaches represent the uncertainty in user preferences and item quality, which makes exploration more efficient. A classic method, <strong>Thompson sampling</strong>, draws one plausible click rate from each item’s posterior and shows the item with the highest draw. In experiments and causal measurement, Bayesian methods give posterior distributions over treatment effects, so the uncertainty and the decision trade-offs stay explicit.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="bandit">
+      <div class="viz__head">
+        <div class="viz__title">Three items, unknown click rates</div>
+        <div class="btns">
+          <div class="seg" role="group" aria-label="Policy"><button class="on" data-p="ts">Thompson sampling</button><button data-p="greedy">Always the current best</button></div>
+          <button class="btn" id="bd-play" type="button">Pause</button>
+          <button class="btn" id="bd-reset" type="button">↻ Reset</button>
+        </div>
+      </div>
+      <canvas class="plot" id="bandit-cv" aria-label="Posterior curves of three click rates"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>item A</span><span><i style="background:var(--gold)"></i>item B</span><span><i style="background:var(--orange)"></i>item C</span><span>dashed lines: the true rates</span></div>
+      <div id="bd-bars" style="margin-top:1rem"></div>
+      <div class="readout" id="bd-out"></div>
+      <p class="viz__cap">Toy rates: A 35%, B 50%, C 62%. The greedy rule can lock onto whichever item looks good first; Thompson sampling keeps testing items while it is still unsure about them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 APPROXIMATE INFERENCE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>08 / Modern Bayesian methods</p>
+    <h2 class="section-title" data-split>When the exact answer is out of reach</h2>
+    <p data-reveal>For a coin, the posterior has a neat closed form. In complex models, exact Bayesian inference is usually <strong>intractable</strong>: the normalizing constant alone would mean summing over an astronomical number of parameter settings. Real systems rely on approximate inference, and two families dominate.</p>
+  </div>
+  <div class="wide grid2" style="margin-top:1.4rem">
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Sampling</div><h3>MCMC</h3><p>Markov chain Monte Carlo approximates the posterior by generating samples from it. It can be accurate, but it is sometimes heavy on compute.</p></div>
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Optimization</div><h3>Variational inference</h3><p>Finds the closest member of a simple, tractable family of distributions. It scales well and fits naturally with deep learning.</p></div>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="infer">
+      <div class="viz__head">
+        <div class="viz__title">Approximating a posterior with two humps</div>
+        <div class="btns">
+          <div class="seg" role="group" aria-label="Method"><button class="on" data-i="mcmc">MCMC</button><button data-i="vi">Variational</button></div>
+          <button class="btn" id="i-replay" type="button">↻ Replay</button>
+        </div>
+      </div>
+      <canvas class="plot plot--tall" id="infer-cv" aria-label="Target posterior and its approximation"></canvas>
+      <div class="legend"><span><i style="background:rgba(148,210,189,.6);height:10px"></i>true posterior</span><span><i style="background:var(--orange)"></i>approximation</span></div>
+      <div class="readout" id="i-out"></div>
+      <p class="viz__cap" id="i-cap"></p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal><strong>Probabilistic programming</strong> systems build on both ideas. Engineers and researchers describe the model, and the system returns uncertainty-aware inference without anyone writing a custom sampler. Stan, PyMC and TensorFlow Probability are well-known examples.</p>
+  </div>
+</section>
+
+<!-- ================= 09 BAYESIAN DEEP LEARNING ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>09 / Bayesian deep learning</p>
+    <h2 class="section-title" data-split>Teaching a neural network to say “I am not sure”</h2>
+    <p data-reveal>Deep learning often predicts well but reports its uncertainty poorly. <strong>Bayesian deep learning</strong> aims to measure <strong>epistemic uncertainty</strong>, the uncertainty about the model itself, and connect it to decisions. Approaches include Bayesian neural networks, approximate Bayesian inference over the weights, and practical shortcuts such as dropout-based methods.</p>
+    <p data-reveal>It matters for <strong>selective prediction</strong>, out-of-distribution detection, safety-critical applications, and any system where a wrong confident answer does more harm than a cautious one. When the uncertainty estimates mean something, the system can say it is not sure, ask for supervision, request more data or pick a conservative action. Slide the threshold to hand the most uncertain cases to a human.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="defer">
+      <div class="viz__head">
+        <div class="viz__title">200 cases, sorted from most to least certain</div>
+      </div>
+      <canvas class="plot plot--tiles" id="defer-cv" aria-label="Cases coloured by answered correctly, answered wrongly, or deferred"></canvas>
+      <div class="legend"><span><i style="background:var(--mint)"></i>answered, right</span><span><i style="background:var(--red)"></i>answered, wrong</span><span><i style="background:var(--muted)"></i>sent to a human</span></div>
+      <div class="ctrl">
+        <div class="rng"><label for="df-t">Hand over to a human the most uncertain <b id="df-t-v"></b></label><input type="range" id="df-t" min="0" max="60" value="20" /></div>
+      </div>
+      <div class="readout" id="df-out"></div>
+      <p class="viz__cap">A toy model whose uncertainty is meaningful: the more uncertain a case, the more likely the answer is wrong.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <div class="callout" data-reveal><p><strong>Practical mindset.</strong> Accuracy tells you what is likely correct on average. Uncertainty tells you when the system should be careful, ask for help or gather more evidence.</p></div>
+  </div>
+</section>
+
+<!-- ================= 10 GUIDANCE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>10 / Practical guidance</p>
+    <h2 class="section-title" data-split>The trade-offs, and where this is going</h2>
+    <p data-reveal>Bayesian approaches are powerful, and they come with practical costs.</p>
+  </div>
+  <div class="wide grid2" style="margin-top:1.4rem">
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">1</div><div><h3 style="margin-bottom:.5rem">Compute</h3><p class="muted" style="margin:0">Bayesian inference can be expensive, especially for large models. Approximate inference and modern tools lower the barrier, but cost still matters.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">2</div><div><h3 style="margin-bottom:.5rem">Priors</h3><p class="muted" style="margin:0">Priors need care. They should reflect defensible assumptions or domain knowledge, and sensitivity checks are often necessary: try other reasonable priors, as in the slider of section 02, and see whether the conclusion survives.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">3</div><div><h3 style="margin-bottom:.5rem">Model mismatch</h3><p class="muted" style="margin:0">A posterior is only as good as the model and the likelihood assumptions behind it. Validation and calibration remain essential.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">4</div><div><h3 style="margin-bottom:.5rem">Communication</h3><p class="muted" style="margin:0">Probabilities must be explained clearly. If users misread them, the benefits of uncertainty awareness are lost.</p></div></div>
+  </div>
+  <div class="prose" style="margin-top:2.4rem">
+    <p data-reveal><strong>Where it is heading.</strong> AI is moving from systems that output answers to systems that support decisions. That raises the stakes of uncertainty, because decisions need risk management, not just point predictions. Bayesian inference is a natural foundation for the shift: it provides calibrated beliefs, structured updates and a direct link to decision theory.</p>
+    <p data-reveal>Hybrid designs are also appearing that pair powerful <strong>generative models</strong> with probabilistic reasoning. The generative part proposes candidates or explanations. The Bayesian part weighs their uncertainty, brings in priors and supports the decision with explicit risk trade-offs. The combination is promising for reliable AI because it separates fluent generation from calibrated belief and action.</p>
+  </div>
+  <div class="wide grid3 viz">
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Represent</div><h3>Keep the spread</h3><p>Carry a distribution, not a single number, from the model to the decision.</p></div>
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Update</div><h3>Let evidence move it</h3><p>Start from defensible priors and update as data arrives. With enough data, the evidence takes over.</p></div>
+    <div class="card card--lift pick" data-reveal><div class="pick__tier">Decide</div><h3>Weigh the costs</h3><p>Choose the action with the best expected outcome, and defer or gather data when the belief is too wide.</p></div>
+  </div>
+  <div class="prose">
+    <p data-reveal>In the real world AI is not a deterministic machine. It is an inference system working under uncertainty. Bayesian inference gives it a coherent way to represent that uncertainty, update beliefs with evidence, bring in prior knowledge and choose actions that reflect risk. As AI grows more autonomous and more consequential, probabilistic reasoning becomes a foundation for reliability and trust, not an optional add-on.</p>
+    <div class="callout" data-reveal><p><strong>The one thing to remember.</strong> A good AI decision needs two things: a belief that says how sure it is, and a choice that weighs what each mistake would cost.</p></div>
+  </div>
+</section>
+
+<!-- ================= FURTHER READING ================= -->
+<section class="section">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>Further reading</p>
+    <ul class="refs" data-reveal>
+      <li>Judea Pearl, <strong><em>Probabilistic Reasoning in Intelligent Systems</em></strong>, Morgan Kaufmann, 1988.</li>
+      <li>Kevin P. Murphy, <strong><em>Machine Learning: A Probabilistic Perspective</em></strong>, MIT Press, 2012.</li>
+      <li>David J. C. MacKay, <strong><em>Information Theory, Inference, and Learning Algorithms</em></strong>, Cambridge University Press, 2003.</li>
+      <li>Christopher M. Bishop, <strong><em>Pattern Recognition and Machine Learning</em></strong>, Springer, 2006.</li>
+      <li>Michael I. Jordan et al., <strong>“An Introduction to Variational Methods for Graphical Models”</strong>, <em>Machine Learning</em>, 1999.</li>
+      <li>Matthew D. Hoffman et al., <strong>“Stochastic Variational Inference”</strong>, <em>JMLR</em>, 2013.</li>
+      <li>Diederik P. Kingma and Max Welling, <strong>“Auto-Encoding Variational Bayes”</strong>, 2013.</li>
+      <li>Charles Blundell et al., <strong>“Weight Uncertainty in Neural Networks”</strong>, NeurIPS, 2015.</li>
+      <li>Yarin Gal and Zoubin Ghahramani, <strong>“Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning”</strong>, ICML, 2016.</li>
+      <li>Stan documentation, <a href="https://mc-stan.org/users/documentation/" target="_blank" rel="noopener">mc-stan.org</a></li>
+      <li>PyMC documentation, <a href="https://www.pymc.io/" target="_blank" rel="noopener">pymc.io</a></li>
+      <li>TensorFlow Probability, <a href="https://www.tensorflow.org/probability" target="_blank" rel="noopener">tensorflow.org</a></li>
+    </ul>
+    <p data-reveal style="margin-top:2rem"><a href="/blog.html">← Back to the blog</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div><img src="/assets/logo-280.png" alt="" width="32" height="31" /><span>© 2026 Berardino Barile | All rights reserved</span></div>
+  </div>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+
+  /* ---------- theme ---------- */
+  $('#theme-toggle').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('bnormal-theme', t); } catch (e) {}
+    readColors();
+  });
+
+  /* ---------- scroll: progress, header, back to top ---------- */
+  var prog = $('#scroll-progress'), header = $('#site-header'), toTop = $('#back-to-top');
+  function onScroll() {
+    var y = window.scrollY, max = root.scrollHeight - root.clientHeight || 1, p = Math.min(1, y / max);
+    prog.style.transform = 'scaleX(' + p + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    toTop.classList.toggle('is-visible', y > 700);
+    toTop.style.setProperty('--p', p);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  onScroll();
+
+  /* ---------- card spotlight ---------- */
+  $$('.card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- split titles into rising words ---------- */
+  $$('[data-split]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var outer = document.createElement('span'), inner = document.createElement('span');
+      outer.className = 'w'; inner.textContent = w; inner.style.transitionDelay = (i * 70) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer); el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var onReveal = {};
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    if (el.id && onReveal[el.id]) onReveal[el.id]();
+  }
+  var targets = $$('[data-reveal], [data-split]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(reveal);
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add('hero-in'); }, 80); });
+  $$('[data-hero-in]').forEach(function (el, i) { el.style.transitionDelay = (150 + i * 140) + 'ms'; });
+
+  /* ---------- count-up numbers ---------- */
+  function countTo(el, to, dec, dur) {
+    var from = parseFloat(el.dataset.v || '0'), t0 = performance.now(); dur = reduce ? 0 : (dur || 900);
+    el.dataset.v = to;
+    function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  $$('[data-count]').forEach(function (el) {
+    var card = el.closest('[data-reveal]'); if (!card.id) card.id = 'c' + Math.random().toString(36).slice(2);
+    onReveal[card.id] = function () { countTo(el, parseFloat(el.dataset.count), 1, 1600); };
+  });
+
+  /* ---------- hero network ---------- */
+  var colors = {};
+  function readColors() { colors.node = css('--net-node'); colors.line = css('--net-line'); colors.pulse = css('--net-pulse'); colors.mint = css('--mint'); colors.gold = css('--gold'); colors.orange = css('--orange'); colors.track = css('--track'); colors.muted = css('--muted'); colors.text = css('--text'); }
+  readColors();
+  (function net() {
+    var cv = $('#net'), ctx = cv.getContext('2d'), W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 }, running = true;
+    function resize() {
+      var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(28, W * H / 15000)));
+      nodes = []; for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: 1 + Math.random() * 1.8 });
+    }
+    resize(); window.addEventListener('resize', resize);
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+    var D = 140;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1;
+        dx = mouse.x - a.x; dy = mouse.y - a.y; d = Math.hypot(dx, dy);
+        if (d < 180) { a.x += dx * .004; a.y += dy * .004; }
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < D) {
+          ctx.globalAlpha = 1 - d / D; ctx.strokeStyle = colors.line;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (pulses.length < 14 && Math.random() < .0009) pulses.push({ a: a, b: b, t: 0 });
+        }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.node;
+      for (i = 0; i < nodes.length; i++) { ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = colors.pulse; ctx.shadowColor = colors.pulse; ctx.shadowBlur = 12;
+      for (i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i]; p.t += .018; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.t, p.a.y + (p.b.y - p.a.y) * p.t, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+    cv.classList.add('is-ready');
+    if (reduce) { running = false; frame = function () {}; return; }
+    new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- shared demo helpers ---------- */
+  var redraws = [];
+  function moreColors() { colors.red = css('--red'); colors.bg2 = css('--bg-2'); colors.border = css('--border-strong'); }
+  moreColors();
+  $('#theme-toggle').addEventListener('click', function () { moreColors(); redraws.forEach(function (f) { f(); }); });
+  function fit(cv) {
+    var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), ctx = cv.getContext('2d');
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, W: r.width, H: r.height };
+  }
+  function canvasOf(id, draw) {
+    var cv = $('#' + id), g = fit(cv), t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { var n = fit(cv); g.W = n.W; g.H = n.H; draw(); }, 120); });
+    redraws.push(function () { draw(); });
+    return g;
+  }
+  function visible(el, cb) {
+    if (!('IntersectionObserver' in window)) { cb(true); return; }
+    new IntersectionObserver(function (e) { cb(e[0].isIntersecting); }).observe(el);
+  }
+  // a requestAnimationFrame loop that only runs while its card is on screen
+  function loop(el, step) {
+    var vis = false, on = false, raf = 0, last = 0;
+    function f(t) {
+      raf = 0; if (!vis || !on) return;
+      var dt = last ? Math.min(64, t - last) : 16; last = t;
+      if (step(dt) === false) { on = false; return; }
+      raf = requestAnimationFrame(f);
+    }
+    visible(el, function (v) { vis = v; last = 0; if (v && on && !raf) raf = requestAnimationFrame(f); });
+    return {
+      start: function () { on = true; last = 0; if (vis && !raf) raf = requestAnimationFrame(f); },
+      stop: function () { on = false; },
+      running: function () { return on; }
+    };
+  }
+  function seeded(seed) {
+    return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function gauss(r) { r = r || Math.random; var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v); }
+  function gammaS(k) {
+    var d = k - 1 / 3, c = 1 / Math.sqrt(9 * d), x, v, u;
+    for (;;) {
+      do { x = gauss(); v = 1 + c * x; } while (v <= 0);
+      v = v * v * v; u = Math.random();
+      if (u < 1 - 0.0331 * x * x * x * x) return d * v;
+      if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+    }
+  }
+  function betaS(a, b) { var x = gammaS(a), y = gammaS(b); return x / (x + y); }
+  var GN = 241, TH = [];
+  for (var gi = 0; gi < GN; gi++) TH.push(gi / (GN - 1));
+  function betaGrid(a, b) {
+    var lg = [], m = -Infinity, i, out = [], s = 0;
+    for (i = 0; i < GN; i++) { var t = Math.min(1 - 1e-6, Math.max(1e-6, TH[i])), v = (a - 1) * Math.log(t) + (b - 1) * Math.log(1 - t); lg.push(v); if (v > m) m = v; }
+    for (i = 0; i < GN; i++) { out.push(Math.exp(lg[i] - m)); s += out[i]; }
+    var norm = s / (GN - 1);
+    for (i = 0; i < GN; i++) out[i] /= norm;
+    return out;
+  }
+  function interval(d) {
+    var s = 0, tot = 0, lo = 0, hi = 1, i;
+    for (i = 0; i < d.length; i++) tot += d[i];
+    for (i = 0; i < d.length; i++) { var p = s / tot; s += d[i]; var q = s / tot; if (p < .025 && q >= .025) lo = TH[i]; if (p < .975 && q >= .975) hi = TH[i]; }
+    return [lo, hi];
+  }
+  function lerpArr(cur, tgt, k) {
+    var md = 0;
+    for (var i = 0; i < cur.length; i++) { var d = tgt[i] - cur[i]; cur[i] += d * k; if (Math.abs(d) > md) md = Math.abs(d); }
+    return md;
+  }
+  function maxOf(a) { var m = 0; for (var i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }
+  function curve(ctx, pts, color, opt) {
+    opt = opt || {};
+    ctx.save();
+    function path() { ctx.beginPath(); for (var i = 0; i < pts.length; i++) { if (i) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.moveTo(pts[i][0], pts[i][1]); } }
+    if (opt.fill) {
+      path(); ctx.lineTo(pts[pts.length - 1][0], opt.base); ctx.lineTo(pts[0][0], opt.base); ctx.closePath();
+      ctx.globalAlpha = opt.fill; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    if (opt.w !== 0) { path(); ctx.setLineDash(opt.dash || []); ctx.lineWidth = opt.w || 2.4; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.stroke(); }
+    ctx.restore();
+  }
+  function xAxis(ctx, x0, x1, y, ticks) {
+    ctx.save(); ctx.strokeStyle = colors.border; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = colors.muted; ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+    ticks.forEach(function (t) { var x = x0 + (x1 - x0) * t[0]; ctx.fillRect(x - .5, y, 1, 4); ctx.fillText(t[1], x, y + 16); });
+    ctx.restore();
+  }
+  function label(id, text) { var el = $('#' + id); if (el) el.textContent = text; }
+  function seg(card, attr, cb) {
+    $$('.seg button', card).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.seg button', card).forEach(function (o) { if (o.dataset[attr] !== undefined) o.classList.toggle('on', o === b); });
+        cb(b.dataset[attr]);
+      });
+    });
+  }
+  function pct(x, d) { return (x * 100).toFixed(d === undefined ? 0 : d) + '%'; }
+  var PROB_TICKS = [[0, '0'], [.25, '0.25'], [.5, '0.5'], [.75, '0.75'], [1, '1']];
+
+  /* ---------- 01 single answer vs uncertainty ---------- */
+  (function unsure() {
+    var card = $('#unsure'), names = ['Cat', 'Fox', 'Dog'];
+    var cases = [
+      { input: 'Input: a sharp, well-lit photo of a cat', p: [.9, .06, .04], u: .12, st: 'Confident: act on it.', cls: 'ok', point: 'Fine this time.' },
+      { input: 'Input: a blurry photo, could be a cat or a fox', p: [.47, .41, .12], u: .55, st: 'These alternatives are plausible: look again or ask.', cls: 'warn', point: 'A coin toss, presented as a fact.' },
+      { input: 'Input: a photo of a toaster', p: [.36, .33, .31], u: .93, st: 'This input looks out of scope: hand it to a human.', cls: 'bad', point: 'Confidently wrong.' }
+    ];
+    var box = $('#u-bars');
+    names.forEach(function (n) { box.insertAdjacentHTML('beforeend', '<div class="pbar"><span>' + n + '</span><div class="pbar__track"><div class="pbar__fill"></div></div></div>'); });
+    var fills = $$('.pbar__fill', box), cur = 0, auto = true, timer = 0, vis = false, started = false;
+    function show(i) {
+      cur = i; var c = cases[i];
+      $$('.seg button', card).forEach(function (b) { b.classList.toggle('on', +b.dataset.u === i); });
+      label('u-input', c.input);
+      fills.forEach(function (f, j) { f.style.width = (c.p[j] * 100) + '%'; });
+      $('#u-meter').style.width = (c.u * 100) + '%';
+      var st = $('#u-st'); st.className = 'status ' + c.cls; st.textContent = c.st;
+      label('u-point', 'Cat'); label('u-point-st', c.point);
+      $('#u-point-st').className = 'status ' + (i === 0 ? 'ok' : 'bad');
+    }
+    function tick() { timer = 0; if (!auto || !vis) return; show((cur + 1) % 3); timer = setTimeout(tick, 3600); }
+    visible(card, function (v) { vis = v; if (v && auto && started && !timer && !reduce) timer = setTimeout(tick, 3600); });
+    seg(card, 'u', function (v) { auto = false; clearTimeout(timer); timer = 0; show(+v); });
+    onReveal.unsure = function () { started = true; show(0); if (!reduce && !timer) timer = setTimeout(tick, 3600); };
+  })();
+
+  /* ---------- 02 prior x likelihood -> posterior ---------- */
+  (function bayes() {
+    var card = $('#bayes'), started = false, cur = null, tgt = null, ymax = 1;
+    var el = { m: $('#b-m'), k: $('#b-k'), h: $('#b-h'), t: $('#b-t') };
+    var g = canvasOf('bayes-cv', draw);
+    var lp = loop(card, function () {
+      var d = Math.max(lerpArr(cur.prior, tgt.prior, .14), lerpArr(cur.like, tgt.like, .14), lerpArr(cur.post, tgt.post, .14));
+      ymax += (tgt.ymax - ymax) * .14;
+      draw(); return d > .002;
+    });
+    function compute() {
+      var m = el.m.value / 100, k = +el.k.value, h = +el.h.value, t = +el.t.value;
+      var a = 1 + m * k, b = 1 + (1 - m) * k;
+      label('b-m-v', pct(m)); label('b-k-v', k + ' flips'); label('b-h-v', h); label('b-t-v', t);
+      var post = betaGrid(a + h, b + t);
+      tgt = { prior: betaGrid(a, b), like: betaGrid(h + 1, t + 1), post: post };
+      tgt.ymax = Math.max(maxOf(tgt.prior), maxOf(tgt.like), maxOf(post)) * 1.1;
+      var ci = interval(post), n = h + t;
+      $('#b-out').innerHTML =
+        '<span class="chip">prior mean <b>' + (a / (a + b)).toFixed(2) + '</b></span>' +
+        '<span class="chip">share of heads in the data <b>' + (n ? (h / n).toFixed(2) : '–') + '</b></span>' +
+        '<span class="chip">posterior mean <b class="hl">' + ((a + h) / (a + b + n)).toFixed(2) + '</b></span>' +
+        '<span class="chip">95% of the belief between <b>' + ci[0].toFixed(2) + ' and ' + ci[1].toFixed(2) + '</b></span>';
+    }
+    function draw() {
+      if (!cur) return;
+      var ctx = g.ctx, W = g.W, H = g.H, l = 16, r = W - 16, top = 16, base = H - 28;
+      ctx.clearRect(0, 0, W, H);
+      xAxis(ctx, l, r, base, PROB_TICKS);
+      function pts(arr) { var o = []; for (var i = 0; i < GN; i++) o.push([l + (r - l) * TH[i], base - (base - top) * Math.min(1.05, arr[i] / ymax)]); return o; }
+      curve(ctx, pts(cur.prior), colors.mint, { dash: [6, 5], w: 2 });
+      curve(ctx, pts(cur.like), colors.gold, { w: 2 });
+      curve(ctx, pts(cur.post), colors.orange, { fill: .22, base: base, w: 3 });
+    }
+    function update() { compute(); if (started) { if (reduce) { cur = JSON.parse(JSON.stringify(tgt)); ymax = tgt.ymax; draw(); } else lp.start(); } }
+    ['m', 'k', 'h', 't'].forEach(function (k) { el[k].addEventListener('input', update); });
+    function replay() {
+      compute(); var flat = new Array(GN).fill(0);
+      cur = { prior: flat.slice(), like: flat.slice(), post: flat.slice() }; ymax = tgt.ymax;
+      if (reduce) { cur = JSON.parse(JSON.stringify(tgt)); draw(); } else lp.start();
+    }
+    $('#b-replay').addEventListener('click', replay);
+    compute();
+    onReveal.bayes = function () { started = true; replay(); };
+  })();
+
+  /* ---------- 03 sequential coin flips, two priors ---------- */
+  (function flips() {
+    var card = $('#flips'), pIn = $('#f-p'), coins = $('#f-coins');
+    var h = 0, n = 0, playing = false, acc = 0, MAXN = 200, STRONG = 30;
+    var cur = { a: betaGrid(1, 1), b: betaGrid(STRONG, STRONG) }, tgt = { a: cur.a, b: cur.b }, ymax = 10, tymax = 10;
+    var g = canvasOf('flips-cv', draw);
+    function setTargets() {
+      tgt.a = betaGrid(1 + h, 1 + n - h); tgt.b = betaGrid(STRONG + h, STRONG + n - h);
+      tymax = Math.max(maxOf(tgt.a), maxOf(tgt.b)) * 1.12;
+      var ma = (1 + h) / (2 + n), mb = (STRONG + h) / (2 * STRONG + n);
+      $('#f-out').innerHTML = '<span class="chip">flips <b>' + n + '</b></span><span class="chip">heads <b>' + h + '</b></span>' +
+        '<span class="chip">flat prior says <b style="color:var(--mint)">' + ma.toFixed(2) + '</b></span>' +
+        '<span class="chip">fair-coin prior says <b class="hl">' + mb.toFixed(2) + '</b></span>' +
+        '<span class="chip">gap between them <b>' + Math.abs(ma - mb).toFixed(2) + '</b></span>';
+    }
+    function flip() {
+      if (n >= MAXN) return false;
+      var heads = Math.random() < pIn.value / 100; n++; if (heads) h++;
+      var s = document.createElement('span'); s.className = heads ? 'h' : 't'; s.textContent = heads ? 'H' : 'T';
+      coins.appendChild(s); while (coins.children.length > 30) coins.removeChild(coins.firstChild);
+      setTargets(); return true;
+    }
+    function draw() {
+      var ctx = g.ctx, W = g.W, H = g.H, l = 16, r = W - 16, top = 14, base = H - 28;
+      ctx.clearRect(0, 0, W, H);
+      xAxis(ctx, l, r, base, PROB_TICKS);
+      var tx = l + (r - l) * pIn.value / 100;
+      ctx.save(); ctx.strokeStyle = colors.text; ctx.globalAlpha = .55; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(tx, top); ctx.lineTo(tx, base); ctx.stroke(); ctx.restore();
+      function pts(arr) { var o = []; for (var i = 0; i < GN; i++) o.push([l + (r - l) * TH[i], base - (base - top) * Math.min(1.05, arr[i] / ymax)]); return o; }
+      curve(ctx, pts(cur.a), colors.mint, { fill: .14, base: base, w: 2.4 });
+      curve(ctx, pts(cur.b), colors.orange, { fill: .18, base: base, w: 2.6 });
+    }
+    var lp = loop(card, function (dt) {
+      if (playing) { acc += dt; var every = n < 20 ? 420 : n < 60 ? 200 : 110; while (acc > every) { acc -= every; if (!flip()) { setPlaying(false); break; } } }
+      var d = Math.max(lerpArr(cur.a, tgt.a, .16), lerpArr(cur.b, tgt.b, .16)); ymax += (tymax - ymax) * .12;
+      draw();
+      return playing || d > .01 || Math.abs(tymax - ymax) > .05;
+    });
+    function setPlaying(p) { playing = p; $('#f-play').textContent = p ? 'Pause' : (n >= MAXN ? 'Done' : '▶ Play'); if (p) lp.start(); }
+    function reset() {
+      h = 0; n = 0; acc = 0; coins.innerHTML = ''; setTargets();
+      if (reduce) { for (var i = 0; i < 40; i++) flip(); cur.a = tgt.a.slice(); cur.b = tgt.b.slice(); ymax = tymax; draw(); setPlaying(false); return; }
+      setPlaying(true);
+    }
+    $('#f-one').addEventListener('click', function () { setPlaying(false); flip(); if (reduce) { cur.a = tgt.a.slice(); cur.b = tgt.b.slice(); ymax = tymax; draw(); } else lp.start(); });
+    $('#f-play').addEventListener('click', function () { if (n >= MAXN) reset(); else setPlaying(!playing); });
+    $('#f-reset').addEventListener('click', reset);
+    pIn.addEventListener('input', function () { label('f-p-v', pct(pIn.value / 100)); reset(); });
+    label('f-p-v', pct(pIn.value / 100)); setTargets();
+    $('#f-play').textContent = '▶ Play';
+    onReveal.flips = function () { draw(); reset(); };
+  })();
+
+  /* ---------- 04 base rates and a positive test ---------- */
+  (function test() {
+    var card = $('#test'), COLS = 40, ROWS = 25, N = 1000, rnd = seeded(7), order = [], i, state = [], view = 'all', sweep = 1, started = false;
+    for (i = 0; i < N; i++) order.push(i);
+    for (i = N - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
+    var el = { prev: $('#t-prev'), sens: $('#t-sens'), spec: $('#t-spec') };
+    var g = canvasOf('test-cv', draw);
+    var lp = loop(card, function (dt) { sweep = Math.min(1, sweep + dt / 1400); draw(); return sweep < 1; });
+    function compute() {
+      var prev = el.prev.value / 1000, sens = el.sens.value / 1000, spec = el.spec.value / 1000;
+      label('t-prev-v', (prev * 100).toFixed(1) + '%'); label('t-sens-v', (sens * 100).toFixed(1) + '%'); label('t-spec-v', (spec * 100).toFixed(1) + '%');
+      var sick = Math.round(N * prev), tp = Math.round(sick * sens), fp = Math.round((N - sick) * (1 - spec));
+      // state per person: 1 sick+positive, 2 sick missed, 3 healthy+positive, 0 healthy negative
+      for (i = 0; i < N; i++) {
+        var k = order[i];
+        if (i < sick) state[k] = i < tp ? 1 : 2; else state[k] = (i - sick) < fp ? 3 : 0;
+      }
+      var post = sens * prev / (sens * prev + (1 - spec) * (1 - prev));
+      var postEl = $('#t-post');
+      if (started) countTo(postEl, post * 100, 1, 700); else postEl.textContent = (post * 100).toFixed(1);
+      label('t-words', 'Out of 1,000 people, about ' + sick + ' are sick and the test flags ' + tp + ' of them. It also flags ' + fp +
+        ' of the ' + (N - sick) + ' healthy people. So only ' + tp + ' of the ' + (tp + fp) + ' positives are real. The big number is the exact Bayes result.');
+    }
+    function draw() {
+      var ctx = g.ctx, W = g.W, H = g.H, cw = W / COLS, ch = H / ROWS, r = Math.max(1.5, Math.min(cw, ch) * .32);
+      ctx.clearRect(0, 0, W, H);
+      for (var k = 0; k < N; k++) {
+        var cx = k % COLS, cy = Math.floor(k / COLS), x = (cx + .5) * cw, y = (cy + .5) * ch;
+        var tested = (cx + .5) / COLS <= sweep, s = state[k], col, a = 1;
+        if (!tested) { col = colors.muted; a = .25; }
+        else if (s === 1) col = colors.orange;
+        else if (s === 3) col = colors.gold;
+        else if (s === 2) col = colors.red;
+        else { col = colors.muted; a = .32; }
+        if (view === 'pos' && tested && (s === 0 || s === 2)) a = .07;
+        ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, (s === 1 || s === 3) && tested ? r * 1.25 : r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (sweep < 1) { var sx = sweep * W; ctx.fillStyle = colors.orange; ctx.globalAlpha = .7; ctx.fillRect(sx - 1, 0, 2, H); ctx.globalAlpha = 1; }
+    }
+    ['prev', 'sens', 'spec'].forEach(function (k) { el[k].addEventListener('input', function () { compute(); draw(); }); });
+    seg(card, 'v', function (v) { view = v; draw(); });
+    function run() { sweep = reduce ? 1 : 0; draw(); if (!reduce) lp.start(); }
+    $('#t-replay').addEventListener('click', run);
+    compute(); sweep = 0; draw();
+    onReveal.test = function () { started = true; compute(); run(); };
+  })();
+
+  /* ---------- 05 Bayesian regression band vs a single line ---------- */
+  (function band() {
+    var card = $('#band'), cv = $('#band-cv'), XMAX = 10, YMAX = 3.2, SF = 1.3, ELL = 1.1, SN = .22, NP = 160;
+    var pts = [], queue = [], mode = 'band', bandA = 1, tBandA = 1, acc = 0, hoverX = -1, model = null;
+    function truth(x) { return 1.3 * Math.sin(.85 * x) + .12 * x - .4; }
+    function k(a, b) { var d = a - b; return SF * SF * Math.exp(-d * d / (2 * ELL * ELL)); }
+    function fitGP() {
+      var n = pts.length, K = [], L = [], i, j, s, m;
+      for (i = 0; i < n; i++) { K.push([]); L.push(new Array(n).fill(0)); for (j = 0; j < n; j++) K[i].push(k(pts[i][0], pts[j][0]) + (i === j ? SN * SN : 0)); }
+      for (i = 0; i < n; i++) for (j = 0; j <= i; j++) {
+        s = K[i][j]; for (m = 0; m < j; m++) s -= L[i][m] * L[j][m];
+        L[i][j] = i === j ? Math.sqrt(Math.max(s, 1e-9)) : s / L[j][j];
+      }
+      var z = [], alpha = new Array(n).fill(0);
+      for (i = 0; i < n; i++) { s = pts[i][1]; for (m = 0; m < i; m++) s -= L[i][m] * z[m]; z.push(s / L[i][i]); }
+      for (i = n - 1; i >= 0; i--) { s = z[i]; for (m = i + 1; m < n; m++) s -= L[m][i] * alpha[m]; alpha[i] = s / L[i][i]; }
+      var xs = [], mu = [], sd = [];
+      for (var q = 0; q < NP; q++) {
+        var x = q / (NP - 1) * XMAX, ks = [], mean = 0, v = [];
+        for (i = 0; i < n; i++) { ks.push(k(x, pts[i][0])); mean += ks[i] * alpha[i]; }
+        var vv = 0;
+        for (i = 0; i < n; i++) { s = ks[i]; for (m = 0; m < i; m++) s -= L[i][m] * v[m]; v.push(s / L[i][i]); vv += v[i] * v[i]; }
+        xs.push(x); mu.push(mean); sd.push(Math.sqrt(Math.max(1e-9, SF * SF - vv)));
+      }
+      model = { xs: xs, mu: mu, sd: sd };
+    }
+    var curMu = null, curSd = null;
+    var g = canvasOf('band-cv', draw);
+    function X(x) { return 16 + (g.W - 32) * x / XMAX; }
+    function Y(y) { return g.H / 2 - (g.H / 2 - 18) * y / YMAX; }
+    function draw() {
+      if (!curMu) return;
+      var ctx = g.ctx, W = g.W, H = g.H, i;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.strokeStyle = colors.border; ctx.globalAlpha = .6; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(16, Y(0)); ctx.lineTo(W - 16, Y(0)); ctx.stroke(); ctx.restore();
+      if (bandA > .01) {
+        ctx.save(); ctx.globalAlpha = .26 * bandA; ctx.fillStyle = colors.orange; ctx.beginPath();
+        for (i = 0; i < NP; i++) { var px = X(model.xs[i]), py = Y(curMu[i] + 2 * curSd[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        for (i = NP - 1; i >= 0; i--) ctx.lineTo(X(model.xs[i]), Y(curMu[i] - 2 * curSd[i]));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      var line = []; for (i = 0; i < NP; i++) line.push([X(model.xs[i]), Y(curMu[i])]);
+      curve(ctx, line, colors.orange, { w: 3 });
+      ctx.fillStyle = colors.mint;
+      pts.forEach(function (p) { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 6.283); ctx.fill(); });
+      if (hoverX >= 0) {
+        var qi = Math.round(hoverX / XMAX * (NP - 1)), hx = X(model.xs[qi]);
+        ctx.save(); ctx.strokeStyle = colors.text; ctx.globalAlpha = .35; ctx.beginPath(); ctx.moveTo(hx, 10); ctx.lineTo(hx, H - 10); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = colors.text; ctx.font = '600 12px ui-monospace, Menlo, monospace'; ctx.textAlign = hx > W - 170 ? 'right' : 'left';
+        var txt = mode === 'band' ? 'guess ' + curMu[qi].toFixed(2) + ' ± ' + (2 * curSd[qi]).toFixed(2) : 'guess ' + curMu[qi].toFixed(2) + ', no error bar';
+        ctx.fillText(txt, hx + (hx > W - 170 ? -8 : 8), 24);
+      }
+    }
+    function readout() {
+      var near = model.sd[Math.round(3 / XMAX * (NP - 1))], far = model.sd[Math.round(9 / XMAX * (NP - 1))];
+      $('#band-out').innerHTML = '<span class="chip">data points <b>' + pts.length + '</b></span>' +
+        (mode === 'band'
+          ? '<span class="chip">band at x = 3 <b class="hl--alt">± ' + (2 * near).toFixed(2) + '</b></span><span class="chip">band at x = 9 <b class="hl">± ' + (2 * far).toFixed(2) + '</b></span>'
+          : '<span class="chip">uncertainty shown <b class="bad">none</b></span><span class="chip">confidence at x = 9 <b>looks the same as at x = 3</b></span>');
+    }
+    function refit() { fitGP(); if (!curMu) { curMu = model.mu.slice(); curSd = model.sd.slice(); } readout(); }
+    var lp = loop(card, function (dt) {
+      acc += dt;
+      if (queue.length && acc > 380) { acc = 0; pts.push(queue.shift()); refit(); }
+      var d = Math.max(lerpArr(curMu, model.mu, .15), lerpArr(curSd, model.sd, .15));
+      bandA += (tBandA - bandA) * .12;
+      draw(); return queue.length > 0 || d > .002 || Math.abs(tBandA - bandA) > .01;
+    });
+    function seed() {
+      var r = seeded(11); pts = []; queue = [];
+      for (var i = 0; i < 11; i++) { var x = .4 + r() * 4.8; queue.push([x, truth(x) + gauss(r) * .2]); }
+      queue.sort(function () { return r() - .5; });
+      curMu = null; refit();
+      if (reduce) { pts = queue; queue = []; refit(); curMu = model.mu.slice(); curSd = model.sd.slice(); draw(); } else { acc = 300; lp.start(); }
+    }
+    cv.addEventListener('click', function (e) {
+      var r = cv.getBoundingClientRect(), x = (e.clientX - r.left - 16) / (r.width - 32) * XMAX, y = (r.height / 2 - (e.clientY - r.top)) / (r.height / 2 - 18) * YMAX;
+      if (x < 0 || x > XMAX) return;
+      pts.push([x, Math.max(-YMAX, Math.min(YMAX, y))]); refit();
+      if (reduce) { curMu = model.mu.slice(); curSd = model.sd.slice(); draw(); } else lp.start();
+    });
+    cv.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); hoverX = Math.max(0, Math.min(XMAX, (e.clientX - r.left - 16) / (r.width - 32) * XMAX)); draw(); });
+    cv.addEventListener('pointerleave', function () { hoverX = -1; draw(); });
+    seg(card, 'b', function (v) { mode = v; tBandA = v === 'band' ? 1 : 0; readout(); if (reduce) { bandA = tBandA; draw(); } else lp.start(); });
+    $('#band-reset').addEventListener('click', seed);
+    refit();
+    onReveal.band = seed;
+  })();
+
+  /* ---------- 06 expected loss vs best guess ---------- */
+  (function decide() {
+    var card = $('#decide'), pIn = $('#d-p'), cIn = $('#d-c'), N = 200, COLS = 20;
+    var res = { g: [], e: [] }, done = 0, acc = 0, actG = 'go', actE = 'stop';
+    var gG = canvasOf('d-g-cv', draw), gE = canvasOf('d-e-cv', draw);
+    function rules() {
+      var p = pIn.value / 100, C = +cIn.value, go = p * C;
+      label('d-p-v', pct(p)); label('d-c-v', C + ' delays');
+      actG = p < .5 ? 'go' : 'stop'; actE = go < 1 ? 'go' : 'stop';
+      label('d-g-rule', 'An obstacle is ' + (p < .5 ? 'less' : 'more') + ' likely than not, so it ' + (actG === 'go' ? 'drives on every time.' : 'stops every time.'));
+      label('d-e-rule', 'Driving on costs ' + pct(p) + ' × ' + C + ' = ' + go.toFixed(1) + ' on average, stopping costs 1. It ' + (actE === 'go' ? 'drives on.' : 'stops.'));
+      label('d-cap', actG === actE ? 'Here both rules pick the same action. Raise the cost of a crash or the chance of an obstacle to see them split.'
+        : 'Same belief, same world. The only difference is whether the decision looks at the cost of being wrong.');
+    }
+    function outcome(act, obstacle) { return act === 'stop' ? 'stop' : obstacle ? 'crash' : 'clear'; }
+    function draw() {
+      [[gG, res.g], [gE, res.e]].forEach(function (pair) {
+        var g = pair[0], list = pair[1], ctx = g.ctx, cw = g.W / COLS, rows = N / COLS, ch = g.H / rows;
+        ctx.clearRect(0, 0, g.W, g.H);
+        for (var i = 0; i < N; i++) {
+          var x = (i % COLS) * cw, y = Math.floor(i / COLS) * ch, o = list[i];
+          ctx.fillStyle = !o ? colors.muted : o === 'crash' ? colors.red : o === 'stop' ? colors.gold : colors.mint;
+          ctx.globalAlpha = o ? .92 : .12;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x + 1.5, y + 1.5, cw - 3, ch - 3, 3); else ctx.rect(x + 1.5, y + 1.5, cw - 3, ch - 3); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
+      function tally(list) { var loss = 0, crash = 0; list.forEach(function (o) { if (o === 'crash') { loss += +cIn.value; crash++; } else if (o === 'stop') loss += 1; }); return [loss, crash]; }
+      var tg = tally(res.g), te = tally(res.e);
+      label('d-g-loss', tg[0]); label('d-g-crash', tg[1]); label('d-e-loss', te[0]); label('d-e-crash', te[1]);
+    }
+    function step() { var obstacle = Math.random() < pIn.value / 100; res.g.push(outcome(actG, obstacle)); res.e.push(outcome(actE, obstacle)); done++; }
+    var lp = loop(card, function (dt) { acc += dt; while (acc > 9 && done < N) { acc -= 9; step(); } draw(); return done < N; });
+    function run() { rules(); res = { g: [], e: [] }; done = 0; acc = 0; if (reduce) { while (done < N) step(); draw(); } else lp.start(); }
+    pIn.addEventListener('input', function () { rules(); res = { g: [], e: [] }; done = 0; draw(); });
+    cIn.addEventListener('input', function () { rules(); res = { g: [], e: [] }; done = 0; draw(); });
+    $('#d-run').addEventListener('click', run);
+    rules(); draw();
+    onReveal.decide = run;
+  })();
+
+  /* ---------- 07a Kalman filter robot ---------- */
+  (function kalman() {
+    var card = $('#kalman'), nIn = $('#k-noise'), sensor = true;
+    var x = 20, v = 1, mean = 20, P = 4, Q = .08, acc = 0, meas = [], started = false, SPEED = .25;
+    var g = canvasOf('kalman-cv', draw);
+    function X(u) { return 20 + (g.W - 40) * u / 100; }
+    function draw() {
+      var ctx = g.ctx, W = g.W, H = g.H, track = H - 34, sd = Math.sqrt(P), i;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.strokeStyle = colors.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, track); ctx.lineTo(W - 20, track); ctx.stroke(); ctx.restore();
+      var pts = [];
+      for (i = 0; i <= 200; i++) { var u = i / 2, z = (u - mean) / sd, d = Math.exp(-.5 * z * z) / (sd * 2.5066); pts.push([X(u), track - 6 - (track - 30) * Math.min(1, d / .2)]); }
+      curve(ctx, pts, colors.orange, { fill: .22, base: track - 6, w: 2.6 });
+      meas.forEach(function (m) { ctx.globalAlpha = Math.max(0, m.life); ctx.fillStyle = colors.gold; ctx.beginPath(); ctx.arc(X(m.z), track - 6, 4.5, 0, 6.283); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.mint; var rx = X(x);
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx - 14, track + 4, 28, 14, 5); else ctx.rect(rx - 14, track + 4, 28, 14); ctx.fill();
+      ctx.fillStyle = colors.bg2; ctx.beginPath(); ctx.arc(rx - 7, track + 19, 3.5, 0, 6.283); ctx.arc(rx + 7, track + 19, 3.5, 0, 6.283); ctx.fill();
+      if (!sensor) { ctx.fillStyle = colors.red; ctx.font = '600 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left'; ctx.fillText('NO SENSOR DATA', 24, 22); }
+    }
+    function speedFactor() { var band = 2 * Math.sqrt(P); return Math.max(.2, Math.min(1, 1.25 - band / 16)); }
+    function readout() {
+      var sf = speedFactor();
+      $('#k-out').innerHTML = '<span class="chip">belief width (± 2σ) <b>' + (2 * Math.sqrt(P)).toFixed(1) + ' m</b></span>' +
+        '<span class="chip">robot speed <b class="' + (sf < .6 ? 'bad' : sf < .95 ? 'warn' : 'ok') + '">' + Math.round(sf * 100) + '%</b></span>' +
+        '<span class="chip">status <b>' + (sf < .6 ? 'unsure: slowing down' : sf < .95 ? 'cautious' : 'confident') + '</b></span>';
+    }
+    var shown = 0;
+    var lp = loop(card, function (dt) {
+      var steps = Math.max(1, Math.round(dt / 16)), sf = speedFactor();
+      for (var s = 0; s < steps; s++) {
+        var move = v * sf * SPEED;
+        x += move + gauss() * .05; mean += move; P += Q;
+        if (x > 95) { v = -1; } if (x < 5) { v = 1; }
+      }
+      acc += dt;
+      if (sensor && acc > 450) {
+        acc = 0; var R = Math.pow(+nIn.value, 2), z = x + gauss() * +nIn.value;
+        var K = P / (P + R); mean += K * (z - mean); P = (1 - K) * P; meas.push({ z: z, life: 1 });
+      }
+      meas.forEach(function (m) { m.life -= dt / 1800; }); meas = meas.filter(function (m) { return m.life > 0; });
+      if (P > 400) P = 400;
+      draw(); shown += dt; if (shown > 250) { shown = 0; readout(); }
+      return true;
+    });
+    nIn.addEventListener('input', function () { label('k-noise-v', '± ' + nIn.value + ' m'); });
+    label('k-noise-v', '± ' + nIn.value + ' m');
+    seg(card, 'k', function (val) { sensor = val === 'on'; if (reduce) { P = sensor ? 4 : 60; readout(); draw(); } });
+    draw(); readout();
+    onReveal.kalman = function () { if (reduce) { draw(); readout(); return; } started = true; lp.start(); };
+  })();
+
+  /* ---------- 07b Thompson sampling ---------- */
+  (function bandit() {
+    var card = $('#bandit'), RATES = [.35, .5, .62], NAMES = ['A', 'B', 'C'], MAX = 400;
+    var s, f, shows, clicks, total, policy = 'ts', playing = false, acc = 0, cur, tgt, ymax = 4, tymax = 4;
+    var g = canvasOf('bandit-cv', draw), box = $('#bd-bars');
+    NAMES.forEach(function (n, i) { box.insertAdjacentHTML('beforeend', '<div class="pbar"><span>shown ' + n + '</span><div class="pbar__track"><div class="pbar__fill" style="transition-duration:.3s;background:' + ['var(--mint)', 'var(--gold)', 'var(--orange)'][i] + '"></div></div></div>'); });
+    var fills = $$('.pbar__fill', box), cols = function () { return [colors.mint, colors.gold, colors.orange]; };
+    function targets() {
+      tgt = [0, 1, 2].map(function (i) { return betaGrid(1 + s[i], 1 + f[i]); });
+      tymax = Math.max(maxOf(tgt[0]), maxOf(tgt[1]), maxOf(tgt[2])) * 1.1;
+      var tot = shows[0] + shows[1] + shows[2] || 1;
+      fills.forEach(function (el, i) { el.style.width = (shows[i] / tot * 100) + '%'; });
+      $('#bd-out').innerHTML = '<span class="chip">shows <b>' + total + '</b></span><span class="chip">clicks <b>' + clicks + '</b></span>' +
+        '<span class="chip">share given to the best item (C) <b class="hl">' + (total ? pct(shows[2] / total) : '–') + '</b></span>';
+    }
+    function pull() {
+      if (total >= MAX) return false;
+      var arm, best = -1;
+      for (var i = 0; i < 3; i++) {
+        var score = policy === 'ts' ? betaS(1 + s[i], 1 + f[i]) : (1 + s[i]) / (2 + s[i] + f[i]);
+        if (score > best) { best = score; arm = i; }
+      }
+      shows[arm]++; total++;
+      if (Math.random() < RATES[arm]) { s[arm]++; clicks++; } else f[arm]++;
+      return true;
+    }
+    function draw() {
+      if (!cur) return;
+      var ctx = g.ctx, W = g.W, H = g.H, l = 16, r = W - 16, top = 14, base = H - 28, c = cols();
+      ctx.clearRect(0, 0, W, H);
+      xAxis(ctx, l, r, base, [[0, '0%'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']]);
+      for (var i = 0; i < 3; i++) {
+        var o = []; for (var q = 0; q < GN; q++) o.push([l + (r - l) * TH[q], base - (base - top) * Math.min(1.05, cur[i][q] / ymax)]);
+        curve(ctx, o, c[i], { fill: .14, base: base, w: 2.4 });
+        var tx = l + (r - l) * RATES[i];
+        ctx.save(); ctx.strokeStyle = c[i]; ctx.globalAlpha = .7; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(tx, top); ctx.lineTo(tx, base); ctx.stroke(); ctx.restore();
+      }
+    }
+    var lp = loop(card, function (dt) {
+      if (playing) { acc += dt; var every = total < 30 ? 160 : 45; while (acc > every) { acc -= every; if (pull()) targets(); else { setPlaying(false); break; } } }
+      var d = 0; for (var i = 0; i < 3; i++) d = Math.max(d, lerpArr(cur[i], tgt[i], .2));
+      ymax += (tymax - ymax) * .15; draw();
+      return playing || d > .01;
+    });
+    function setPlaying(p) { playing = p; $('#bd-play').textContent = p ? 'Pause' : (total >= MAX ? 'Done' : '▶ Play'); if (p) lp.start(); }
+    function reset() {
+      s = [0, 0, 0]; f = [0, 0, 0]; shows = [0, 0, 0]; clicks = 0; total = 0; acc = 0; targets();
+      cur = tgt.map(function (a) { return a.slice(); }); ymax = tymax;
+      if (reduce) { while (pull()) {} targets(); cur = tgt.map(function (a) { return a.slice(); }); ymax = tymax; draw(); setPlaying(false); return; }
+      setPlaying(true);
+    }
+    $('#bd-play').addEventListener('click', function () { if (total >= MAX) reset(); else setPlaying(!playing); });
+    $('#bd-reset').addEventListener('click', reset);
+    seg(card, 'p', function (v) { policy = v; reset(); });
+    s = [0, 0, 0]; f = [0, 0, 0]; shows = [0, 0, 0]; clicks = 0; total = 0; targets(); cur = tgt.map(function (a) { return a.slice(); });
+    $('#bd-play').textContent = '▶ Play';
+    onReveal.bandit = reset;
+  })();
+
+  /* ---------- 08 MCMC vs variational inference ---------- */
+  (function infer() {
+    var card = $('#infer'), XL = -5, XR = 5, NG = 301, BINS = 60, method = 'mcmc', i;
+    var xs = [], p = [], dx = (XR - XL) / (NG - 1);
+    function npdf(x, m, s) { var z = (x - m) / s; return Math.exp(-.5 * z * z) / (s * 2.5066283); }
+    function target(x) { return .6 * npdf(x, -2, .6) + .4 * npdf(x, 2, .7); }
+    for (i = 0; i < NG; i++) { xs.push(XL + i * dx); p.push(target(xs[i])); }
+    var pmax = maxOf(p);
+    var chain, hist, nS, acc, trail, mu, ls, steps, kl, timeAcc = 0;
+    var g = canvasOf('infer-cv', draw);
+    function X(x) { return 16 + (g.W - 32) * (x - XL) / (XR - XL); }
+    function KL(m, l) {
+      var s = Math.exp(l), tot = 0;
+      for (var j = 0; j < NG; j++) { var q = npdf(xs[j], m, s); if (q > 1e-12) tot += q * (Math.log(q) - Math.log(p[j] + 1e-300)) * dx; }
+      return tot;
+    }
+    function reset() {
+      chain = 0.2; hist = new Array(BINS).fill(0); nS = 0; acc = 0; trail = [];
+      mu = .8; ls = Math.log(.7); steps = 0; kl = KL(mu, ls); timeAcc = 0;
+      caption();
+    }
+    function caption() {
+      label('i-cap', method === 'mcmc'
+        ? 'Each orange dot is one step of a random walk that prefers high-probability regions. Over thousands of steps, the histogram of where it went takes the shape of the true posterior, both humps included.'
+        : 'A single bell curve is nudged step by step to sit as close to the posterior as possible. It is fast and settles quickly, but this common form of the method tends to cover one hump and miss the other.');
+    }
+    function mcmcStep() {
+      var prop = chain + gauss() * 1.6;
+      if (Math.random() < target(prop) / target(chain)) { chain = prop; acc++; }
+      nS++; var b = Math.floor((chain - XL) / (XR - XL) * BINS); if (b >= 0 && b < BINS) hist[b]++;
+      trail.push(chain); if (trail.length > 40) trail.shift();
+    }
+    function viStep() {
+      var e = 1e-3, gm = (KL(mu + e, ls) - KL(mu - e, ls)) / (2 * e), gl = (KL(mu, ls + e) - KL(mu, ls - e)) / (2 * e);
+      mu -= .025 * gm; ls = Math.min(Math.log(3), ls - .025 * gl); steps++; kl = KL(mu, ls);
+    }
+    function draw() {
+      var ctx = g.ctx, W = g.W, H = g.H, top = method === 'mcmc' ? 42 : 18, base = H - 28, ymax = Math.max(pmax, method === 'vi' ? npdf(mu, mu, Math.exp(ls)) : 0) * 1.2, j;
+      ctx.clearRect(0, 0, W, H);
+      xAxis(ctx, 16, W - 16, base, [[0, '-5'], [.25, '-2.5'], [.5, '0'], [.75, '2.5'], [1, '5']]);
+      var tp = []; for (j = 0; j < NG; j++) tp.push([X(xs[j]), base - (base - top) * p[j] / ymax]);
+      curve(ctx, tp, colors.mint, { fill: .2, base: base, w: 2 });
+      if (method === 'mcmc') {
+        var bw = (XR - XL) / BINS;
+        ctx.fillStyle = colors.orange; ctx.globalAlpha = .75;
+        for (j = 0; j < BINS; j++) if (hist[j]) {
+          var dens = nS ? hist[j] / (nS * bw) : 0, hgt = (base - top) * Math.min(1.1, dens / ymax);
+          ctx.fillRect(X(XL + j * bw) + 1, base - hgt, X(XL + (j + 1) * bw) - X(XL + j * bw) - 2, hgt);
+        }
+        ctx.globalAlpha = 1;
+        trail.forEach(function (t, k) { ctx.globalAlpha = (k + 1) / trail.length; ctx.fillStyle = colors.orange; ctx.beginPath(); ctx.arc(X(t), 22, k === trail.length - 1 ? 6 : 3, 0, 6.283); ctx.fill(); });
+        ctx.globalAlpha = 1;
+      } else {
+        var s = Math.exp(ls), qp = []; for (j = 0; j < NG; j++) qp.push([X(xs[j]), base - (base - top) * Math.min(1.1, npdf(xs[j], mu, s) / ymax)]);
+        curve(ctx, qp, colors.orange, { fill: .18, base: base, w: 3 });
+      }
+    }
+    function readout() {
+      $('#i-out').innerHTML = method === 'mcmc'
+        ? '<span class="chip">samples <b>' + nS + '</b></span><span class="chip">moves accepted <b>' + (nS ? pct(acc / nS) : '–') + '</b></span>'
+        : '<span class="chip">optimization steps <b>' + steps + '</b></span><span class="chip">mismatch (KL divergence) <b>' + kl.toFixed(3) + '</b></span><span class="chip">fitted bell <b>mean ' + mu.toFixed(2) + ', width ' + Math.exp(ls).toFixed(2) + '</b></span>';
+    }
+    var lp = loop(card, function (dt) {
+      timeAcc += dt; var more;
+      if (method === 'mcmc') { var n = Math.max(1, Math.round(dt / 16 * 6)); for (var k = 0; k < n && nS < 5000; k++) mcmcStep(); more = nS < 5000; }
+      else { if (timeAcc > 30) { timeAcc = 0; if (steps < 220) viStep(); } more = steps < 220; }
+      draw(); readout(); return more;
+    });
+    function run() {
+      reset();
+      if (reduce) { if (method === 'mcmc') while (nS < 5000) mcmcStep(); else while (steps < 220) viStep(); draw(); readout(); }
+      else lp.start();
+    }
+    seg(card, 'i', function (v) { method = v; run(); });
+    $('#i-replay').addEventListener('click', run);
+    reset(); draw(); readout();
+    onReveal.infer = run;
+  })();
+
+  /* ---------- 09 selective prediction ---------- */
+  (function deferral() {
+    var card = $('#defer'), tIn = $('#df-t'), N = 200, COLS = 25, r = seeded(23), cases = [], i, pop = 1, shownA = [];
+    for (i = 0; i < N; i++) { var u = r(); cases.push({ u: u, ok: r() > (.02 + .5 * u * u * u) }); }
+    cases.sort(function (a, b) { return a.u - b.u; });
+    for (i = 0; i < N; i++) shownA.push(0);
+    var g = canvasOf('defer-cv', draw);
+    function cut() { return N - Math.round(N * tIn.value / 100); }
+    function draw() {
+      var ctx = g.ctx, W = g.W, H = g.H, rows = N / COLS, cw = W / COLS, ch = H / rows, rad = Math.min(cw, ch) * .36, c = cut();
+      ctx.clearRect(0, 0, W, H);
+      for (var k = 0; k < N; k++) {
+        var x = (k % COLS + .5) * cw, y = (Math.floor(k / COLS) + .5) * ch, cs = cases[k], vis = Math.min(1, Math.max(0, pop * N - k) / 12);
+        if (vis <= 0) continue;
+        var deferred = k >= c;
+        ctx.globalAlpha = (deferred ? .3 : .95) * vis;
+        ctx.fillStyle = deferred ? colors.muted : cs.ok ? colors.mint : colors.red;
+        ctx.beginPath(); ctx.arc(x, y, rad * (.4 + .6 * vis), 0, 6.283); ctx.fill();
+        if (deferred && !cs.ok) { ctx.globalAlpha = .9 * vis; ctx.strokeStyle = colors.red; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, rad + 2, 0, 6.283); ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function readout() {
+      var c = cut(), wrong = 0, caught = 0, k;
+      for (k = 0; k < N; k++) { if (k < c && !cases[k].ok) wrong++; if (k >= c && !cases[k].ok) caught++; }
+      label('df-t-v', tIn.value + '%');
+      $('#df-out').innerHTML = '<span class="chip">answered by the model <b>' + c + '</b></span>' +
+        '<span class="chip">wrong answers given <b class="bad">' + wrong + '</b> (' + (c ? pct(wrong / c, 1) : '–') + ')</span>' +
+        '<span class="chip">sent to a human <b>' + (N - c) + '</b>, of which would have been wrong <b class="hl">' + caught + '</b></span>';
+    }
+    var lp = loop(card, function (dt) { pop = Math.min(1.1, pop + dt / 1600); draw(); return pop < 1.1; });
+    tIn.addEventListener('input', function () { readout(); draw(); });
+    readout(); pop = 0; draw();
+    onReveal.defer = function () { if (reduce) { pop = 1.1; draw(); return; } pop = 0; lp.start(); };
+  })();
+
+  // reduced motion / no observer: make sure every visual is in its final state
+  if (reduce || !('IntersectionObserver' in window)) Object.keys(onReveal).forEach(function (k) { onReveal[k](); });
+})();
+</script>
+</body>
+</html>

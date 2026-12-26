@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Your Diffusion Model is Secretly a Zero-Shot Classifier - Berardino Barile</title>
+<meta name="description" content="How a text-to-image diffusion model can classify images with no extra training: score each class prompt by how well the model denoises the image, then pick the best." />
+<meta name="theme-color" content="#060d11" />
+<link rel="canonical" href="https://berardinobarile.it/blog/diffusion-model-zero-shot-classifier.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Berardino Barile" />
+<meta property="og:title" content="Your Diffusion Model is Secretly a Zero-Shot Classifier" />
+<meta property="og:description" content="How a text-to-image diffusion model can classify images with no extra training: score each class prompt by how well the model denoises the image, then pick the best." />
+<meta property="og:url" content="https://berardinobarile.it/blog/diffusion-model-zero-shot-classifier.html" />
+<meta property="og:image" content="https://berardinobarile.it/assets/profile.jpg" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" type="image/png" href="/assets/logo-280.png" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { var s = localStorage.getItem('bnormal-theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.classList.add('js');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
+<style>
+/* ---------- tokens (same as berardinobarile.it) ---------- */
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --grad: linear-gradient(120deg, #0a9396 0%, #e9d8a6 55%, #f4a261 100%);
+  --radius: 20px; --radius-sm: 12px; --radius-pill: 999px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #060d11; --bg-2: #0a161b;
+  --surface: rgba(14, 32, 39, 0.62); --surface-solid: #0e2027; --surface-hover: rgba(18, 42, 51, 0.78);
+  --border: rgba(148, 210, 189, 0.12); --border-strong: rgba(148, 210, 189, 0.24);
+  --text: #e7f0f1; --muted: #9db3b8;
+  --teal-bright: #0a9396; --mint: #94d2bd; --gold: #e9d8a6; --orange: #f4a261; --red: #ff8a80;
+  --link: #94d2bd;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 42px -10px rgba(10, 147, 150, 0.6);
+  --header-bg: rgba(6, 13, 17, 0.72);
+  --chip-bg: rgba(148, 210, 189, 0.08); --chip-border: rgba(148, 210, 189, 0.2);
+  --net-node: #94d2bd; --net-line: rgba(148, 210, 189, 0.22); --net-pulse: #f4a261;
+  --hero-glow: rgba(0, 95, 115, 0.55);
+  --aurora-1: #0a9396; --aurora-2: #e9d8a6; --aurora-3: #005f73;
+  --track: rgba(148, 210, 189, 0.1);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8ef; --bg-2: #f3eedf;
+  --surface: rgba(255, 255, 255, 0.85); --surface-solid: #ffffff; --surface-hover: rgba(255, 255, 255, 0.96);
+  --border: rgba(0, 95, 115, 0.14); --border-strong: rgba(0, 95, 115, 0.28);
+  --text: #0b2a33; --muted: #4a6670;
+  --teal-bright: #0a7f8c; --mint: #2a8f80; --gold: #8a6d1a; --orange: #b85c1c; --red: #c0392b;
+  --link: #005f73;
+  --shadow: 0 10px 30px -14px rgba(0, 60, 70, 0.25);
+  --shadow-hover: 0 24px 50px -18px rgba(0, 60, 70, 0.35), 0 0 36px -12px rgba(10, 127, 140, 0.45);
+  --header-bg: rgba(251, 248, 239, 0.78);
+  --chip-bg: rgba(0, 95, 115, 0.06); --chip-border: rgba(0, 95, 115, 0.18);
+  --net-node: #005f73; --net-line: rgba(0, 95, 115, 0.2); --net-pulse: #e07a2f;
+  --hero-glow: rgba(10, 147, 150, 0.22);
+  --aurora-1: #0a9396; --aurora-2: #f4a261; --aurora-3: #94d2bd;
+  --track: rgba(0, 95, 115, 0.08);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+       background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .4s ease, color .4s ease; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+p { margin: 0 0 1.1em; }
+a { color: var(--link); text-decoration: none; transition: color .25s ease; }
+a:hover { color: var(--orange); }
+canvas, svg, img { display: block; max-width: 100%; }
+strong { color: var(--text); }
+.hl { color: var(--orange); font-weight: 700; }
+.hl--alt { color: var(--mint); font-weight: 700; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-theme='light'] .grad { background: linear-gradient(120deg, #005f73 0%, #0a7f8c 45%, #c0661f 100%); -webkit-background-clip: text; background-clip: text; }
+.mono { font-family: var(--font-mono); }
+.container { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.prose { width: min(100% - 2.5rem, 760px); margin-inline: auto; }
+.wide { width: min(100% - 2.5rem, 980px); margin-inline: auto; }
+::selection { background: rgba(244, 162, 97, .35); }
+
+/* ---------- scroll progress, header, back to top ---------- */
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 300; background: var(--grad);
+  transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px rgba(244, 162, 97, .55); pointer-events: none; }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h); border-bottom: 1px solid transparent;
+  transition: background-color .4s ease, border-color .4s ease; }
+.site-header.is-scrolled { background: var(--header-bg); border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.site-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--text); font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; }
+.brand:hover { color: var(--text); }
+.brand img { width: 36px; transition: transform .6s var(--ease-out); }
+.brand:hover img { transform: rotate(-12deg) scale(1.08); }
+.site-nav { margin-left: auto; }
+.site-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
+.site-nav a { position: relative; display: block; padding: .5rem .8rem; color: var(--muted); font-size: .93rem; font-weight: 500; }
+.site-nav a::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .28rem; height: 2px; border-radius: 2px;
+  background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--text); }
+.site-nav a:hover::after, .site-nav a.is-active::after { transform: scaleX(1); }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--chip-bg); color: var(--text); cursor: pointer; transition: transform .3s var(--ease-out), border-color .3s ease; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.icon-btn svg { width: 18px; height: 18px; }
+:root[data-theme='dark'] .i-moon, :root[data-theme='light'] .i-sun { display: none; }
+.i-sun { color: #f4a261; } .i-moon { color: #005f73; }
+@media (max-width: 720px) { .site-nav { display: none; } .site-header__actions { margin-left: auto; } }
+.back-to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 90; display: grid; place-items: center;
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(24px) scale(.85);
+  transition: opacity .35s ease, visibility .35s ease, transform .45s var(--ease-out), border-color .35s ease; }
+.back-to-top::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(#f4a261 calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 92vh; min-height: 92svh; display: grid; align-content: center; text-align: center;
+  padding: calc(var(--header-h) + 3rem) 0 5rem; overflow: hidden; isolation: isolate; }
+.hero__net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 1.4s ease; }
+.hero__net.is-ready { opacity: 1; }
+.hero__glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60% 55% at 72% 42%, var(--hero-glow), transparent 70%),
+              radial-gradient(40% 40% at 15% 85%, rgba(244, 162, 97, .09), transparent 70%),
+              radial-gradient(35% 35% at 20% 15%, rgba(10, 147, 150, .12), transparent 70%); }
+.hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.hero__badge { display: inline-flex; align-items: center; gap: .6rem; margin: 0 auto 1.6rem; padding: .4rem .95rem; border-radius: var(--radius-pill);
+  background: var(--chip-bg); border: 1px solid var(--chip-border); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #94d2bd; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #94d2bd; animation: live-ping 2s ease-out infinite; }
+.hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); letter-spacing: -.035em; max-width: 16ch; margin: 0 auto .9rem; }
+.hero__sub { max-width: 40rem; margin: 0 auto 2.2rem; color: var(--gold); font-weight: 600; font-size: clamp(1.05rem, .6vw + .9rem, 1.3rem); }
+.hero__formula { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .6rem; align-items: center; font-family: var(--font-head);
+  font-size: clamp(1rem, 1.2vw + .6rem, 1.35rem); padding: 1rem 1.4rem; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.term { padding: .25rem .7rem; border-radius: var(--radius-pill); border: 1px solid var(--chip-border); background: var(--chip-bg); }
+.term--a { color: var(--mint); } .term--b { color: var(--gold); } .term--c { color: var(--orange); }
+.op { color: var(--muted); }
+.scroll-hint { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px; border: 2px solid var(--border-strong); }
+.scroll-hint::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--orange); animation: wheel 1.8s ease-in-out infinite; }
+[data-hero-in] { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out), filter 1s var(--ease-out); }
+.hero-in [data-hero-in] { opacity: 1; transform: none; filter: none; }
+
+/* ---------- sections ---------- */
+.section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); isolation: isolate; }
+.section--alt { background: var(--bg-2); }
+.section--alt::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, rgba(244, 162, 97, .35) 50%, var(--border-strong) 80%, transparent); }
+.aurora { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora__blob { position: absolute; width: clamp(280px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .18;
+  animation: aurora-drift 22s ease-in-out infinite alternate; }
+.aurora__blob--1 { top: 5%; left: -10%; background: var(--aurora-1); }
+.aurora__blob--2 { bottom: 0; right: -8%; background: var(--aurora-2); opacity: .12; animation-duration: 26s; animation-delay: -6s; }
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-family: var(--font-mono); font-size: .8rem;
+  text-transform: uppercase; letter-spacing: .18em; color: var(--mint); }
+.eyebrow::before { content: ''; width: 28px; height: 2px; border-radius: 2px; background: var(--grad); }
+.section-title { font-size: clamp(2rem, 3.2vw + .5rem, 3.2rem); letter-spacing: -.03em; line-height: 1.08; margin-bottom: 1.4rem; }
+.lead { font-size: 1.18rem; color: var(--muted); }
+.prose p { color: var(--text); }
+.prose p.muted, .muted { color: var(--muted); }
+
+/* split words */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.w > span { display: inline-block; transform: translateY(110%); transition: transform .9s var(--ease-out); }
+.is-in .w > span, .is-in.w > span { transform: none; }
+
+/* reveal */
+[data-reveal] { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- cards ---------- */
+.card { position: relative; padding: clamp(1.4rem, 2.5vw, 2rem); border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow); isolation: isolate;
+  transition: transform .35s var(--ease-out), box-shadow .35s ease, border-color .35s ease, background-color .35s ease; }
+.card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1; }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 210, 189, .14), transparent 45%); }
+@media (hover: hover) {
+  .card--lift:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: transparent; background-color: var(--surface-hover); }
+  .card:hover::before, .card:hover::after { opacity: 1; }
+}
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.job__num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); letter-spacing: .14em; }
+.job h3 { font-size: 1.35rem; margin: .5rem 0 .6rem; }
+.job p { color: var(--muted); font-size: .98rem; margin-bottom: 1rem; }
+.job__icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: .9rem;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.job__icon svg { width: 26px; height: 26px; }
+.chip { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600;
+  background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.viz { margin: 2.2rem auto; }
+.viz__head { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+.viz__title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+.viz__cap { font-size: .9rem; color: var(--muted); margin: 1rem 0 0; }
+
+/* buttons / toggles */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.05rem; border-radius: var(--radius-pill); font: 600 .88rem var(--font-body);
+  border: 1px solid var(--border-strong); background: var(--chip-bg); color: var(--text); cursor: pointer;
+  transition: transform .3s var(--ease-out), border-color .3s ease, background .3s ease; }
+.btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+.btn--primary { background: linear-gradient(120deg, #0a9396 0%, #94d2bd 45%, #e9d8a6 75%, #f4a261 100%); color: #04222a; border-color: transparent; }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 4px; border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--chip-border); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 .85rem var(--font-body); padding: .45rem .95rem; border-radius: var(--radius-pill); cursor: pointer; transition: background .3s, color .3s; }
+.seg button.on { background: var(--grad); color: #04222a; }
+.field { margin-bottom: 1rem; }
+.field label { display: flex; justify-content: space-between; font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .45rem; }
+.field label b { color: var(--text); letter-spacing: 0; }
+.switch { display: flex; align-items: center; gap: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; user-select: none; }
+.switch input { display: none; }
+.switch i { flex: none; position: relative; width: 44px; height: 24px; border-radius: 99px; background: var(--track); border: 1px solid var(--border-strong); transition: background .3s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .3s var(--ease-out), background .3s; }
+.switch input:checked + i { background: rgba(244, 162, 97, .25); }
+.switch input:checked + i::after { transform: translateX(20px); background: var(--orange); }
+.speed__num { font: 700 2.8rem/1 var(--font-head); }
+.stat { font: .85rem var(--font-mono); color: var(--muted); margin-top: .6rem; }
+.verdict { margin-top: 1rem; font-weight: 700; font-family: var(--font-head); }
+.ok { color: var(--mint); } .bad { color: var(--red); }
+
+.qcard { display: flex; gap: 1.1rem; align-items: flex-start; }
+.qcard__n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #04222a; font: 700 1.2rem var(--font-head); }
+.pick__tier { font: 600 .75rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mint); }
+.pick h3 { font-size: 1.5rem; margin: .4rem 0 .7rem; }
+.pick p { color: var(--muted); font-size: .97rem; margin: 0; }
+
+.callout { position: relative; margin: 2rem 0; padding: 1.4rem 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.callout::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--grad); }
+.callout p:last-child { margin: 0; }
+.bigformula { text-align: center; font-family: var(--font-head); font-size: clamp(1.1rem, 1.6vw + .6rem, 1.6rem); line-height: 1.6; }
+
+/* footer */
+.site-footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--border); }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.site-footer__inner > div { display: flex; align-items: center; gap: .8rem; }
+.site-footer img { width: 32px; }
+
+/* ---------- demos for this post ---------- */
+input[type=range] { width: 100%; accent-color: #f4a261; cursor: pointer; }
+.tag-ill { display: inline-block; font: 600 .7rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  padding: .2rem .6rem; border-radius: var(--radius-pill); border: 1px dashed var(--border-strong); }
+
+/* 01 two ways to ask */
+.ask { display: grid; grid-template-columns: 130px 1fr; gap: 1.4rem; align-items: center; min-height: 230px; }
+.ask__img { width: 130px; height: 130px; border-radius: 16px; border: 1px solid var(--border-strong); }
+.ask__flow { display: grid; gap: .6rem; }
+.ask__row { display: grid; grid-template-columns: 34px 1fr auto; gap: .7rem; align-items: center; padding: .55rem .8rem; border-radius: 12px;
+  background: var(--track); border: 1px solid var(--border); font-size: .95rem; opacity: .35; transform: translateX(14px);
+  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out), border-color .4s, background .4s; }
+.ask__row.on { opacity: 1; transform: none; }
+.ask__row.best { border-color: var(--orange); background: rgba(244, 162, 97, .1); }
+.ask__arrow { font-family: var(--font-mono); color: var(--mint); text-align: center; }
+.ask__score { font: 600 .82rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+.ask__row.best .ask__score { color: var(--orange); }
+@media (max-width: 560px) { .ask { grid-template-columns: 1fr; } .ask__img { margin: 0 auto; } }
+
+/* 02 denoise demo */
+.dn { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; }
+@media (max-width: 820px) { .dn { grid-template-columns: 1fr; } }
+.dn__pics { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.dn__pic canvas { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--border-strong); background: #0e2027; }
+.dn__pic small { display: block; text-align: center; color: var(--muted); font: .75rem var(--font-mono); margin-top: .35rem; }
+.dn__rows { display: grid; gap: .8rem; }
+.dn__row { display: grid; grid-template-columns: 52px 1fr; gap: .9rem; align-items: center; padding: .5rem .7rem; border-radius: 14px;
+  border: 1px solid transparent; transition: border-color .4s, background .4s; }
+.dn__row.best { border-color: var(--orange); background: rgba(244, 162, 97, .07); }
+.dn__row canvas { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--border); background: #0e2027; }
+.dn__name b { white-space: nowrap; }
+.dn__name { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; margin-bottom: .35rem; }
+.dn__name b { font: 600 .82rem var(--font-mono); color: var(--muted); }
+.dn__row.best .dn__name b { color: var(--orange); }
+.ebar { position: relative; height: 14px; border-radius: 99px; background: var(--track); }
+.ebar__fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--grad); opacity: .85; transition: width .35s var(--ease-out); }
+.ebar__whisk { position: absolute; top: -5px; bottom: -5px; border-left: 2px solid var(--text); border-right: 2px solid var(--text); transition: left .35s var(--ease-out), width .35s var(--ease-out); }
+.ebar__whisk::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--text); }
+.dn__ctrl { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 1.4rem; }
+.dn__ctrl .field { flex: 1 1 260px; margin: 0; }
+
+/* 03 softmax */
+.soft { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+@media (max-width: 760px) { .soft { grid-template-columns: 1fr; } }
+.pbar { display: grid; grid-template-columns: 120px 1fr 56px; gap: .8rem; align-items: center; margin: .55rem 0; font-size: .9rem; }
+.pbar__track { height: 22px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.pbar__fill { height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, #0a9396, #94d2bd); transition: width .6s var(--ease-out); }
+.pbar.top .pbar__fill { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.pbar__v { font-family: var(--font-mono); text-align: right; font-size: .88rem; }
+
+/* 04 template + 05 clip bars */
+.lbar { display: grid; grid-template-columns: 170px 1fr 52px; gap: .8rem; align-items: center; margin: .6rem 0; font-size: .9rem; }
+.lbar__track { height: 22px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.lbar__fill { height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, #0a9396, #94d2bd); transition: width .7s var(--ease-out), background .4s; }
+.lbar.win .lbar__fill { background: linear-gradient(90deg, #e9d8a6, #f4a261); }
+.lbar.win > span:first-child::after { content: '  lowest'; font: 600 .72rem var(--font-mono); color: var(--orange); }
+.lbar__v { font-family: var(--font-mono); text-align: right; font-size: .88rem; }
+@media (max-width: 560px) { .lbar { grid-template-columns: 110px 1fr 46px; } .pbar { grid-template-columns: 90px 1fr 50px; } }
+.tmpl-q { font: 600 1rem var(--font-mono); color: var(--gold); margin: 0 0 1rem; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+@media (max-width: 760px) { .vs { grid-template-columns: 1fr; } }
+.vs__panel { padding: 1.1rem; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.vs__panel h4 { font-size: 1rem; margin-bottom: .2rem; }
+.vs__panel .muted { font-size: .85rem; margin-bottom: .6rem; }
+.vs__panel canvas { width: 100%; height: 190px; }
+.vs__pick { font: 600 .85rem var(--font-mono); margin-top: .6rem; }
+.scene { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.scene canvas { width: 92px; height: 92px; border-radius: 12px; border: 1px solid var(--border-strong); background: #0e2027; }
+
+/* 06 compute */
+.cost { display: grid; grid-template-columns: 280px 1fr; gap: 1.6rem; }
+@media (max-width: 820px) { .cost { grid-template-columns: 1fr; } }
+.cost canvas { width: 100%; height: 220px; border-radius: var(--radius-sm); background: var(--bg-2); border: 1px solid var(--border); }
+.meter { margin-top: 1rem; display: grid; gap: .7rem; }
+.meter__row { display: grid; grid-template-columns: 120px 1fr; gap: .8rem; align-items: center; font-size: .85rem; }
+.meter__track { height: 18px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.meter__fill { height: 100%; width: 0; border-radius: 99px; transition: width .6s var(--ease-out); }
+
+/* 07 robustness */
+.rob svg { width: 100%; height: auto; }
+.rob .pt { transition: opacity .5s ease, transform .6s var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.rob .trend { stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.6s var(--ease-out); }
+.rob.drawn .trend { stroke-dashoffset: 0; }
+.rob .star, .rob .gapline, .rob .gaplabel { opacity: 0; transition: opacity .6s ease; }
+.rob.er .star, .rob.er .gapline, .rob.er .gaplabel { opacity: 1; }
+
+/* 08 strengths / limits */
+.sl .grid2 { margin-top: .4rem; }
+.slc { opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
+.slc.on { opacity: 1; transform: none; }
+.slc h3 { font-size: 1.15rem; margin: .3rem 0 .4rem; }
+.slc p { color: var(--muted); font-size: .95rem; margin: 0; }
+
+/* 09 guidance */
+.guide { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+.guide .switch { margin: .8rem 0; font-weight: 500; font-size: .95rem; line-height: 1.45; }
+.gauge { margin-top: 1.4rem; height: 16px; border-radius: 99px; background: linear-gradient(90deg, #ff8a80, #e9d8a6 50%, #94d2bd); position: relative; }
+.gauge__dot { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--surface-solid);
+  border: 3px solid var(--text); left: 50%; transition: left .6s var(--ease-out); box-shadow: 0 0 14px rgba(244, 162, 97, .6); }
+.gauge__labels { display: flex; justify-content: space-between; font: .75rem var(--font-mono); color: var(--muted); margin-top: .5rem; }
+
+/* 10 hub */
+.hub svg { width: 100%; height: auto; }
+.hub .node { cursor: pointer; }
+.hub .node rect { transition: stroke .3s, fill .3s; }
+.hub .node.sel rect { stroke: #f4a261; }
+.hub__info { min-height: 3.4em; margin-top: .8rem; color: var(--muted); }
+
+/* further reading */
+.reads { display: grid; gap: .8rem; }
+.reads a { display: block; }
+.reads .card { padding: 1rem 1.2rem; }
+.reads small { display: block; color: var(--muted); font-size: .82rem; }
+
+@keyframes aurora-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-4vw,8vh,0) scale(.92); } }
+@keyframes live-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal], [data-hero-in], .w > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+html:not(.js) [data-reveal], html:not(.js) [data-hero-in], html:not(.js) .w > span { opacity: 1; transform: none; filter: none; }
+</style>
+</head>
+<body>
+<div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+<header id="site-header" class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Berardino Barile, home">
+      <img src="/assets/logo-280.png" alt="Logo" width="36" height="35" />
+      <span>Berardino Barile</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/publications.html">Publications</a></li>
+        <li><a href="/blog.html" class="is-active">Blog</a></li>
+        <li><a href="/presentation.html">Presentation</a></li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero__badge" data-hero-in><span class="live-dot"></span>Blog · Generative AI</div>
+    <h1 data-hero-in>Your diffusion model is secretly a <span class="grad">zero-shot classifier</span></h1>
+    <p class="hero__sub" data-hero-in>The model that paints pictures from text can also recognise them, with no extra training: ask which description explains the image best.</p>
+    <div class="hero__formula" data-hero-in>
+      <span class="term term--a">each class prompt</span><span class="op">→</span>
+      <span class="term term--b">denoising error</span><span class="op">→</span>
+      <span class="term term--c">lowest error wins</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<!-- ================= 01 BIG PICTURE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>01 / The big picture</p>
+    <h2 class="section-title" data-split>A painter that can also name what it sees</h2>
+    <p class="lead" data-reveal>Diffusion models are usually introduced as image generators: you type a prompt and the model paints a new picture. The paper <em>Your Diffusion Model is Secretly a Zero-Shot Classifier</em> shows a less obvious fact. The same model can also <strong>recognise</strong> images.</p>
+    <p data-reveal>A text-to-image diffusion model can classify images without training a separate classifier head for each task. That is what <strong>zero-shot</strong> means here: you hand it a list of class names it was never specifically trained to sort, and it sorts.</p>
+    <p data-reveal>This blurs the line between <strong>generative</strong> and <strong>discriminative</strong> AI. A normal classifier learns a direct mapping from image to label. Here we ask a different question: <strong>which class description makes this image most plausible under the model?</strong> Flip the toggle to see the two ways of asking.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="ask">
+      <div class="viz__head">
+        <div class="viz__title">Two ways to ask “what is this?”</div>
+        <div class="seg" role="group" aria-label="Question type"><button data-a="disc">Discriminative</button><button class="on" data-a="gen">Generative</button></div>
+      </div>
+      <div class="ask">
+        <canvas class="ask__img" id="ask-img" width="260" height="260" aria-hidden="true"></canvas>
+        <div class="ask__flow" id="ask-flow"></div>
+      </div>
+      <p class="viz__cap" id="ask-cap"></p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>That shift in viewpoint opens the door to stronger <strong>compositional reasoning</strong> (understanding how parts of a scene relate, like what sits on top of what) and, in several settings, better behaviour when the test images look different from the training data.</p>
+    <div class="callout" data-reveal><p><strong>The core idea in one sentence.</strong> For each candidate class prompt, run the diffusion model as a conditional density estimator, score how well it explains the input image, and pick the class with the best score.</p></div>
+  </div>
+</section>
+
+<!-- ================= 02 HOW IT WORKS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>02 / How it works</p>
+    <h2 class="section-title" data-split>Add noise, then see which prompt cleans it best</h2>
+    <p data-reveal>The method, usually called <strong>Diffusion Classifier</strong>, takes a pre-trained text-to-image diffusion model such as Stable Diffusion and turns it into a zero-shot classifier purely through scoring. No weights change.</p>
+    <p data-reveal>A diffusion model is trained on one job: take an image with random noise mixed in, and predict the noise that was added, given a text prompt. If you know the noise, you can remove it. The recipe for classification reuses that job:</p>
+  </div>
+  <div class="wide grid3" style="margin-top:1.6rem">
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">1</div><div><h3 style="font-size:1.1rem;margin-bottom:.4rem">Write class prompts</h3><p class="muted" style="margin:0;font-size:.95rem">One per class, for example “a photo of a golden retriever”.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">2</div><div><h3 style="font-size:1.1rem;margin-bottom:.4rem">Score each prompt</h3><p class="muted" style="margin:0;font-size:.95rem">Noise the input image <em>x</em>, let the model predict the noise under prompt <em>c</em>, and measure the error. That loss, or energy, says how compatible <em>x</em> is with <em>c</em>.</p></div></div>
+    <div class="card card--lift qcard" data-reveal><div class="qcard__n">3</div><div><h3 style="font-size:1.1rem;margin-bottom:.4rem">Turn scores into a pick</h3><p class="muted" style="margin:0;font-size:.95rem">Convert the per-class losses into probabilities, typically a softmax over negative losses, and predict the most probable class.</p></div></div>
+  </div>
+  <div class="prose" style="margin-top:2rem">
+    <div class="callout" data-reveal><p><strong>Intuition.</strong> A lower reconstruction or noise-prediction error under a class prompt means the model believes that prompt better explains the observed image.</p></div>
+    <p data-reveal>One noisy copy is a poor judge, though. The noise is random, and some noise levels (called <strong>timesteps</strong>) are more informative than others, so a single measurement can rank the classes wrongly. Reliable scoring requires <strong>averaging over many noise samples and timesteps</strong>. Watch it happen: each new sample adds one measurement per prompt, and the error bars shrink.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="dn">
+      <div class="viz__head">
+        <div class="viz__title">Scoring four prompts by denoising error</div>
+        <span class="tag-ill">Toy simulation</span>
+      </div>
+      <div class="dn">
+        <div>
+          <div class="dn__pics">
+            <div class="dn__pic"><canvas id="dn-clean" width="96" height="96" aria-hidden="true"></canvas><small>input image</small></div>
+            <div class="dn__pic"><canvas id="dn-noisy" width="96" height="96" aria-hidden="true"></canvas><small id="dn-t">noised, t = 0.50</small></div>
+          </div>
+          <p class="stat" id="dn-stat" style="margin-top:1rem"></p>
+          <p class="verdict" id="dn-verdict"></p>
+        </div>
+        <div class="dn__rows" id="dn-rows"></div>
+      </div>
+      <div class="dn__ctrl">
+        <div class="field"><label for="dn-n">Noise samples × timesteps <b id="dn-nv">1</b></label><input type="range" id="dn-n" min="1" max="64" value="1" /></div>
+        <button class="btn" id="dn-play" type="button">▶ Stream samples</button>
+        <button class="btn" id="dn-new" type="button">↻ New noise</button>
+      </div>
+      <p class="viz__cap">Small thumbnails show the model’s guess of the clean image under each prompt. Bars show the average error, whiskers its uncertainty. With one sample the two circles often swap places; with many, the right prompt pulls clearly ahead.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>In standard notation, the score for class <em>c</em> is the average squared gap between the true noise and the predicted noise:</p>
+    <div class="callout bigformula" data-reveal>L(c) = average over t, ε of ‖ <span class="hl--alt">ε</span> − <span style="color:var(--gold)">ε̂(x<sub>t</sub>, t, c)</span> ‖²</div>
+    <p data-reveal class="muted">Here <em>x<sub>t</sub></em> is the image with noise <em>ε</em> mixed in at level <em>t</em>, and <em>ε̂</em> is the model’s prediction of that noise when it is told the prompt <em>c</em>. This is the same quantity the model minimised during training.</p>
+  </div>
+</section>
+
+<!-- ================= 03 SOFTMAX ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>03 / From errors to probabilities</p>
+    <h2 class="section-title" data-split>Lower error, higher probability</h2>
+    <p data-reveal>Errors are not probabilities yet. The usual conversion is a <strong>softmax over negative losses</strong>: flip the sign so that a small error becomes a large number, exponentiate, and divide by the total so everything adds up to one.</p>
+    <div class="callout bigformula" data-reveal>p(c | x) = e<sup>−L(c)</sup> ÷ Σ e<sup>−L(c′)</sup></div>
+    <p data-reveal>Drag the losses and watch the probabilities move. Then change the scale. The ranking never changes, but the confidence does, a lot. That is why reading these numbers as real confidence needs care.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="soft">
+      <div class="viz__head">
+        <div class="viz__title">Softmax over negative losses</div>
+        <div class="seg" role="group" aria-label="Score scale"><button class="on" data-s="1">scale ×1</button><button data-s="5">×5</button><button data-s="20">×20</button></div>
+      </div>
+      <div class="soft">
+        <div id="soft-sliders"></div>
+        <div>
+          <div id="soft-bars"></div>
+          <p class="verdict" id="soft-verdict"></p>
+          <button class="btn" id="soft-use" type="button" style="margin-top:.6rem">Use the scores from section 02</button>
+        </div>
+      </div>
+      <p class="viz__cap">“Scale” multiplies every negative loss before the softmax. The same losses can look like a coin flip or like near certainty.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 PROMPTS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>04 / Prompt sensitivity</p>
+    <h2 class="section-title" data-split>The wording of the question changes the answer</h2>
+    <p data-reveal>The class prompt is the only handle you have on the model, so its exact wording matters. <strong>Prompt templates</strong>, the fixed sentence around the class name, can significantly affect final accuracy.</p>
+    <p data-reveal>Pick a template below. The image stays the same; only the sentence around the class names changes.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="tmpl">
+      <div class="viz__head">
+        <div class="viz__title">Same image, four templates</div>
+        <span class="tag-ill">Illustrative scores</span>
+      </div>
+      <div class="seg" role="group" aria-label="Template" id="tmpl-seg" style="margin-bottom:1.2rem"></div>
+      <p class="tmpl-q" id="tmpl-q"></p>
+      <div id="tmpl-bars"></div>
+      <p class="verdict" id="tmpl-verdict"></p>
+      <p class="viz__cap">Input: a photo of a golden retriever. Lower error is better. The numbers are made up to show the effect: a different template can reorder close classes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 VS CLIP ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>05 / Not another CLIP</p>
+    <h2 class="section-title" data-split>Matching labels versus explaining pixels</h2>
+    <p data-reveal>The best-known zero-shot classifiers, like <strong>CLIP</strong>, use two encoders: one turns the image into a vector, the other turns each text into a vector, and the class whose vector points closest to the image wins. That is <strong>embedding similarity</strong>.</p>
+    <p data-reveal>Diffusion Classifier uses a <strong>generative compatibility score</strong> instead: can this prompt actually rebuild these pixels? That can capture finer relationships between image and text, and it often helps with <strong>compositional</strong> concepts, where plain embedding similarity can be brittle. Two prompts with the same words in a different order can land almost on top of each other in embedding space.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="clip">
+      <div class="viz__head">
+        <div class="viz__title">Same two prompts, two ways to score</div>
+        <div class="seg" role="group" aria-label="Image"><button class="on" data-c="a">Image A</button><button data-c="b">Image B</button></div>
+      </div>
+      <div class="scene">
+        <canvas id="clip-scene" width="184" height="184" aria-hidden="true"></canvas>
+        <div>
+          <div class="mono" style="font-size:.85rem;color:var(--muted)">prompt 1: <span style="color:var(--mint)">a red cube on a blue sphere</span></div>
+          <div class="mono" style="font-size:.85rem;color:var(--muted)">prompt 2: <span style="color:var(--gold)">a blue cube on a red sphere</span></div>
+        </div>
+      </div>
+      <div class="vs">
+        <div class="vs__panel">
+          <h4>CLIP-style: embedding distance</h4>
+          <p class="muted">Closest text vector wins.</p>
+          <canvas id="clip-emb" aria-hidden="true"></canvas>
+          <div class="vs__pick" id="clip-pick1"></div>
+        </div>
+        <div class="vs__panel">
+          <h4>Diffusion: reconstruction error</h4>
+          <p class="muted">Lowest denoising error wins.</p>
+          <div id="clip-bars" style="padding-top:1.2rem"></div>
+          <div class="vs__pick" id="clip-pick2" style="margin-top:2.6rem"></div>
+        </div>
+      </div>
+      <p class="viz__cap"><span class="tag-ill">Illustrative</span> Both prompts contain the same words, so a bag-of-words style embedding puts them nearly in the same spot and the margin is razor thin. Rebuilding the pixels forces the model to care which colour sits on top.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 COMPUTE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>06 / The price</p>
+    <h2 class="section-title" data-split>Every class costs a stack of model runs</h2>
+    <p data-reveal>The trade-off is <strong>compute</strong>. A discriminative model scores an image in one pass. Diffusion Classifier has to run the big denoising network once for every class, for every noise sample and timestep. The work grows as <span class="hl">classes × samples</span>, so latency and cost become the main practical questions.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="cost">
+      <div class="viz__head">
+        <div class="viz__title">Compute meter</div>
+        <span class="tag-ill">Counts passes, not seconds</span>
+      </div>
+      <div class="cost">
+        <div>
+          <div class="field"><label for="cost-k">Classes <b id="cost-kv">10</b></label><input type="range" id="cost-k" min="0" max="100" value="33" /></div>
+          <div class="field"><label for="cost-s">Samples per class <b id="cost-sv">20</b></label><input type="range" id="cost-s" min="0" max="100" value="40" /></div>
+          <div style="margin-top:1rem"><span class="speed__num grad" id="cost-num">0</span> <span class="muted" style="font-size:.9rem">denoiser passes per image</span></div>
+          <div class="stat" id="cost-math"></div>
+        </div>
+        <div>
+          <canvas id="cost-grid" aria-hidden="true"></canvas>
+          <div class="meter">
+            <div class="meter__row"><span>Diffusion</span><div class="meter__track"><div class="meter__fill" id="cost-f1" style="background:linear-gradient(90deg,#e9d8a6,#f4a261)"></div></div></div>
+            <div class="meter__row"><span>CLIP-style</span><div class="meter__track"><div class="meter__fill" id="cost-f2" style="background:linear-gradient(90deg,#0a9396,#94d2bd)"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="viz__cap">Each cell is one run of the denoising network. Bars use a log scale. A CLIP-style model needs one image pass; its class text vectors can be computed once and reused.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 FINDINGS ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>07 / What the paper found</p>
+    <h2 class="section-title" data-split>Strong, not unbeatable, and sturdier under shift</h2>
+  </div>
+  <div class="wide grid3 viz">
+    <div class="card card--lift job" data-reveal><div class="job__num">FINDING 01</div><h3>Strong zero-shot results</h3><p>Good classification performance using only pre-trained diffusion models.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">FINDING 02</div><h3>Beats other extraction tricks</h3><p>Outperforms alternative ways of pulling a classifier out of a diffusion model on several benchmarks.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">FINDING 03</div><h3>Still a gap at the top</h3><p>On some tasks the best discriminative systems remain ahead.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">FINDING 04</div><h3>Better at composition</h3><p>Notably stronger compositional reasoning in challenging multimodal settings.</p></div>
+    <div class="card card--lift job" data-reveal><div class="job__num">FINDING 05</div><h3>Promising robustness</h3><p>Encouraging “effective robustness” trends under distribution shift.</p></div>
+  </div>
+  <div class="prose">
+    <p data-reveal>The last finding needs a picture. <strong>Distribution shift</strong> means the test images differ from what the model saw in training: sketches instead of photos, new lighting, new sources. Almost every classifier drops when that happens, and models that score higher on normal data usually score higher under shift too, roughly along a line. <strong>Effective robustness</strong> is how far a model sits <em>above</em> that line: better under shift than its normal accuracy would predict.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card rob" data-reveal id="rob">
+      <div class="viz__head">
+        <div class="viz__title">What “effective robustness” means</div>
+        <div class="seg" role="group" aria-label="View"><button class="on" data-r="trend">The usual trend</button><button data-r="er">A model above it</button></div>
+      </div>
+      <svg viewBox="0 0 600 330" id="rob-svg" aria-hidden="true"></svg>
+      <p class="viz__cap"><span class="tag-ill">Schematic</span> No real data points. Grey dots stand for typical classifiers; the orange star stands for a model with effective robustness.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal>The paper reports improved effective robustness in some settings compared with discriminative baselines extracted the usual way. Generative scoring can stay useful when test data drifts away from the training data.</p>
+    <div class="callout" data-reveal><p><strong>Read it carefully.</strong> This is not “diffusion always wins”. It suggests that generative modelling brings a different bias, one that helps in certain kinds of shift, especially when meaning and composition matter.</p></div>
+  </div>
+</section>
+
+<!-- ================= 08 STRENGTHS / LIMITS ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>08 / Strengths and frictions</p>
+    <h2 class="section-title" data-split>What you gain, what you pay</h2>
+  </div>
+  <div class="wide viz">
+    <div class="card sl" data-reveal id="sl">
+      <div class="viz__head">
+        <div class="viz__title" id="sl-title">Strengths</div>
+        <div class="seg" role="group" aria-label="Side"><button class="on" data-l="s">Strengths</button><button data-l="l">Limitations</button></div>
+      </div>
+      <div class="grid2" id="sl-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 GUIDANCE ================= -->
+<section class="section">
+  <div class="aurora" aria-hidden="true"><div class="aurora__blob aurora__blob--1"></div><div class="aurora__blob aurora__blob--2"></div></div>
+  <div class="prose">
+    <p class="eyebrow" data-reveal>09 / Practical guidance</p>
+    <h2 class="section-title" data-split>Should you use it?</h2>
+    <p data-reveal>Tick what is true for your project. The needle moves toward a diffusion classifier or toward a plain discriminative one.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card" data-reveal id="guide">
+      <div class="guide">
+        <div>
+          <div class="pick__tier">Use this approach when</div>
+          <label class="switch"><input type="checkbox" data-g="1"><i></i>You need zero-shot recognition over class lists that keep changing.</label>
+          <label class="switch"><input type="checkbox" data-g="1"><i></i>Compositional reasoning matters more than raw low-latency throughput.</label>
+          <label class="switch"><input type="checkbox" data-g="1"><i></i>You want one generative framework for both making and understanding images.</label>
+        </div>
+        <div>
+          <div class="pick__tier" style="color:var(--orange)">Be cautious when</div>
+          <label class="switch"><input type="checkbox" data-g="-1"><i></i>Latency and inference budget are strict.</label>
+          <label class="switch"><input type="checkbox" data-g="-1"><i></i>You need very stable, prompt-insensitive deployment at scale.</label>
+        </div>
+      </div>
+      <div class="gauge"><div class="gauge__dot" id="g-dot"></div></div>
+      <div class="gauge__labels"><span>discriminative classifier</span><span>either</span><span>diffusion classifier</span></div>
+      <p class="verdict" id="g-verdict"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 PERSPECTIVE ================= -->
+<section class="section section--alt">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>10 / The bigger picture</p>
+    <h2 class="section-title" data-split>Generators that understand</h2>
+    <p data-reveal>This paper is part of a bigger trend. Generative models are not just content creators; they are increasingly becoming general-purpose <strong>world models</strong>. If a model can assign meaningful compatibility scores to image-text pairs, it can support tasks beyond generation. Click a task to see how.</p>
+  </div>
+  <div class="wide viz">
+    <div class="card hub" data-reveal id="hub">
+      <svg viewBox="0 0 640 300" id="hub-svg" aria-hidden="true"></svg>
+      <p class="hub__info" id="hub-info"></p>
+    </div>
+  </div>
+  <div class="prose">
+    <p data-reveal><em>Your Diffusion Model is Secretly a Zero-Shot Classifier</em> is an elegant demonstration that a pre-trained diffusion model already contains useful recognition abilities. It is not a universal replacement for discriminative classifiers. It is a compelling alternative when composition and open-ended meaning are central.</p>
+    <div class="callout" data-reveal><p><strong>The one thing to remember.</strong> Don’t underestimate what generative models already know: to classify an image, ask which description lets the model rebuild it best.</p></div>
+  </div>
+</section>
+
+<!-- ================= FURTHER READING ================= -->
+<section class="section" style="padding-top:3rem">
+  <div class="prose">
+    <p class="eyebrow" data-reveal>Further reading</p>
+    <div class="reads">
+      <a class="card card--lift" data-reveal href="https://arxiv.org/abs/2303.16203">Your Diffusion Model is Secretly a Zero-Shot Classifier<small>arXiv</small></a>
+      <a class="card card--lift" data-reveal href="https://diffusion-classifier.github.io/">Project page: Diffusion Classifier<small>diffusion-classifier.github.io</small></a>
+      <a class="card card--lift" data-reveal href="https://arxiv.org/abs/2103.00020">CLIP: Learning Transferable Visual Models From Natural Language Supervision<small>arXiv</small></a>
+    </div>
+    <p data-reveal style="margin-top:2rem"><a href="/blog.html">← Back to the blog</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div><img src="/assets/logo-280.png" alt="" width="32" height="31" /><span>© 2026 Berardino Barile | All rights reserved</span></div>
+  </div>
+</footer>
+
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+  var redraws = [];
+
+  /* ---------- theme ---------- */
+  $('#theme-toggle').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('bnormal-theme', t); } catch (e) {}
+    readColors();
+    redraws.forEach(function (f) { f(); });
+  });
+
+  /* ---------- scroll: progress, header, back to top ---------- */
+  var prog = $('#scroll-progress'), header = $('#site-header'), toTop = $('#back-to-top');
+  function onScroll() {
+    var y = window.scrollY, max = root.scrollHeight - root.clientHeight || 1, p = Math.min(1, y / max);
+    prog.style.transform = 'scaleX(' + p + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    toTop.classList.toggle('is-visible', y > 700);
+    toTop.style.setProperty('--p', p);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  onScroll();
+
+  /* ---------- card spotlight ---------- */
+  $$('.card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ---------- split titles into rising words ---------- */
+  $$('[data-split]').forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var outer = document.createElement('span'), inner = document.createElement('span');
+      outer.className = 'w'; inner.textContent = w; inner.style.transitionDelay = (i * 70) + 'ms';
+      outer.appendChild(inner); el.appendChild(outer); el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var onReveal = {};
+  function reveal(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    if (el.id && onReveal[el.id]) onReveal[el.id]();
+  }
+  var targets = $$('[data-reveal], [data-split]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(reveal);
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add('hero-in'); }, 80); });
+  $$('[data-hero-in]').forEach(function (el, i) { el.style.transitionDelay = (150 + i * 140) + 'ms'; });
+
+  /* ---------- count-up numbers ---------- */
+  function countTo(el, to, dec, dur) {
+    var from = parseFloat(el.dataset.v || '0'), t0 = performance.now(); dur = reduce ? 0 : (dur || 900);
+    el.dataset.v = to;
+    function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- helpers ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185 * v); }
+  function segs(card, attr, fn) {
+    var bs = $$('.seg button', card);
+    bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.classList.toggle('on', x === b); }); fn(b.dataset[attr]); }); });
+  }
+  function fitCanvas(cv) { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), ctx = cv.getContext('2d'); cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); return { ctx: ctx, W: r.width, H: r.height }; }
+  function whenVisible(el, on, off) { if (!('IntersectionObserver' in window)) { on(); return; } new IntersectionObserver(function (e) { if (e[0].isIntersecting) on(); else off(); }).observe(el); }
+  /* shapes used as toy "images" */
+  function shape(ctx, s, col, x, y, sz) {
+    ctx.fillStyle = col; ctx.beginPath();
+    if (s === 'circle') ctx.arc(x, y, sz * .5, 0, 6.283);
+    else if (s === 'square') ctx.rect(x - sz * .45, y - sz * .45, sz * .9, sz * .9);
+    else { ctx.moveTo(x, y - sz * .5); ctx.lineTo(x + sz * .52, y + sz * .42); ctx.lineTo(x - sz * .52, y + sz * .42); ctx.closePath(); }
+    ctx.fill();
+  }
+  function noiseOver(ctx, w, h, amt, r) {
+    if (amt <= 0) return;
+    var img = ctx.getImageData(0, 0, w, h), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var n = r() * 255;
+      d[i] = d[i] * (1 - amt) + n * amt; d[i + 1] = d[i + 1] * (1 - amt) + (r() * 255) * amt; d[i + 2] = d[i + 2] * (1 - amt) + (r() * 255) * amt;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* ---------- hero network ---------- */
+  var colors = {};
+  function readColors() { colors.node = css('--net-node'); colors.line = css('--net-line'); colors.pulse = css('--net-pulse'); colors.mint = css('--mint'); colors.gold = css('--gold'); colors.orange = css('--orange'); colors.track = css('--track'); colors.muted = css('--muted'); colors.text = css('--text'); colors.border = css('--border-strong'); colors.bg2 = css('--bg-2'); }
+  readColors();
+  (function net() {
+    var cv = $('#net'), ctx = cv.getContext('2d'), W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 }, running = true;
+    function resize() {
+      var r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(28, W * H / 15000)));
+      nodes = []; for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: 1 + Math.random() * 1.8 });
+    }
+    resize(); window.addEventListener('resize', resize);
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+    var D = 140;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1;
+        dx = mouse.x - a.x; dy = mouse.y - a.y; d = Math.hypot(dx, dy);
+        if (d < 180) { a.x += dx * .004; a.y += dy * .004; }
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < D) {
+          ctx.globalAlpha = 1 - d / D; ctx.strokeStyle = colors.line;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (pulses.length < 14 && Math.random() < .0009) pulses.push({ a: a, b: b, t: 0 });
+        }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.node;
+      for (i = 0; i < nodes.length; i++) { ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = colors.pulse; ctx.shadowColor = colors.pulse; ctx.shadowBlur = 12;
+      for (i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i]; p.t += .018; if (p.t >= 1) { pulses.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.t, p.a.y + (p.b.y - p.a.y) * p.t, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+    cv.classList.add('is-ready');
+    if (reduce) { running = false; frame = function () {}; return; }
+    new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- 01 two ways to ask ---------- */
+  (function ask() {
+    var cv = $('#ask-img'), ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0e2027'; ctx.fillRect(0, 0, 260, 260);
+    ctx.fillStyle = '#123540'; ctx.fillRect(0, 170, 260, 90);
+    shape(ctx, 'circle', '#e76f51', 130, 120, 120);
+    var flow = $('#ask-flow'), cap = $('#ask-cap'), timers = [];
+    var GEN = [['a photo of a red circle', '0.94', true], ['a photo of an orange circle', '1.07'], ['a photo of a teal square', '1.46'], ['a photo of a mint triangle', '1.71']];
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function set(mode) {
+      clear(); flow.innerHTML = '';
+      if (mode === 'disc') {
+        [['→', 'image goes into a trained classifier head', ''], ['→', 'the head outputs one label', ''], ['=', 'red circle', 'fixed label set']].forEach(function (r, i) {
+          flow.insertAdjacentHTML('beforeend', '<div class="ask__row' + (i === 2 ? ' best-d' : '') + '"><span class="ask__arrow">' + r[0] + '</span><span>' + r[1] + '</span><span class="ask__score">' + r[2] + '</span></div>');
+        });
+        cap.textContent = 'Image in, label out. The classifier only knows the labels it was trained on.';
+      } else {
+        GEN.forEach(function (g) { flow.insertAdjacentHTML('beforeend', '<div class="ask__row"><span class="ask__arrow">?</span><span>' + g[0] + '</span><span class="ask__score">error ' + g[1] + '</span></div>'); });
+        cap.textContent = 'Each description tries to explain the image; the one with the lowest error wins. Any list of prompts works. Numbers are illustrative.';
+      }
+      var rows = $$('.ask__row', flow);
+      rows.forEach(function (r, i) {
+        timers.push(setTimeout(function () {
+          r.classList.add('on');
+          if (mode === 'gen' && i === rows.length - 1) timers.push(setTimeout(function () { rows[0].classList.add('best'); }, 450));
+          if (mode === 'disc' && i === rows.length - 1) r.classList.add('best');
+        }, reduce ? 0 : 250 + i * 420));
+      });
+    }
+    var cur = 'gen';
+    segs($('#ask'), 'a', function (m) { cur = m; set(m); });
+    onReveal.ask = function () { set(cur); };
+  })();
+
+  /* ---------- 02 denoising demo ---------- */
+  var dnMeans = null;
+  (function dn() {
+    var C = [
+      { n: 'a red circle', s: 'circle', col: '#e76f51', gap: 0 },
+      { n: 'an orange circle', s: 'circle', col: '#f4a261', gap: .12 },
+      { n: 'a teal square', s: 'square', col: '#0a9396', gap: .5 },
+      { n: 'a mint triangle', s: 'tri', col: '#94d2bd', gap: .75 }
+    ];
+    var MAX = 64, SIG = .45, seed = 11, err, ts, n = 1, playing = 0;
+    var rowsBox = $('#dn-rows'), slider = $('#dn-n'), rr = rng(99);
+    C.forEach(function (c, i) {
+      rowsBox.insertAdjacentHTML('beforeend', '<div class="dn__row"><canvas width="52" height="52"></canvas><div><div class="dn__name"><span>“a photo of ' + c.n + '”</span><b>–</b></div><div class="ebar"><div class="ebar__fill"></div><div class="ebar__whisk"></div></div></div></div>');
+    });
+    var rows = $$('.dn__row', rowsBox);
+    function gen() {
+      var r = rng(seed++); ts = []; err = C.map(function () { return []; });
+      for (var k = 0; k < MAX; k++) {
+        ts.push(.2 + .7 * r());
+        C.forEach(function (c, i) { err[i].push(Math.max(.08, 1 + c.gap + SIG * gauss(r))); });
+      }
+    }
+    function drawImg(cv, s, col, amt) {
+      var ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+      ctx.fillStyle = '#0e2027'; ctx.fillRect(0, 0, w, h);
+      shape(ctx, s, col, w / 2, h / 2, w * .58);
+      noiseOver(ctx, w, h, amt, rr);
+    }
+    var MAXE = 2.6;
+    function render() {
+      var t = ts[n - 1], stats = C.map(function (c, i) {
+        var a = err[i].slice(0, n), m = a.reduce(function (x, y) { return x + y; }, 0) / n;
+        var v = n > 1 ? a.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (n - 1) : SIG * SIG;
+        return { m: m, se: Math.sqrt(v / n) };
+      });
+      dnMeans = stats.map(function (s) { return s.m; });
+      var best = 0; stats.forEach(function (s, i) { if (s.m < stats[best].m) best = i; });
+      var sorted = stats.slice().sort(function (a, b) { return a.m - b.m; });
+      var clear = sorted[1].m - sorted[0].m > 2 * Math.hypot(sorted[0].se, sorted[1].se);
+      drawImg($('#dn-clean'), 'circle', '#e76f51', 0);
+      drawImg($('#dn-noisy'), 'circle', '#e76f51', t * .85);
+      $('#dn-t').textContent = 'noised, t = ' + t.toFixed(2);
+      rows.forEach(function (row, i) {
+        var s = stats[i];
+        drawImg($('canvas', row), C[i].s, C[i].col, t * .85 * (.35 + .5 * Math.min(1, C[i].gap * 1.5)));
+        $('.ebar__fill', row).style.width = Math.min(100, s.m / MAXE * 100) + '%';
+        var lo = Math.max(0, s.m - s.se), hi = Math.min(MAXE, s.m + s.se);
+        var wk = $('.ebar__whisk', row); wk.style.left = (lo / MAXE * 100) + '%'; wk.style.width = Math.max(.6, (hi - lo) / MAXE * 100) + '%';
+        $('.dn__name b', row).textContent = s.m.toFixed(2) + ' ± ' + s.se.toFixed(2);
+        row.classList.toggle('best', i === best);
+      });
+      $('#dn-nv').textContent = n;
+      $('#dn-stat').textContent = n + ' measurement' + (n > 1 ? 's' : '') + ' per prompt · ' + (n * C.length) + ' model runs';
+      var v = $('#dn-verdict');
+      v.className = 'verdict ' + (clear && best === 0 ? 'ok' : 'bad');
+      v.textContent = clear ? 'Clear winner: “' + C[best].n + '”.' : 'Too close to call. Pick: “' + C[best].n + '”, but the ranking can still flip.';
+    }
+    function setN(k) { n = Math.max(1, Math.min(MAX, k)); slider.value = n; render(); }
+    function play() {
+      clearInterval(playing);
+      if (reduce) { setN(48); return; }
+      setN(1);
+      playing = setInterval(function () { if (n >= 48) { clearInterval(playing); playing = 0; return; } setN(n + 1); }, 110);
+    }
+    slider.addEventListener('input', function () { clearInterval(playing); setN(parseInt(slider.value, 10)); });
+    $('#dn-play').addEventListener('click', play);
+    $('#dn-new').addEventListener('click', function () { clearInterval(playing); gen(); setN(n); });
+    gen(); setN(1);
+    onReveal.dn = function () { setTimeout(play, reduce ? 0 : 500); };
+  })();
+
+  /* ---------- 03 softmax ---------- */
+  (function soft() {
+    var names = ['red circle', 'orange circle', 'teal square', 'mint triangle'], L = [1.0, 1.12, 1.5, 1.75], scale = 1, box = $('#soft-sliders'), bars = $('#soft-bars');
+    names.forEach(function (nm, i) {
+      box.insertAdjacentHTML('beforeend', '<div class="field"><label for="sl' + i + '">loss · ' + nm + ' <b>' + L[i].toFixed(2) + '</b></label><input type="range" id="sl' + i + '" min="50" max="250" value="' + Math.round(L[i] * 100) + '" /></div>');
+      bars.insertAdjacentHTML('beforeend', '<div class="pbar"><span>' + nm + '</span><div class="pbar__track"><div class="pbar__fill"></div></div><span class="pbar__v">0%</span></div>');
+    });
+    var ins = $$('input', box), rows = $$('.pbar', bars), shown = false;
+    function draw() {
+      var ex = L.map(function (l) { return Math.exp(-scale * l); }), z = ex.reduce(function (a, b) { return a + b; }, 0), p = ex.map(function (e) { return e / z; });
+      var top = 0; p.forEach(function (v, i) { if (v > p[top]) top = i; });
+      rows.forEach(function (r, i) {
+        $('.pbar__fill', r).style.width = (shown ? p[i] * 100 : 25) + '%';
+        $('.pbar__v', r).textContent = (p[i] * 100).toFixed(p[i] < .1 ? 1 : 0) + '%';
+        r.classList.toggle('top', i === top);
+      });
+      ins.forEach(function (inp, i) { $('label b', inp.parentNode).textContent = L[i].toFixed(2); });
+      var v = $('#soft-verdict');
+      v.className = 'verdict ' + (p[top] > .8 ? 'ok' : '');
+      v.textContent = 'Pick: ' + names[top] + ' · confidence ' + Math.round(p[top] * 100) + '%';
+    }
+    ins.forEach(function (inp, i) { inp.addEventListener('input', function () { L[i] = inp.value / 100; draw(); }); });
+    segs($('#soft'), 's', function (s) { scale = parseFloat(s); draw(); });
+    $('#soft-use').addEventListener('click', function () {
+      if (!dnMeans) return;
+      L = dnMeans.map(function (m) { return Math.max(.5, Math.min(2.5, m)); });
+      ins.forEach(function (inp, i) { inp.value = Math.round(L[i] * 100); }); draw();
+    });
+    draw();
+    onReveal.soft = function () { shown = true; setTimeout(draw, reduce ? 0 : 300); };
+  })();
+
+  /* ---------- 04 templates ---------- */
+  (function tmpl() {
+    var cls = ['golden retriever', 'labrador retriever', 'tabby cat'];
+    var T = [
+      { t: 'a photo of a {}', L: [1.02, 1.10, 1.48] },
+      { t: '{}', L: [1.12, 1.09, 1.45] },
+      { t: 'a drawing of a {}', L: [1.21, 1.17, 1.38] },
+      { t: 'a close-up photo of a {}', L: [0.98, 1.11, 1.51] }
+    ];
+    var seg = $('#tmpl-seg'), bars = $('#tmpl-bars'), cur = 0, shown = false;
+    T.forEach(function (x, i) { seg.insertAdjacentHTML('beforeend', '<button data-t="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' + x.t.replace('{}', '…') + '</button>'); });
+    cls.forEach(function (c) { bars.insertAdjacentHTML('beforeend', '<div class="lbar"><span>' + c + '</span><div class="lbar__track"><div class="lbar__fill"></div></div><span class="lbar__v"></span></div>'); });
+    var rows = $$('.lbar', bars);
+    function draw() {
+      var x = T[cur], best = 0; x.L.forEach(function (l, i) { if (l < x.L[best]) best = i; });
+      $('#tmpl-q').textContent = '“' + x.t.replace('{}', '{class}') + '”';
+      rows.forEach(function (r, i) {
+        $('.lbar__fill', r).style.width = shown ? ((x.L[i] - .7) / (1.7 - .7) * 100) + '%' : '0%';
+        $('.lbar__v', r).textContent = x.L[i].toFixed(2);
+        r.classList.toggle('win', i === best);
+      });
+      var v = $('#tmpl-verdict'); v.className = 'verdict ' + (best === 0 ? 'ok' : 'bad');
+      v.textContent = best === 0 ? 'Correct: golden retriever.' : 'Wrong: this template prefers ' + cls[best] + '.';
+    }
+    segs($('#tmpl'), 't', function (i) { cur = +i; draw(); });
+    draw();
+    onReveal.tmpl = function () { shown = true; setTimeout(draw, reduce ? 0 : 250); };
+  })();
+
+  /* ---------- 05 CLIP vs diffusion ---------- */
+  (function clip() {
+    var S = {
+      a: { top: '#e63946', bot: '#3d7be0', img: [.30, .52], sim: [.304, .301], err: [.82, 1.21] },
+      b: { top: '#3d7be0', bot: '#e63946', img: [.31, .47], sim: [.302, .303], err: [1.19, .84] }
+    };
+    var cur = 'a', from = S.a.img.slice(), pos = S.a.img.slice(), anim = 0, shown = false;
+    var cv = $('#clip-emb'), g;
+    var bars = $('#clip-bars');
+    ['prompt 1', 'prompt 2'].forEach(function (p) { bars.insertAdjacentHTML('beforeend', '<div class="lbar" style="grid-template-columns:80px 1fr 46px"><span>' + p + '</span><div class="lbar__track"><div class="lbar__fill"></div></div><span class="lbar__v"></span></div>'); });
+    var rows = $$('.lbar', bars);
+    function scene() {
+      var c = $('#clip-scene').getContext('2d'), s = S[cur];
+      c.fillStyle = '#0e2027'; c.fillRect(0, 0, 184, 184);
+      c.fillStyle = s.bot; c.beginPath(); c.arc(92, 122, 46, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(76, 106, 14, 0, 6.283); c.fill();
+      c.fillStyle = s.top; c.fillRect(64, 22, 56, 56);
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(64, 62, 56, 16);
+    }
+    var T1 = [.70, .40], T2 = [.73, .46];
+    function drawEmb() {
+      if (!g || !g.W) g = fitCanvas(cv);
+      var ctx = g.ctx, W = g.W, H = g.H; ctx.clearRect(0, 0, W, H);
+      function P(p) { return [p[0] * W, p[1] * H]; }
+      var I = P(pos), A = P(T1), B = P(T2);
+      ctx.strokeStyle = colors.border; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(W * .5, H * .5, Math.min(W, H) * .42, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = colors.mint; ctx.beginPath(); ctx.moveTo(I[0], I[1]); ctx.lineTo(A[0], A[1]); ctx.stroke();
+      ctx.strokeStyle = colors.gold; ctx.beginPath(); ctx.moveTo(I[0], I[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+      ctx.fillStyle = colors.mint; ctx.beginPath(); ctx.arc(A[0], A[1], 6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = colors.gold; ctx.beginPath(); ctx.arc(B[0], B[1], 6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = colors.orange; ctx.beginPath(); ctx.rect(I[0] - 7, I[1] - 7, 14, 14); ctx.fill();
+      ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = colors.muted; ctx.textAlign = 'left';
+      ctx.fillText('image', I[0] - 16, I[1] + 22); ctx.fillText('prompt 1', A[0] + 10, A[1] - 6); ctx.fillText('prompt 2', B[0] + 10, B[1] + 14);
+    }
+    function draw() {
+      var s = S[cur]; scene();
+      var w1 = s.sim[0] > s.sim[1];
+      $('#clip-pick1').innerHTML = 'similarity ' + s.sim[0].toFixed(3) + ' vs ' + s.sim[1].toFixed(3) + ' → <span class="' + ((w1 ? 'a' : 'b') === cur ? 'ok' : 'bad') + '">prompt ' + (w1 ? 1 : 2) + ', by a hair</span>';
+      var w2 = s.err[0] < s.err[1];
+      rows.forEach(function (r, i) {
+        $('.lbar__fill', r).style.width = shown ? (s.err[i] / 1.4 * 100) + '%' : '0%';
+        $('.lbar__v', r).textContent = s.err[i].toFixed(2);
+        r.classList.toggle('win', (i === 0) === w2);
+      });
+      $('#clip-pick2').innerHTML = '→ <span class="ok">prompt ' + (w2 ? 1 : 2) + ', clear margin</span>';
+    }
+    function moveTo(target) {
+      cancelAnimationFrame(anim); from = pos.slice(); var t0 = performance.now(), D = reduce ? 1 : 700;
+      function step(now) { var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); pos = [from[0] + (target[0] - from[0]) * e, from[1] + (target[1] - from[1]) * e]; drawEmb(); if (k < 1) anim = requestAnimationFrame(step); }
+      anim = requestAnimationFrame(step);
+    }
+    segs($('#clip'), 'c', function (c) { cur = c; draw(); moveTo(S[c].img); });
+    window.addEventListener('resize', function () { g = null; drawEmb(); });
+    redraws.push(function () { drawEmb(); });
+    draw();
+    onReveal.clip = function () { shown = true; g = null; pos = [.15, .8]; moveTo(S[cur].img); setTimeout(draw, reduce ? 0 : 200); };
+  })();
+
+  /* ---------- 06 compute meter ---------- */
+  (function cost() {
+    var ks = $('#cost-k'), ss = $('#cost-s'), cv = $('#cost-grid'), g, sweep = 1, raf = 0, K = 10, S = 20;
+    function kOf(v) { return Math.round(Math.pow(10, .3 + v / 100 * 2.7)); }   // 2 .. 1000
+    function sOf(v) { return Math.round(Math.pow(10, v / 100 * 2.7)); }          // 1 .. 500
+    function drawGrid() {
+      if (!g || !g.W) g = fitCanvas(cv);
+      var ctx = g.ctx, W = g.W, H = g.H; ctx.clearRect(0, 0, W, H);
+      var rows = Math.min(K, 16), cols = Math.min(S, 40), pad = 14;
+      var cw = (W - pad * 2) / cols, ch = (H - pad * 2 - 18) / rows, total = rows * cols, lit = Math.floor(total * sweep);
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+        var idx = r * cols + c;
+        ctx.fillStyle = idx < lit ? colors.orange : colors.track;
+        ctx.globalAlpha = idx < lit ? .9 : 1;
+        ctx.fillRect(pad + c * cw + 1, pad + r * ch + 1, Math.max(1, cw - 2), Math.max(1, ch - 2));
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.muted; ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+      var note = rows + ' rows (classes) × ' + cols + ' columns (samples)' + ((K > rows || S > cols) ? ', showing a corner of ' + K + ' × ' + S : '');
+      ctx.fillText(note, pad, H - 8);
+    }
+    function animate() {
+      cancelAnimationFrame(raf);
+      if (reduce) { sweep = 1; drawGrid(); return; }
+      sweep = 0; var t0 = performance.now();
+      function step(now) { sweep = Math.min(1, (now - t0) / 900); drawGrid(); if (sweep < 1) raf = requestAnimationFrame(step); }
+      raf = requestAnimationFrame(step);
+    }
+    var shown = false;
+    function update(anim) {
+      K = kOf(+ks.value); S = sOf(+ss.value);
+      $('#cost-kv').textContent = K; $('#cost-sv').textContent = S;
+      var P = K * S;
+      countTo($('#cost-num'), P, 0, 600);
+      $('#cost-math').textContent = K + ' classes × ' + S + ' samples = ' + P.toLocaleString('en-US') + ' runs  ·  CLIP-style: 1 image pass';
+      var maxLog = Math.log10(500000) + .2;
+      $('#cost-f1').style.width = shown ? ((Math.log10(P) + .2) / maxLog * 100) + '%' : '0%';
+      $('#cost-f2').style.width = shown ? (.2 / maxLog * 100 + 1) + '%' : '0%';
+      if (anim) animate(); else drawGrid();
+    }
+    ks.addEventListener('input', function () { update(false); });
+    ss.addEventListener('input', function () { update(false); });
+    window.addEventListener('resize', function () { g = null; drawGrid(); });
+    redraws.push(function () { drawGrid(); });
+    sweep = 0; update(false);
+    onReveal.cost = function () { shown = true; g = null; update(true); };
+  })();
+
+  /* ---------- 07 robustness schematic ---------- */
+  (function rob() {
+    var svg = $('#rob-svg'), card = $('#rob'), NS = 'http://www.w3.org/2000/svg', r = rng(5);
+    var X0 = 60, Y0 = 280, X1 = 580, Y1 = 20;
+    function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
+    function px(x) { return X0 + x * (X1 - X0); } function py(y) { return Y0 - y * (Y0 - Y1); }
+    el('line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: 'currentColor', 'stroke-opacity': .35 });
+    el('line', { x1: X0, y1: Y0, x2: X0, y2: Y1, stroke: 'currentColor', 'stroke-opacity': .35 });
+    var t1 = el('text', { x: (X0 + X1) / 2, y: 312, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor', 'fill-opacity': .7 }); t1.textContent = 'accuracy on normal test images →';
+    var t2 = el('text', { x: 22, y: (Y0 + Y1) / 2, 'text-anchor': 'middle', 'font-size': 13, fill: 'currentColor', 'fill-opacity': .7, transform: 'rotate(-90 22 ' + (Y0 + Y1) / 2 + ')' }); t2.textContent = 'accuracy under shift →';
+    function line(x) { return .08 + .62 * x; }
+    el('line', { class: 'trend', x1: px(.05), y1: py(line(.05)), x2: px(.98), y2: py(line(.98)), stroke: '#94d2bd', 'stroke-width': 2.5, 'stroke-dasharray': '600' });
+    var pts = [];
+    for (var i = 0; i < 18; i++) {
+      var x = .1 + .82 * r(), y = line(x) + (r() - .5) * .07;
+      var c = el('circle', { class: 'pt', cx: px(x), cy: py(y), r: 6, fill: 'currentColor', 'fill-opacity': .45, opacity: 0 });
+      pts.push(c);
+    }
+    var sx = .55, sy = line(.55) + .2;
+    el('line', { class: 'gapline', x1: px(sx), y1: py(line(sx)), x2: px(sx), y2: py(sy) + 12, stroke: '#f4a261', 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+    var gl = el('text', { class: 'gaplabel', x: px(sx) - 14, y: py((sy + line(sx)) / 2) + 4, 'text-anchor': 'end', 'font-size': 13, fill: '#f4a261', 'font-weight': 700 }); gl.textContent = 'effective robustness';
+    var star = el('path', { class: 'star', d: starPath(px(sx), py(sy), 13, 6), fill: '#f4a261' });
+    function starPath(cx, cy, R, rr) { var d = ''; for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? rr : R; d += (k ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+    var tl = el('text', { x: px(.98) - 4, y: py(line(.98)) + 52, 'text-anchor': 'end', 'font-size': 12, fill: '#94d2bd' }); tl.textContent = 'typical trend';
+    svg.style.color = 'var(--text)';
+    segs(card, 'r', function (m) { card.classList.toggle('er', m === 'er'); });
+    onReveal.rob = function () {
+      card.classList.add('drawn');
+      pts.forEach(function (p, i) { setTimeout(function () { p.setAttribute('opacity', 1); }, reduce ? 0 : 300 + i * 70); });
+      if (!reduce) setTimeout(function () { if (!card.dataset.touched) { card.classList.add('er'); $$('.seg button', card).forEach(function (b) { b.classList.toggle('on', b.dataset.r === 'er'); }); } }, 2800);
+    };
+    $$('.seg button', card).forEach(function (b) { b.addEventListener('click', function () { card.dataset.touched = 1; }); });
+  })();
+
+  /* ---------- 08 strengths / limitations ---------- */
+  (function sl() {
+    var D = {
+      s: { t: 'Strengths', items: [
+        ['No extra training', 'Many zero-shot setups need no additional task-specific training at all.'],
+        ['Better compositionality', 'Handles how parts of a scene relate better than several competing extraction methods.'],
+        ['One model, two jobs', 'The same backbone generates images and recognises them.'],
+        ['Conceptual clarity', 'It classifies by explaining the data, not only by matching embeddings.']] },
+      l: { t: 'Limitations and practical frictions', items: [
+        ['Inference cost', 'Much heavier than standard discriminative classifiers.'],
+        ['Prompt sensitivity', 'Wording and template choices can move results significantly.'],
+        ['Calibration', 'Score scales and how to read confidence need care.'],
+        ['Throughput', 'Hard to fit strict real-time production pipelines without optimisation.']] }
+    };
+    var grid = $('#sl-grid'), cur = 's', timers = [];
+    function set(k) {
+      timers.forEach(clearTimeout); timers = [];
+      cur = k; $('#sl-title').textContent = D[k].t; grid.innerHTML = '';
+      D[k].items.forEach(function (it, i) {
+        grid.insertAdjacentHTML('beforeend', '<div class="card slc"><div class="job__num" style="color:' + (k === 's' ? 'var(--mint)' : 'var(--orange)') + '">' + (k === 's' ? 'GAIN' : 'COST') + ' 0' + (i + 1) + '</div><h3>' + it[0] + '</h3><p>' + it[1] + '</p></div>');
+      });
+      $$('.slc', grid).forEach(function (c, i) { timers.push(setTimeout(function () { c.classList.add('on'); }, reduce ? 0 : 60 + i * 120)); });
+    }
+    segs($('#sl'), 'l', set);
+    onReveal.sl = function () { set(cur); };
+  })();
+
+  /* ---------- 09 guidance ---------- */
+  (function guide() {
+    var boxes = $$('#guide input'), dot = $('#g-dot'), v = $('#g-verdict');
+    function draw() {
+      var s = 0, any = false; boxes.forEach(function (b) { if (b.checked) { s += +b.dataset.g; any = true; } });
+      dot.style.left = (50 + s * 16) + '%';
+      if (!any) { v.className = 'verdict'; v.textContent = 'Tick the statements that fit your project.'; return; }
+      if (s >= 2) { v.className = 'verdict ok'; v.textContent = 'Good fit: a diffusion classifier plays to its strengths here.'; }
+      else if (s <= -1) { v.className = 'verdict bad'; v.textContent = 'Be cautious: a standard discriminative classifier is likely the safer choice.'; }
+      else { v.className = 'verdict'; v.textContent = 'Mixed: worth trying, but measure cost and prompt stability first.'; }
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', draw); });
+    draw();
+    onReveal.guide = function () {
+      if (reduce) return;
+      dot.style.left = '10%'; setTimeout(function () { dot.style.left = '90%'; }, 350); setTimeout(draw, 900);
+    };
+  })();
+
+  /* ---------- 10 hub ---------- */
+  (function hub() {
+    var svg = $('#hub-svg'), NS = 'http://www.w3.org/2000/svg', info = $('#hub-info');
+    var C = [320, 150];
+    var N = [
+      { x: 105, y: 60, t: 'Generation', d: 'The original job: start from noise and paint an image that fits the prompt.' },
+      { x: 535, y: 60, t: 'Classification', d: 'Score each class prompt by how well it lets the model rebuild the image, and pick the best. This post.' },
+      { x: 105, y: 240, t: 'Retrieval', d: 'The same image-text compatibility score can rank which images match a text query, or which captions match an image.' },
+      { x: 535, y: 240, t: 'Structured reasoning', d: 'Eventually, compatibility scores could support more structured reasoning about scenes. Still an open direction.', later: true }
+    ];
+    function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
+    N.forEach(function (n) { el('line', { x1: C[0], y1: C[1], x2: n.x, y2: n.y, stroke: '#94d2bd', 'stroke-opacity': .35, 'stroke-width': 2, 'stroke-dasharray': n.later ? '6 6' : '' }); });
+    var core = el('g', {});
+    el('rect', { x: C[0] - 110, y: C[1] - 34, width: 220, height: 68, rx: 18, style: 'fill: var(--surface-solid)', stroke: '#0a9396', 'stroke-width': 2 }, core);
+    el('rect', { x: C[0] - 110, y: C[1] - 34, width: 220, height: 68, rx: 18, fill: 'rgba(10,147,150,.18)' }, core);
+    var ct = el('text', { x: C[0], y: C[1] - 4, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: 'currentColor' }, core); ct.textContent = 'pre-trained diffusion model';
+    var ct2 = el('text', { x: C[0], y: C[1] + 16, 'text-anchor': 'middle', 'font-size': 12, fill: 'currentColor', 'fill-opacity': .65 }, core); ct2.textContent = 'scores image-text pairs';
+    var nodes = N.map(function (n, i) {
+      var g = el('g', { class: 'node', tabindex: 0 });
+      el('rect', { x: n.x - 100, y: n.y - 22, width: 200, height: 44, rx: 14, style: 'fill: var(--surface-solid)', stroke: 'rgba(148,210,189,.35)', 'stroke-width': 2 }, g);
+      var t = el('text', { x: n.x, y: n.y + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, g); t.textContent = n.t + (n.later ? ' (later)' : '');
+      g.addEventListener('click', function () { select(i); });
+      return g;
+    });
+    svg.style.color = 'var(--text)';
+    var dots = N.map(function () { return el('circle', { r: 5, fill: '#f4a261', opacity: 0 }); });
+    function select(i) { nodes.forEach(function (g, j) { g.classList.toggle('sel', j === i); }); info.innerHTML = '<strong>' + N[i].t + '.</strong> ' + N[i].d; }
+    select(1);
+    var running = false, t0 = 0;
+    function frame(now) {
+      if (!running) return;
+      var t = (now - t0) / 1000;
+      dots.forEach(function (d, i) {
+        var k = ((t * .5 + i * .25) % 1), n = N[i];
+        d.setAttribute('cx', C[0] + (n.x - C[0]) * k); d.setAttribute('cy', C[1] + (n.y - C[1]) * k);
+        d.setAttribute('opacity', (n.later ? .5 : 1) * Math.sin(k * Math.PI));
+      });
+      requestAnimationFrame(frame);
+    }
+    onReveal.hub = function () {
+      if (reduce) return;
+      whenVisible(svg, function () { if (!running) { running = true; t0 = performance.now(); requestAnimationFrame(frame); } }, function () { running = false; });
+    };
+  })();
+
+  // reduced motion / no observer: make sure every visual is in its final state
+  if (reduce || !('IntersectionObserver' in window)) Object.keys(onReveal).forEach(function (k) { onReveal[k](); });
+})();
+</script>
+</body>
+</html>
