@@ -138,7 +138,15 @@ h1 em { font-style: italic; font-weight: 300; color: var(--terracotta); }
 
 .thread { flex: 1; overflow-y: auto; max-height: min(64vh, 720px); padding: 18px 24px 8px; scroll-behavior: smooth; }
 .welcome p { margin: 0 0 16px; color: var(--ink-2); font-size: 15.5px; }
-.prompts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.prompts {
+  list-style: none; margin: 0; padding: 0 8px 0 0; display: grid; gap: 10px;
+  max-height: clamp(320px, 48vh, 480px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.prompts::-webkit-scrollbar { width: 6px; }
+.prompts::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+.prompts-hint { margin: 10px 0 0 !important; color: var(--ink-3) !important; font-size: 12.5px !important; text-align: center; letter-spacing: .02em; }
 .prompts button {
   width: 100%; text-align: left; cursor: pointer; font: italic 400 18px/1.35 var(--serif); color: var(--ink);
   background: transparent; border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px;
