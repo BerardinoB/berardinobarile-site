@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ring test: love and business · Inner Atlas</title>
+  <meta name="description" content="The ring test: why a woman may balk at a thrift-store ring, why marriage works like a business contract, and the two questions a man should ask before he proposes.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="The ring test: love and business · Inner Atlas">
+  <meta property="og:description" content="If the man is in love and the woman is in business, it is probably not going to work out.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/the-ring-test-love-and-business.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/the-ring-test-love-and-business.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/the-ring-test-love-and-business.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Marriage · resources</p>
+      <h1 id="article-title">The ring test: <em>love</em> and business</h1>
+      <p class="article-deck">A man gives his girlfriend a junk ring from a thrift store. She balks, and some end the relationship. The woman is right to behave this way, and that is exactly what the test shows.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>7 minute read</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">This is making the rounds on social media, and it is actually a really good idea for all men who are potentially considering marriage to conduct this test for themselves. The explanation for why that might be the case could be surprising.</p>
+
+        <h2 id="what-is-it">What the ring test is</h2>
+        <p>The test is mostly known through the women, and it is always women, who choose to post about it, but the intentions of the men in question are easy to piece together. It goes like this. The woman begins by noting that her longtime boyfriend has just proposed to her. Hooray. Or is it hooray? The problem is that he proposed with a junky five-dollar ring from a thrift store.</p>
+
+        <p>This really throws these women for a loop. In fact, more than one of them posted that the proposal led to their decision to end the relationship. The woman in these posts saw the junky ring as a glimpse of things to come. She saw a man unwilling to make the effort to invest in her, and a subsequent cheapening of the relationship. She saw a relationship in which her desires were not satisfied, in which she would not get what she wanted, and she saw a future of <strong>withholding, discomfort and scarcity</strong>. And so she ended the relationship.</p>
+
+        <h3>What the man wants to find out</h3>
+        <p>It is easy to believe that the men who conduct this test do so from a well-intentioned place, at least from a male perspective. He wants to determine whether his girlfriend really wants him, or just what he can provide. Because according to the infallible rational male mind, if she loved him she would be content with a junky ring: she would understand that it is the relationship that is really valuable, not the gold or the diamond or anything else that money could buy. And of course he wants to determine this before he marries her, given that the desire for a ring at a wedding is almost certainly stronger in her than in him.</p>
+
+        <p>That is the ring test, and every man who is seriously considering marriage should conduct it with his sweetheart. Why? Because the hunch is that nine times out of ten, the girl will behave like the women in these memes. She is very likely to balk, to be offended, to have misgivings, and she may even end the relationship. And of course, why would she behave this way if she really loved him?</p>
+
+        <h2 id="she-is-right">The woman is right to behave this way</h2>
+        <p>Here is the thing, and it is going to upset a lot of people. <strong>The woman is right to behave this way.</strong> She is kind of right for the wrong reasons, and the man is kind of wrong for the right reasons. But it is important for all men to consider that such a woman would be justified in her behavior, and it is essential to consider this before tying the knot.</p>
+
+        <div class="pullquote">Marriage is not about love. Marriage is a business contract.</div>
+
+        <p>Marriage is a business contract, and it is primarily centered on the ownership and distribution of resources. This is why the vast majority of proposals are accepted by women. And why wouldn't they be? If you actually understand the terms of the contract, it is a brilliant deal for women. Due to her hypergamous mating preferences, in many cases it provides her with a lifetime of security and provision that remains simultaneously completely tied to her will.</p>
+
+        <p>Marriage also radically shifts the power dynamic of the relationship, as the marriage contract places an enormous noose around the man's neck, incentivizing him to walk the straight and narrow as she defines it. It also functionally removes all of the man's active optionality, while allowing her to retain the passive optionality she enjoys as a woman. Few men become more powerful and attractive in marriage. It would be nice if this were not true, but a look around is enough to see it.</p>
+
+        <p>In any case, there is practically nothing but upside in a marriage for a woman and practically nothing but downside for a man, at least as it is currently practiced in the West. And make no mistake, despite her protestations to the contrary, <strong>the woman knows it is a good deal for her</strong>. Why? Because she is talking to him. If she could do better, she would be talking to someone else.</p>
+
+        <p>The female mating strategy is basically an attempt to get as much as she can for as long as she can. A man would likely do the same if he could, but he cannot, because the average man is about as attractive as a leaky wheelbarrow. And if women mate and date for resources, why would anyone expect her not to balk at a cheap, chintzy ring?</p>
+
+        <h2 id="why-take-it">Why take the test</h2>
+        <p>If that is the case, why encourage men to conduct the test? Because it will jolt them out of their romanticism. It will help them see marriage for what it truly is before it is too late. If the girl balks at a thrift-store ring, it should, once and for all, shatter any residual illusion that marriage is really about love: that this woman is the soulmate, the better half, who will be there for richer and for poorer, in sickness and in health.</p>
+
+        <p>That is just the advertisement for marriage. That is marketing, and it has about as much concordance with the actual product as an ad for a herpes medication where everyone is frolicking about and playing beach volleyball. It has functionally nothing to do with the actual reality of married life.</p>
+
+        <div class="pullquote">The vows are not legally binding. But the contract is.</div>
+
+        <p>This is not to say that no man should ever move forward with marriage, but that he should do so <strong>with his eyes wide open</strong>. She is not thinking about love. She is thinking about her future, her salary, her perks, and the lifestyle her compensation package would allow her to enjoy. Once a man sees this clearly, it falls to him to make some cold-hearted, rational decisions. There are two main questions to ask.</p>
+
+        <h2 id="two-questions">Can I afford her? Is she worth it?</h2>
+        <h3>Can I afford her?</h3>
+        <p>It is just like hiring an employee. Her salary is going to come out of his profits. She is expecting a certain standard of living, and that standard is going to come out of his paycheck. She is not going to support him. Some men, frankly speaking, just cannot afford certain women, and that is okay. Nobody has to shut down the steakhouse just because they cannot afford filet.</p>
+
+        <h3>Is she worth it?</h3>
+        <p>The second question is even more important. A man could technically afford a Lamborghini, but it may not be the best allocation of his resources, especially considering the high ongoing maintenance costs. When it comes to women, men tend to forget the first rule of hiring: <strong>the employee must generate more value or more savings than her salary</strong>. That is fundamentally why the employer can afford to hire her. However, that value or that saving must also be significant enough to justify the headache of onboarding and her ongoing salary. If not, it is probably best to make do with the current headcount.</p>
+
+        <h2 id="two-paths">Two paths</h2>
+        <p>So where does this leave us? If a man has disabused himself of his romanticism and still believes that he can afford a woman and that she is worth it, then by all means he should get her a ring that accurately reflects the nature of the arrangement. Think of it as a <strong>signing bonus</strong>.</p>
+
+        <p>On the other hand, if he wants to hold on to his romanticism, if he wants a relationship based not on resources and provision and transaction but on love, then he should not give her a ring at all. If you have love, you do not need a ring. You do not need a contract. You do not need the church or the government. You do not need any of that, because love cannot help but love. That is the nature of love, and it requires no other incentives or protections to operate.</p>
+
+        <div class="pullquote">If the man is in love and the woman is in business, it is probably not going to work out.</div>
+
+        <p>Either path can work, but only if both parties are on the same page. That is what the ring test is designed to reveal. And it is something every man should determine before saying "I do".</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#what-is-it">What the ring test is</a>
+            <a href="#she-is-right">The woman is right</a>
+            <a href="#why-take-it">Why take the test</a>
+            <a href="#two-questions">Can I afford her? Is she worth it?</a>
+            <a href="#two-paths">Two paths</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>Either path can work, but only if both people are on the same page.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Matrimonio · risorse</p>
+      <h1 id="it-article-title">Il test dell'anello: <em>amore</em> e affari</h1>
+      <p class="article-deck">Un uomo regala alla fidanzata un anello da robivecchi. Lei si tira indietro, e alcune chiudono la relazione. La donna fa bene a comportarsi così, ed è proprio questo che il test mostra.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>7 minuti di lettura</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Questa cosa sta girando sui social, ed è davvero un'ottima idea per tutti gli uomini che stanno valutando il matrimonio fare questo test per conto proprio. La spiegazione del perché potrebbe sorprendere.</p>
+
+        <h2 id="it-what-is-it">Che cos'è il test dell'anello</h2>
+        <p>Il test si conosce soprattutto attraverso le donne, ed è sempre una donna a decidere di postarlo, ma le intenzioni degli uomini coinvolti sono facili da ricostruire. Funziona così. La donna comincia dicendo che il suo fidanzato di lunga data le ha appena fatto la proposta. Evviva. O forse no? Il problema è che le ha fatto la proposta con un anello scadente da cinque dollari comprato in un negozio dell'usato.</p>
+
+        <p>Questo manda davvero in crisi queste donne. Anzi, più d'una ha scritto che la proposta l'ha portata alla decisione di chiudere la relazione. La donna di questi post ha visto l'anello scadente come un assaggio di ciò che sarebbe venuto. Ha visto un uomo non disposto a fare lo sforzo di investire su di lei, e un conseguente svilimento della relazione. Ha visto una relazione in cui i suoi desideri non venivano soddisfatti, in cui non avrebbe ottenuto ciò che voleva, e ha visto un futuro di <strong>privazione, disagio e scarsità</strong>. E così ha chiuso la relazione.</p>
+
+        <h3>Che cosa vuole scoprire l'uomo</h3>
+        <p>È facile credere che gli uomini che fanno questo test lo facciano con buone intenzioni, almeno dal punto di vista maschile. Vuole capire se la sua ragazza vuole davvero lui, o solo ciò che lui può dare. Perché secondo l'infallibile mente razionale maschile, se lei lo amasse si accontenterebbe di un anello scadente: capirebbe che a valere davvero è la relazione, non l'oro o il diamante o qualunque altra cosa che il denaro possa comprare. E naturalmente vuole capirlo prima di sposarla, dato che il desiderio di un anello alle nozze è quasi certamente più forte in lei che in lui.</p>
+
+        <p>Questo è il test dell'anello, e ogni uomo che sta seriamente pensando al matrimonio dovrebbe farlo con la sua dolce metà. Perché? Perché l'intuizione è che nove volte su dieci la ragazza si comporterà come le donne di questi meme. È molto probabile che si tiri indietro, che si offenda, che abbia dei dubbi, e può perfino chiudere la relazione. E certo, perché si comporterebbe così se lo amasse davvero?</p>
+
+        <h2 id="it-she-is-right">La donna fa bene a comportarsi così</h2>
+        <p>Ecco il punto, e farà arrabbiare molte persone. <strong>La donna fa bene a comportarsi così.</strong> Ha ragione per i motivi sbagliati, in un certo senso, e l'uomo ha torto per i motivi giusti. Ma è importante che tutti gli uomini considerino che una donna così sarebbe giustificata nel suo comportamento, ed è essenziale considerarlo prima di fare il grande passo.</p>
+
+        <div class="pullquote">Il matrimonio non riguarda l'amore. Il matrimonio è un contratto commerciale.</div>
+
+        <p>Il matrimonio è un contratto commerciale, incentrato soprattutto sulla proprietà e sulla distribuzione delle risorse. Per questo la grande maggioranza delle proposte viene accettata dalle donne. E perché non dovrebbe? Se si capiscono davvero i termini del contratto, per le donne è un affare brillante. Date le sue preferenze di accoppiamento ipergamiche, in molti casi le offre una vita intera di sicurezza e sostentamento che resta, allo stesso tempo, completamente legata alla sua volontà.</p>
+
+        <p>Il matrimonio sposta radicalmente anche gli equilibri di potere della relazione, perché il contratto matrimoniale mette un enorme cappio al collo dell'uomo, incentivandolo a stare sulla retta via così come la definisce lei. Toglie inoltre, di fatto, tutta l'opzionalità attiva dell'uomo, mentre lei conserva l'opzionalità passiva di cui gode in quanto donna. Pochi uomini diventano più potenti e attraenti nel matrimonio. Sarebbe bello che non fosse vero, ma basta guardarsi intorno per vederlo.</p>
+
+        <p>In ogni caso, nel matrimonio per una donna non c'è praticamente altro che vantaggi, e per un uomo praticamente altro che svantaggi, almeno per come si pratica oggi in Occidente. E non c'è dubbio: nonostante le sue proteste in contrario, <strong>la donna sa che per lei è un buon affare</strong>. Perché? Perché sta parlando con lui. Se potesse fare di meglio, starebbe parlando con un altro.</p>
+
+        <p>La strategia di accoppiamento femminile è fondamentalmente il tentativo di ottenere il più possibile per il più a lungo possibile. Un uomo probabilmente farebbe lo stesso se potesse, ma non può, perché l'uomo medio è attraente più o meno quanto una carriola bucata. E se le donne si accoppiano e si frequentano per le risorse, perché mai ci si dovrebbe aspettare che non si tirino indietro davanti a un anello economico e pacchiano?</p>
+
+        <h2 id="it-why-take-it">Perché fare il test</h2>
+        <p>Se è così, perché incoraggiare gli uomini a fare il test? Perché li scuote dal loro romanticismo. Li aiuta a vedere il matrimonio per quello che è davvero, prima che sia troppo tardi. Se la ragazza si tira indietro davanti a un anello da robivecchi, questo dovrebbe, una volta per tutte, distruggere ogni illusione residua che il matrimonio riguardi davvero l'amore: che questa donna sia l'anima gemella, la dolce metà, che ci sarà nella buona e nella cattiva sorte, in salute e in malattia.</p>
+
+        <p>Quella è solo la pubblicità del matrimonio. È marketing, e ha più o meno tanta corrispondenza con il prodotto vero quanto la pubblicità di un farmaco per l'herpes in cui tutti saltellano e giocano a beach volley. Non ha di fatto niente a che vedere con la realtà della vita matrimoniale.</p>
+
+        <div class="pullquote">Le promesse non sono legalmente vincolanti. Il contratto sì.</div>
+
+        <p>Questo non vuol dire che nessun uomo debba mai andare avanti con il matrimonio, ma che deve farlo <strong>con gli occhi ben aperti</strong>. Lei non sta pensando all'amore. Sta pensando al suo futuro, al suo stipendio, ai suoi benefit e allo stile di vita che il suo pacchetto retributivo le permetterebbe di avere. Una volta che un uomo lo vede con chiarezza, tocca a lui prendere decisioni fredde e razionali. Ci sono due domande principali da farsi.</p>
+
+        <h2 id="it-two-questions">Posso permettermela? Ne vale la pena?</h2>
+        <h3>Posso permettermela?</h3>
+        <p>È come assumere un dipendente. Il suo stipendio uscirà dai suoi profitti. Lei si aspetta un certo tenore di vita, e quel tenore uscirà dalla sua busta paga. Non sarà lei a mantenere lui. Alcuni uomini, a dirla tutta, non possono permettersi certe donne, e va bene così. Nessuno deve chiudere la steakhouse solo perché non può permettersi il filetto.</p>
+
+        <h3>Ne vale la pena?</h3>
+        <p>La seconda domanda è ancora più importante. Un uomo potrebbe tecnicamente permettersi una Lamborghini, ma può non essere il modo migliore di usare le sue risorse, soprattutto considerando gli alti costi di manutenzione continui. Quando si tratta di donne, gli uomini tendono a dimenticare la prima regola dell'assunzione: <strong>il dipendente deve generare più valore o più risparmio del proprio stipendio</strong>. È fondamentalmente per questo che il datore di lavoro può permettersi di assumerlo. Ma quel valore o quel risparmio deve anche essere abbastanza grande da giustificare il fastidio dell'inserimento e lo stipendio continuo. Se no, è probabilmente meglio arrangiarsi con l'organico attuale.</p>
+
+        <h2 id="it-two-paths">Due strade</h2>
+        <p>Dove ci porta tutto questo? Se un uomo si è liberato del suo romanticismo e crede ancora di potersi permettere una donna e che ne valga la pena, allora faccia pure: le regali un anello che rispecchi con precisione la natura dell'accordo. Lo consideri un <strong>bonus di ingaggio</strong>.</p>
+
+        <p>Se invece vuole tenersi il suo romanticismo, se vuole una relazione basata non su risorse, sostentamento e scambio ma sull'amore, allora non le dia affatto un anello. Se c'è l'amore, non serve un anello. Non serve un contratto. Non servono la chiesa o lo Stato. Non serve niente di tutto questo, perché l'amore non può fare a meno di amare. È la natura dell'amore, e non richiede altri incentivi o protezioni per funzionare.</p>
+
+        <div class="pullquote">Se lui è innamorato e lei è in affari, probabilmente non funzionerà.</div>
+
+        <p>Entrambe le strade possono funzionare, ma solo se tutti e due sono sulla stessa linea. È questo che il test dell'anello è fatto per rivelare. Ed è qualcosa che ogni uomo dovrebbe stabilire prima di dire «lo voglio».</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-what-is-it">Che cos'è il test dell'anello</a>
+            <a href="#it-she-is-right">La donna fa bene</a>
+            <a href="#it-why-take-it">Perché fare il test</a>
+            <a href="#it-two-questions">Posso permettermela? Ne vale la pena?</a>
+            <a href="#it-two-paths">Due strade</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Entrambe le strade possono funzionare, ma solo se i due sono sulla stessa linea.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "The ring test: love and business · Inner Atlas",
+              desc: "The ring test: why a woman may balk at a thrift-store ring, why marriage works like a business contract, and the two questions a man should ask before he proposes." },
+        it: { title: "Il test dell'anello: amore e affari · Inner Atlas",
+              desc: "Il test dell'anello: perché una donna può tirarsi indietro davanti a un anello da robivecchi, perché il matrimonio funziona come un contratto commerciale e le due domande che un uomo dovrebbe farsi prima di proporsi." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
