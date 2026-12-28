@@ -37,7 +37,7 @@
   const view = {
     data: null, loading: null, open: false, pushed: false,
     w: 0, h: 0, dpr: 1,
-    yaw: 0.6, pitch: -0.25, dist: HOME, target: [0, 0, 0],
+    rot: null, dist: HOME, target: [0, 0, 0],   // rot: camera turn as a 3x3 matrix, row by row
     fly: null,             // camera animation {from, to, t0, ms}
     spin: true,            // slow turn until the visitor touches the map
     hover: null, sel: null, group: null, area: null, lit: new Set(), litAt: 0,
@@ -164,16 +164,75 @@
     else view.cy = Math.max(120, (r.top - box.top + 110) / 2);
   }
 
+  /* The camera turns freely (no up/down limit, no fixed axis): its turn is a rotation matrix that
+     each drag rotates a little more, around the screen's own axes. The point it turns around
+     (view.target) can be moved anywhere: drag with the right button / Shift / two fingers, or
+     zoom toward the pointer. Zooming in past the closest distance flies the camera through the map. */
+  const MIN_DIST = 60, MAX_DIST = 3800;
+  const clampDist = (v) => Math.max(MIN_DIST, Math.min(MAX_DIST, v));
+  const rotX = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+  const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; };
+  const mul = (A, B) => {
+    const C = new Array(9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++)
+      C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+    return C;
+  };
+  // keep the matrix a clean rotation after many small turns
+  const tidy = (R) => {
+    let a = R.slice(0, 3), b = R.slice(3, 6);
+    const na = Math.hypot(...a); a = a.map((v) => v / na);
+    const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    b = b.map((v, i) => v - d * a[i]);
+    const nb = Math.hypot(...b); b = b.map((v) => v / nb);
+    const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    return [...a, ...b, ...c];
+  };
+  const homeRot = () => mul(rotX(-0.25), rotY(0.6));
+  view.rot = homeRot();
+  // camera space (right, down, forward) to world space
+  const toWorld = (v) => {
+    const R = view.rot;
+    return [R[0] * v[0] + R[3] * v[1] + R[6] * v[2], R[1] * v[0] + R[4] * v[1] + R[7] * v[2], R[2] * v[0] + R[5] * v[1] + R[8] * v[2]];
+  };
+  const focal = () => Math.min(view.w, view.h) * 0.95;
+
+  function turn(ax, ay) {           // ax: around the screen's vertical, ay: around its horizontal
+    view.rot = tidy(mul(mul(rotX(ay), rotY(ax)), view.rot));
+  }
+  function pan(dx, dy) {            // move the turning point so the map follows the pointer
+    const s = focal() / view.dist;
+    const w = toWorld([dx / s, dy / s, 0]);
+    for (let i = 0; i < 3; i++) view.target[i] -= w[i];
+  }
+  // zoom by `factor` (<1 = closer) keeping the spot under (x, y) in place; past the closest
+  // distance, fly forward along the line through the pointer
+  function zoomAt(factor, x, y) {
+    const f = focal(), s = f / view.dist;
+    const want = view.dist * factor;
+    const nd = clampDist(want);
+    const w = toWorld([(x - view.cx) / s, (y - view.cy) / s, 0]);
+    const k = 1 - nd / view.dist;
+    for (let i = 0; i < 3; i++) view.target[i] += w[i] * k;
+    if (want < MIN_DIST && factor < 1) {
+      const ray = [(x - view.cx) / f, (y - view.cy) / f, 1];
+      const n = Math.hypot(...ray);
+      const step = toWorld(ray.map((v) => v / n));
+      const go = Math.max(4, (MIN_DIST - want) * 2);
+      for (let i = 0; i < 3; i++) view.target[i] += step[i] * go;
+    }
+    view.dist = nd;
+  }
+
   function project(p) {
     const x0 = p[0] - view.target[0], y0 = p[1] - view.target[1], z0 = p[2] - view.target[2];
-    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
-    const x1 = x0 * cy - z0 * sy, z1 = x0 * sy + z0 * cy;
-    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
-    const y2 = y0 * cp - z1 * sp, z2 = y0 * sp + z1 * cp;
-    const depth = z2 + view.dist;
-    const f = Math.min(view.w, view.h) * 0.95;
-    const s = depth > 20 ? f / depth : 0;
-    return [view.cx + x1 * s, view.cy + y2 * s, depth, s];
+    const R = view.rot;
+    const x1 = R[0] * x0 + R[1] * y0 + R[2] * z0;
+    const y1 = R[3] * x0 + R[4] * y0 + R[5] * z0;
+    const z1 = R[6] * x0 + R[7] * y0 + R[8] * z0;
+    const depth = z1 + view.dist;
+    const s = depth > 20 ? focal() / depth : 0;
+    return [view.cx + x1 * s, view.cy + y1 * s, depth, s];
   }
 
   function flyTo(pos, dist) {
@@ -202,7 +261,7 @@
       if (!view.open) return;
       const dt = view.last ? Math.min(64, t - view.last) : 16;
       view.last = t;
-      if (view.spin && !view.drag && !view.fly) view.yaw += dt * 0.00005;
+      if (view.spin && !view.drag && !view.fly) view.rot = mul(view.rot, rotY(dt * 0.00005));
       stepFly(t);
       draw(t);
       // keep animating while something moves; otherwise redraw only on input
@@ -478,12 +537,16 @@
   /* ------------------------------------------------------------ input */
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
+  // drag modes: "turn" (left button, one finger) or "pan" (right/middle button, Shift, Ctrl, Cmd)
+  const newDrag = (x, y, mode, moved = false) => ({ x0: x, y0: y, lx: x, ly: y, mode, moved, pinch: 0, mid: null });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId);
     view.pointers.set(e.pointerId, local(e));
     const [x, y] = local(e);
-    view.drag = { x, y, x0: x, y0: y, yaw: view.yaw, pitch: view.pitch, moved: false,
-                  pinch: view.pointers.size === 2 ? pinchDist() : 0, dist: view.dist };
+    const panMode = e.button === 1 || e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey;
+    if (view.drag && view.pointers.size === 2) view.drag.moved = true;  // second finger: pinch
+    else view.drag = newDrag(x, y, panMode ? "pan" : "turn");
     view.spin = false;
     view.fly = null;
   });
@@ -491,21 +554,30 @@
     const [a, b] = [...view.pointers.values()];
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
   }
+  function pinchMid() {
+    const [a, b] = [...view.pointers.values()];
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  }
   canvas.addEventListener("pointermove", (e) => {
     const [x, y] = local(e);
     if (view.pointers.has(e.pointerId)) view.pointers.set(e.pointerId, [x, y]);
     const g = view.drag;
     if (g) {
-      if (view.pointers.size === 2) {
-        const pd = pinchDist();
-        if (!g.pinch) { g.pinch = pd; g.dist = view.dist; }
-        view.dist = clampDist(g.dist * g.pinch / Math.max(20, pd));
+      if (view.pointers.size >= 2) {
+        // two fingers: spread to zoom toward the fingers, move together to slide the map
+        const pd = Math.max(20, pinchDist()), mid = pinchMid();
+        if (g.pinch && g.mid) {
+          zoomAt(g.pinch / pd, mid[0], mid[1]);
+          pan(mid[0] - g.mid[0], mid[1] - g.mid[1]);
+        }
+        g.pinch = pd; g.mid = mid;
         g.moved = true;
       } else {
-        const dx = x - g.x0, dy = y - g.y0;
-        if (Math.hypot(dx, dy) > 4) g.moved = true;
-        view.yaw = g.yaw + dx * 0.006;
-        view.pitch = Math.max(-1.45, Math.min(1.45, g.pitch + dy * 0.006));
+        const dx = x - g.lx, dy = y - g.ly;
+        g.lx = x; g.ly = y;
+        if (Math.hypot(x - g.x0, y - g.y0) > 4) g.moved = true;
+        if (g.mode === "pan") pan(dx, dy);
+        else turn(dx * 0.006, dy * 0.006);
       }
       tip.hidden = true;
       draw();
@@ -538,20 +610,30 @@
     } else {
       // one finger left after a pinch: continue as a turn from here
       const [x, y] = [...view.pointers.values()][0];
-      view.drag = { x, y, x0: x, y0: y, yaw: view.yaw, pitch: view.pitch, moved: true, pinch: 0, dist: view.dist };
+      view.drag = newDrag(x, y, "turn", true);
     }
   };
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
   canvas.addEventListener("pointerleave", () => { if (!view.drag) { view.hover = null; tip.hidden = true; draw(); } });
-  const clampDist = (v) => Math.max(70, Math.min(3800, v));
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     view.spin = false;
     view.fly = null;
-    view.dist = clampDist(view.dist * Math.exp(e.deltaY * 0.0012));
+    const [x, y] = local(e);
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(Math.max(-120, Math.min(120, dy)) * 0.0012), x, y);
+    tip.hidden = true;
     draw();
   }, { passive: false });
+  // double-click empty space: zoom in toward that spot
+  canvas.addEventListener("dblclick", (e) => {
+    const [x, y] = local(e);
+    if (pick(x, y) || pickArea(x, y)) return;
+    view.spin = false;
+    zoomAt(0.55, x, y);
+    draw();
+  });
 
   root.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -562,10 +644,24 @@
       return;
     }
     if (e.target.closest("input, button")) return;
+    // arrows turn (with Shift they slide the map), W/S fly forward/back, A/D/Q/E slide
     const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
-    if (k) { e.preventDefault(); view.spin = false; view.yaw += k[0]; view.pitch = Math.max(-1.45, Math.min(1.45, view.pitch + k[1])); draw(); }
-    if (e.key === "+" || e.key === "=") { view.dist = clampDist(view.dist / 1.15); draw(); }
-    if (e.key === "-") { view.dist = clampDist(view.dist * 1.15); draw(); }
+    const step = 40;
+    const slide = { a: [step, 0], d: [-step, 0], q: [0, -step], e: [0, step] }[e.key.toLowerCase()];
+    if (k) {
+      e.preventDefault(); view.spin = false; view.fly = null;
+      if (e.shiftKey) pan(-k[0] * 400, -k[1] * 400); else turn(k[0], k[1]);
+      draw();
+    } else if (slide && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); view.spin = false; view.fly = null; pan(slide[0], slide[1]); draw();
+    }
+    const zin = e.key === "+" || e.key === "=" || e.key.toLowerCase() === "w";
+    const zout = e.key === "-" || e.key.toLowerCase() === "s";
+    if ((zin || zout) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); view.spin = false; view.fly = null;
+      zoomAt(zin ? 1 / 1.15 : 1.15, view.cx, view.cy);
+      draw();
+    }
   });
   // keep keyboard focus inside the dialog
   root.addEventListener("focusout", () => setTimeout(() => {
@@ -624,7 +720,7 @@
     renderLegend();
     select(null, false);
     flyTo(null);
-    view.yaw = 0.6; view.pitch = -0.25;
+    view.rot = homeRot();
   });
   new ResizeObserver(() => { if (view.open) resize(); }).observe(root);
   page.onLang(() => {
