@@ -1,7 +1,9 @@
 /* Inner Atlas: the full-page 3D map. Opens over the page from the small map's "Open in 3D"
-   button (or the address #map-3d), lets the visitor turn, zoom and fly through a larger sample of
-   concepts, and shows for each concept a few questions to ask. A question closes the 3D map and
-   is asked in the normal conversation. Drawn on a plain 2D canvas, no 3D library. */
+   button (or the address #map-3d). Three layers: territories (colours), named areas inside them,
+   and about 1,750 concepts. From far away the area names are shown; zooming in names more and
+   more concepts. Clicking an area lists all its concepts; clicking a concept shows its links and
+   a few questions to ask. A question closes the 3D map and is asked in the normal conversation.
+   Drawn on a plain 2D canvas, no 3D library. */
 (() => {
   "use strict";
 
@@ -22,18 +24,24 @@
   if (!root || !canvas || !openBtn) return;
   const ctx = canvas.getContext("2d");
   const HASH = "#map-3d";
-  const WORLD = 340;          // layout units (about -1..1) to world units
-  const SIZE = 1.05;          // node radius on screen per unit of perspective scale
-  const T = (k) => page.T(k);
+  const WORLD = 560;          // layout units (about -1..1) to world units
+  const SIZE = 1.0;           // node radius on screen per unit of perspective scale
+  const HOME = 1150;          // camera distance of the whole map
+  const NEAR_NODE = 230;      // camera distance when a concept is chosen
+  const NEAR_AREA = 520;      // camera distance when an area is chosen
+  const MAX_LABELS = 220;
+  const SANS = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  const SERIF = "Fraunces, Georgia, serif";
+  const T = (k, fallback) => { const v = page.T(k); return v === undefined || v === k ? fallback : v; };
 
   const view = {
     data: null, loading: null, open: false, pushed: false,
     w: 0, h: 0, dpr: 1,
-    yaw: 0.6, pitch: -0.25, dist: 900, target: [0, 0, 0],
+    yaw: 0.6, pitch: -0.25, dist: HOME, target: [0, 0, 0],
     fly: null,             // camera animation {from, to, t0, ms}
     spin: true,            // slow turn until the visitor touches the map
-    hover: null, sel: null, group: null, lit: new Set(), litAt: 0,
-    proj: [], order: [],
+    hover: null, sel: null, group: null, area: null, lit: new Set(), litAt: 0,
+    proj: [], order: [], areaBoxes: [],
     pointers: new Map(), drag: null, raf: null, last: 0,
   };
 
@@ -46,13 +54,15 @@
         data.nodes.forEach((n, i) => {
           n.i = i;
           n.pos = n.p.map((v) => v * WORLD);
-          n.r = 3 + Math.sqrt(n.w) * 1.3;
+          n.r = 1.6 + Math.sqrt(n.w) * 0.9;
           n.nb = new Set();
         });
         for (const [a, b] of data.edges) { data.nodes[a].nb.add(b); data.nodes[b].nb.add(a); }
+        data.areas = (data.areas || []).map((a, i) => Object.assign(a, { i, pos: a.p.map((v) => v * WORLD), members: [] }));
+        for (const n of data.nodes) if (n.a !== undefined && data.areas[n.a]) data.areas[n.a].members.push(n);
         data.byName = new Map(data.nodes.map((n) => [n.name.toLowerCase(), n]));
-        // labels shown at rest: only the 30 concepts drawn on by the most talks
-        data.bigW = data.nodes.map((n) => n.w).sort((a, b) => b - a)[Math.min(29, data.nodes.length - 1)];
+        // labels shown at rest: only the concepts drawn on by the most talks
+        data.bigW = data.nodes.map((n) => n.w).sort((a, b) => b - a)[Math.min(23, data.nodes.length - 1)];
         view.data = data;
         fillSearch();
         renderLegend();
@@ -62,8 +72,10 @@
     return view.loading;
   }
 
-  const label = (n) => (page.state.lang === "it" && n.it ? n.it : n.name);
-  const about = (n) => (page.state.lang === "it" && n.about_it ? n.about_it : n.about);
+  const it = () => page.state.lang === "it";
+  const label = (n) => (it() && n.it ? n.it : n.name);
+  const about = (n) => (it() && n.about_it ? n.about_it : n.about);
+  const areaName = (a) => (a ? (it() && a.it ? a.it : a.en) : "");
   const colour = (g) => page.colors[g % page.colors.length];
 
   /* ------------------------------------------------------------ open and close */
@@ -73,14 +85,14 @@
     root.hidden = false;
     document.body.classList.add("a3-on");
     if (!fromHash) { history.pushState({ a3: 1 }, "", location.pathname + location.search + HASH); view.pushed = true; }
-    $("a3-status").textContent = T("a3Loading");
+    $("a3-status").textContent = T("a3Loading", "Loading the map…");
     $("a3-status").hidden = false;
     resize();
     try {
       await load();
       $("a3-status").hidden = true;
     } catch (_) {
-      $("a3-status").textContent = T("a3Error");
+      $("a3-status").textContent = T("a3Error", "The 3D map could not be loaded.");
       return;
     }
     if (!view.open) return;
@@ -141,8 +153,8 @@
     draw();
   }
 
-  // The point the camera looks at sits in the middle of the free space: left of the concept card
-  // on wide screens, above it on phones.
+  // The point the camera looks at sits in the middle of the free space: left of the card on wide
+  // screens, above it on phones.
   function centre() {
     view.cx = view.w / 2;
     view.cy = view.h / 2;
@@ -164,8 +176,8 @@
     return [view.cx + x1 * s, view.cy + y2 * s, depth, s];
   }
 
-  function flyTo(n) {
-    const to = { target: n ? n.pos.slice() : [0, 0, 0], dist: n ? 430 : 900 };
+  function flyTo(pos, dist) {
+    const to = { target: pos ? pos.slice() : [0, 0, 0], dist: pos ? dist : HOME };
     const from = { target: view.target.slice(), dist: view.dist };
     if (page.reduceMotion) { view.target = to.target; view.dist = to.dist; draw(); return; }
     view.fly = { from, to, t0: performance.now(), ms: 900 };
@@ -190,7 +202,7 @@
       if (!view.open) return;
       const dt = view.last ? Math.min(64, t - view.last) : 16;
       view.last = t;
-      if (view.spin && !view.drag && !view.fly) view.yaw += dt * 0.00006;
+      if (view.spin && !view.drag && !view.fly) view.yaw += dt * 0.00005;
       stepFly(t);
       draw(t);
       // keep animating while something moves; otherwise redraw only on input
@@ -206,6 +218,8 @@
     return null;
   }
 
+  const overlaps = (box, boxes) => boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+
   function draw(t = performance.now()) {
     const d = view.data;
     ctx.clearRect(0, 0, view.w, view.h);
@@ -213,31 +227,48 @@
     const P = d.nodes.map((n) => project(n.pos));
     view.proj = P;
     const focus = focusSet();
-    const group = view.group;
+    const group = view.group, area = view.area;
     const lit = view.lit;
     const dmin = view.dist - WORLD * 1.2, dmax = view.dist + WORLD * 1.4;
-    const fog = (depth) => 1 - 0.75 * Math.min(1, Math.max(0, (depth - dmin) / (dmax - dmin)));
-    const quiet = (i) => (focus && !focus.has(i)) || (group !== null && d.nodes[i].g !== group && !(focus && focus.has(i)));
+    const fog = (depth) => 1 - 0.78 * Math.min(1, Math.max(0, (depth - dmin) / (dmax - dmin)));
+    const quiet = (i) => {
+      const n = d.nodes[i];
+      if (focus) return !focus.has(i);
+      if (area !== null) return n.a !== area;
+      return group !== null && n.g !== group;
+    };
+    const centreNode = view.sel || view.hover;
 
-    // links
+    // links: the quiet ones in a few batches (one stroke each), the lit ones one by one
+    const buckets = [[], [], [], [], [], []];
+    const hotLinks = [];
     for (const [a, b] of d.edges) {
       const pa = P[a], pb = P[b];
       if (!pa[3] || !pb[3]) continue;
-      const hotNode = focus && ((view.sel || view.hover).i === a || (view.sel || view.hover).i === b);
-      const hot = hotNode || lit.has(a) && lit.has(b);
+      const hot = (centreNode && (centreNode.i === a || centreNode.i === b)) || (lit.has(a) && lit.has(b));
+      if (hot) { hotLinks.push([a, b]); continue; }
       const f = fog((pa[2] + pb[2]) / 2);
+      const q = quiet(a) || quiet(b);
+      buckets[(q ? 3 : 0) + Math.min(2, Math.floor(f * 3))].push([pa, pb]);
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#22202b";
+    buckets.forEach((list, k) => {
+      if (!list.length) return;
+      const level = (k % 3 + 0.5) / 3;
+      ctx.globalAlpha = (k >= 3 ? 0.025 : 0.1) * level;
+      ctx.beginPath();
+      for (const [pa, pb] of list) { ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); }
+      ctx.stroke();
+    });
+    for (const [a, b] of hotLinks) {
+      const pa = P[a], pb = P[b];
       ctx.beginPath();
       ctx.moveTo(pa[0], pa[1]);
       ctx.lineTo(pb[0], pb[1]);
-      if (hot) {
-        ctx.strokeStyle = colour(d.nodes[hotNode ? (view.sel || view.hover).i : a].g);
-        ctx.globalAlpha = 0.75 * f + 0.15;
-        ctx.lineWidth = 1.6;
-      } else {
-        ctx.strokeStyle = "#22202b";
-        ctx.globalAlpha = (quiet(a) || quiet(b) ? 0.03 : 0.12) * f;
-        ctx.lineWidth = 1;
-      }
+      ctx.strokeStyle = colour(d.nodes[centreNode && (centreNode.i === a || centreNode.i === b) ? centreNode.i : a].g);
+      ctx.globalAlpha = 0.75 * fog((pa[2] + pb[2]) / 2) + 0.15;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     }
 
@@ -247,7 +278,8 @@
     const pulse = page.reduceMotion ? 0.5 : (Math.sin((t - view.litAt) * 0.004) + 1) / 2;
     for (const i of order) {
       const n = d.nodes[i], [x, y, depth, s] = P[i];
-      const r = Math.max(1.5, n.r * s * SIZE);
+      if (x < -40 || y < -40 || x > view.w + 40 || y > view.h + 40) continue;
+      const r = Math.max(1.2, n.r * s * SIZE);
       const f = fog(depth);
       const c = colour(n.g);
       if (lit.has(i)) {
@@ -255,39 +287,85 @@
         ctx.fillStyle = c;
         ctx.beginPath(); ctx.arc(x, y, r + 7 + 5 * pulse, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.globalAlpha = (quiet(i) ? 0.18 : 1) * f;
+      ctx.globalAlpha = (quiet(i) ? 0.14 : 1) * f;
       ctx.fillStyle = c;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = view.sel && view.sel.i === i ? "#22202b" : "#fbf8f2";
-      ctx.lineWidth = view.sel && view.sel.i === i ? 2.4 : 1.2;
-      ctx.stroke();
+      if (r > 2.4 || (view.sel && view.sel.i === i)) {
+        ctx.strokeStyle = view.sel && view.sel.i === i ? "#22202b" : "#fbf8f2";
+        ctx.lineWidth = view.sel && view.sel.i === i ? 2.4 : 1;
+        ctx.stroke();
+      }
     }
 
-    // labels: the important ones first, never two on top of each other
-    const want = [];
-    for (const i of order) {
-      const n = d.nodes[i];
-      const important = (view.sel && view.sel.i === i) || (view.hover && view.hover.i === i);
-      const near = focus && focus.has(i);
-      const big = n.w >= d.bigW && !focus && group === null && fog(P[i][2]) > 0.5;
-      const inGroup = group !== null && n.g === group && !focus && n.w >= 7;
-      if (important || near || lit.has(i) || big || inGroup) want.push([i, important ? 3 : lit.has(i) || near ? 2 : 1]);
-    }
-    want.sort((a, b) => b[1] - a[1] || P[a[0]][2] - P[b[0]][2]);
     const boxes = [];
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // area names: strong from far away, fading as the camera comes close to the concepts
+    view.areaBoxes = [];
+    const farness = Math.max(0, Math.min(1, (view.dist - 380) / 520));
+    if (d.areas.length && !focus) {
+      const items = d.areas.map((a) => [a, project(a.pos)]).filter(([, p]) => p[3])
+        .sort((x, y) => y[0].n - x[0].n);
+      for (const [a, p] of items) {
+        let alpha = farness * fog(p[2]);
+        if (area !== null) alpha = a.i === area ? 1 : alpha * 0.2;
+        else if (group !== null && a.g !== group) alpha *= 0.15;
+        if (alpha < 0.12) continue;
+        const size = 10.5 + Math.min(3.5, a.n / 18) + (a.i === area ? 2 : 0);
+        ctx.font = `600 ${size}px ${SANS}`;
+        const text = areaName(a).toUpperCase();
+        const tw = ctx.measureText(text).width;
+        const box = [p[0] - tw / 2 - 5, p[1] - size / 2 - 4, p[0] + tw / 2 + 5, p[1] + size / 2 + 4];
+        if (a.i !== area && overlaps(box, boxes)) continue;
+        boxes.push(box);
+        view.areaBoxes.push([box, a]);
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(243,237,226,.92)"; ctx.lineJoin = "round";
+        ctx.strokeText(text, p[0], p[1]);
+        ctx.fillStyle = colour(a.g);
+        ctx.fillText(text, p[0], p[1]);
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.fillStyle = "#22202b";
+        ctx.fillText(text, p[0], p[1]);
+      }
+    }
+
+    // concept names: the important ones first, more of them the closer the camera, never two on top
+    const want = [];
+    for (const i of order) {
+      const n = d.nodes[i], [x, y, depth, s] = P[i];
+      if (x < 0 || y < 0 || x > view.w || y > view.h) continue;
+      const important = (view.sel && view.sel.i === i) || (view.hover && view.hover.i === i);
+      const near = focus && focus.has(i);
+      const f = fog(depth);
+      const onScreen = n.r * s * SIZE;
+      let rank = 0;
+      if (important) rank = 4;
+      else if (lit.has(i) || near) rank = 3;
+      else if (!focus && area !== null && n.a === area) rank = 2;
+      else if (!focus && area === null && (group === null || n.g === group)) {
+        if (onScreen >= 4.2 && f > 0.45) rank = 1.5;                 // close enough to read
+        else if (n.w >= d.bigW && farness < 0.85 && f > 0.5) rank = 1; // the main concepts
+      }
+      if (rank) want.push([i, rank, onScreen]);
+    }
+    want.sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+    let drawn = 0;
     ctx.textBaseline = "top";
     for (const [i, rank] of want) {
+      if (drawn >= MAX_LABELS && rank < 3) break;
       const n = d.nodes[i], [x, y, depth, s] = P[i];
-      const size = rank === 3 ? 17 : rank === 2 ? 13.5 : 12.5;
-      ctx.font = `italic ${rank === 3 ? 500 : 400} ${size}px Fraunces, Georgia, serif`;
+      const size = rank === 4 ? 17 : rank >= 2 ? 13.5 : 12;
+      ctx.font = `italic ${rank === 4 ? 500 : 400} ${size}px ${SERIF}`;
       const text = label(n);
       const tw = ctx.measureText(text).width;
-      const ty = y + Math.max(1.5, n.r * s * SIZE) + 4;
+      const ty = y + Math.max(1.2, n.r * s * SIZE) + 3;
       const box = [x - tw / 2 - 3, ty - 1, x + tw / 2 + 3, ty + size + 2];
-      if (rank < 3 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      if (rank < 4 && overlaps(box, boxes)) continue;
       boxes.push(box);
-      ctx.globalAlpha = rank === 3 ? 1 : 0.9 * fog(depth) + 0.1;
+      drawn++;
+      ctx.globalAlpha = rank >= 3 ? 1 : 0.88 * fog(depth) + 0.12;
       ctx.lineWidth = 4; ctx.strokeStyle = "rgba(243,237,226,.94)"; ctx.lineJoin = "round";
       ctx.strokeText(text, x, ty);
       ctx.fillStyle = "#22202b";
@@ -296,58 +374,91 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ------------------------------------------------------------ picking and the concept card */
+  /* ------------------------------------------------------------ picking and the cards */
   function pick(x, y) {
     const d = view.data;
     if (!d) return null;
-    let best = null;
     for (let k = view.order.length - 1; k >= 0; k--) {  // nearest to the camera first
       const i = view.order[k], [px, py, , s] = view.proj[i];
-      const r = Math.max(1.5, d.nodes[i].r * s * SIZE) + 7;
-      if (Math.hypot(px - x, py - y) <= r) { best = d.nodes[i]; break; }
+      const r = Math.max(1.2, d.nodes[i].r * s * SIZE) + 6;
+      if (Math.hypot(px - x, py - y) <= r) return d.nodes[i];
     }
-    return best;
+    return null;
+  }
+
+  function pickArea(x, y) {
+    for (const [b, a] of view.areaBoxes) if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return a;
+    return null;
   }
 
   function select(n, fly = true) {
     view.sel = n;
     view.spin = false;
-    if (fly) flyTo(n);
+    if (n && view.area !== null && n.a !== view.area) view.area = null;
+    if (fly) flyTo(n ? n.pos : null, NEAR_NODE);
     renderCard();
     draw();
     loop();
   }
 
+  function selectArea(a) {
+    view.sel = null;
+    view.area = a ? a.i : null;
+    view.spin = false;
+    if (a) flyTo(a.pos, NEAR_AREA);
+    renderCard();
+    draw();
+    loop();
+  }
+
+  const chip = (m) => el("button", { type: "button", className: "chip", onclick: () => select(m) },
+                         [el("i", { style: `background:${colour(m.g)}` }), label(m)]);
+
   function renderCard() {
-    const n = view.sel;
-    if (!n) { card.hidden = true; card.replaceChildren(); centre(); return; }
     const d = view.data;
-    const topic = page.topicName(n.g);
-    const qs = (n.q && (n.q[page.state.lang] || n.q.en)) || [];
-    const kids = [
-      el("button", { type: "button", className: "a3-card-x", ariaLabel: T("a3CardClose"), textContent: "×",
-                     onclick: () => { select(null, false); flyTo(null); } }),
-      el("p", { className: "a3-terr" }, [el("i", { style: `background:${colour(n.g)}` }), topic]),
-      el("h3", { textContent: label(n) }),
-      el("p", { className: "a3-about", textContent: about(n) || "" }),
-      el("p", { className: "a3-label", textContent: T("a3Ask") }),
-    ];
-    const list = el("ul", { className: "a3-questions" });
-    for (const q of qs) {
-      list.append(el("li", {}, el("button", { type: "button", textContent: q, onclick: () => askInChat(q) })));
-    }
-    list.append(el("li", {}, el("button", { type: "button", className: "plain", textContent: T("tellMe")(label(n)),
-                                            onclick: () => askInChat(T("tellMe")(label(n))) })));
-    kids.push(list);
-    const nb = [...n.nb].map((i) => d.nodes[i]).sort((a, b) => b.w - a.w);
-    if (nb.length) {
-      kids.push(el("p", { className: "a3-label", textContent: T("a3Linked") }));
+    const n = view.sel;
+    const a = !n && view.area !== null && d ? d.areas[view.area] : null;
+    if (!n && !a) { card.hidden = true; card.replaceChildren(); centre(); return; }
+    const kids = [el("button", { type: "button", className: "a3-card-x", ariaLabel: T("a3CardClose", "Close"), textContent: "×",
+                                 onclick: () => { if (n) select(null, false); else selectArea(null); flyTo(null); } })];
+    if (a) {
+      kids.push(el("p", { className: "a3-terr" }, [el("i", { style: `background:${colour(a.g)}` }), page.topicName(a.g)]));
+      kids.push(el("h3", { textContent: areaName(a) }));
+      kids.push(el("p", { className: "a3-label", textContent: T("a3AreaConcepts", it() ? "Concetti in quest'area" : "Concepts in this area") }));
       const chips = el("div", { className: "a3-links" });
-      for (const m of nb) {
-        chips.append(el("button", { type: "button", className: "chip", onclick: () => select(m) },
-                        [el("i", { style: `background:${colour(m.g)}` }), label(m)]));
-      }
+      for (const m of a.members.slice().sort((x, y) => y.w - x.w)) chips.append(chip(m));
       kids.push(chips);
+    } else {
+      const ar = n.a !== undefined ? d.areas[n.a] : null;
+      const terr = page.topicName(n.g) + (ar ? " · " + areaName(ar) : "");
+      const qs = (n.q && (n.q[page.state.lang] || n.q.en)) || [];
+      kids.push(el("p", { className: "a3-terr" }, [el("i", { style: `background:${colour(n.g)}` }), terr]));
+      kids.push(el("h3", { textContent: label(n) }));
+      kids.push(el("p", { className: "a3-about", textContent: about(n) || "" }));
+      kids.push(el("p", { className: "a3-label", textContent: T("a3Ask", "Questions you could ask") }));
+      const list = el("ul", { className: "a3-questions" });
+      for (const q of qs) {
+        list.append(el("li", {}, el("button", { type: "button", textContent: q, onclick: () => askInChat(q) })));
+      }
+      list.append(el("li", {}, el("button", { type: "button", className: "plain", textContent: page.T("tellMe")(label(n)),
+                                              onclick: () => askInChat(page.T("tellMe")(label(n))) })));
+      kids.push(list);
+      const nb = [...n.nb].map((i) => d.nodes[i]).sort((x, y) => y.w - x.w);
+      if (nb.length) {
+        kids.push(el("p", { className: "a3-label", textContent: T("a3Linked", "Connected to") }));
+        const chips = el("div", { className: "a3-links" });
+        for (const m of nb) chips.append(chip(m));
+        kids.push(chips);
+      }
+      if (ar) {
+        const others = ar.members.filter((m) => m !== n && !n.nb.has(m.i)).sort((x, y) => y.w - x.w).slice(0, 12);
+        if (others.length) {
+          kids.push(el("p", { className: "a3-label", textContent: T("a3SameArea", it() ? "Nella stessa area" : "In the same area") }));
+          const chips = el("div", { className: "a3-links" });
+          for (const m of others) chips.append(chip(m));
+          kids.push(chips);
+        }
+      }
     }
     card.replaceChildren(...kids);
     card.hidden = false;
@@ -401,7 +512,8 @@
       return;
     }
     const n = pick(x, y);
-    canvas.style.cursor = n ? "pointer" : "grab";
+    const a = n ? null : pickArea(x, y);
+    canvas.style.cursor = n || a ? "pointer" : "grab";
     if (n !== view.hover) { view.hover = n; draw(); }
     showTip(n, x, y);
   });
@@ -416,7 +528,11 @@
         const n = pick(x, y);
         tip.hidden = true;
         if (n) select(n);
-        else if (view.sel) { select(null, false); }
+        else {
+          const a = pickArea(x, y);
+          if (a) selectArea(a);
+          else if (view.sel) select(null, false);
+        }
       }
       draw();
     } else {
@@ -428,7 +544,7 @@
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
   canvas.addEventListener("pointerleave", () => { if (!view.drag) { view.hover = null; tip.hidden = true; draw(); } });
-  const clampDist = (v) => Math.max(140, Math.min(2200, v));
+  const clampDist = (v) => Math.max(70, Math.min(3800, v));
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     view.spin = false;
@@ -438,7 +554,13 @@
   }, { passive: false });
 
   root.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); if (view.sel) { select(null, false); flyTo(null); } else close(); return; }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (view.sel) { select(null, false); if (view.area === null) flyTo(null); }
+      else if (view.area !== null) { selectArea(null); flyTo(null); }
+      else close();
+      return;
+    }
     if (e.target.closest("input, button")) return;
     const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
     if (k) { e.preventDefault(); view.spin = false; view.yaw += k[0]; view.pitch = Math.max(-1.45, Math.min(1.45, view.pitch + k[1])); draw(); }
@@ -453,16 +575,21 @@
   /* ------------------------------------------------------------ search, legend, buttons */
   function fillSearch() {
     const dl = $("a3-names");
-    dl.replaceChildren(...view.data.nodes.map((n) => label(n))
-      .sort((a, b) => a.localeCompare(b, page.state.lang))
+    const names = view.data.nodes.map((n) => label(n)).concat(view.data.areas.map((a) => areaName(a)));
+    dl.replaceChildren(...[...new Set(names)].sort((a, b) => a.localeCompare(b, page.state.lang))
       .map((s) => el("option", { value: s })));
   }
   $("a3-search").addEventListener("change", (e) => {
     const v = e.target.value.trim().toLowerCase();
     if (!v || !view.data) return;
-    const n = view.data.nodes.find((m) => label(m).toLowerCase() === v)
-      || view.data.nodes.find((m) => label(m).toLowerCase().includes(v));
-    if (n) { select(n); e.target.value = ""; e.target.blur(); }
+    const d = view.data;
+    const n = d.nodes.find((m) => label(m).toLowerCase() === v);
+    const a = n ? null : d.areas.find((m) => areaName(m).toLowerCase() === v);
+    const loose = n || a ? null : d.nodes.find((m) => label(m).toLowerCase().includes(v));
+    if (n || loose) select(n || loose);
+    else if (a) selectArea(a);
+    else return;
+    e.target.value = ""; e.target.blur();
   });
 
   function renderLegend() {
@@ -475,6 +602,7 @@
       b.setAttribute("aria-pressed", String(view.group === g));
       b.addEventListener("click", () => {
         view.group = view.group === g ? null : g;
+        if (view.area !== null) { view.area = null; renderCard(); }
         renderLegend();
         draw();
       });
@@ -492,6 +620,7 @@
   $("a3-close").addEventListener("click", () => close());
   $("a3-reset").addEventListener("click", () => {
     view.group = null;
+    view.area = null;
     renderLegend();
     select(null, false);
     flyTo(null);
