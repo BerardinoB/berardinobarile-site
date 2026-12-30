@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nobody keeps paying the plumber · Inner Atlas</title>
+  <meta name="description" content="Why giving someone exactly what they wanted can remove the reason they needed you, how relationships run on addiction and unspoken pricing, and the question that replaces the haggling: what would you need from me to want to stay?">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Nobody keeps paying the plumber · Inner Atlas">
+  <meta property="og:description" content="No one keeps paying the plumber once the problem is solved.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/nobody-keeps-paying-the-plumber.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/nobody-keeps-paying-the-plumber.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/nobody-keeps-paying-the-plumber.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body .tint { color: var(--terracotta); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+    /* editor colors */
+    .article-shell .tint { color: var(--terracotta); font-weight: 600; }
+    .article-shell .tint-sage { color: var(--sage); font-weight: 600; }
+    .article-shell .tint-ochre { color: var(--ochre); font-weight: 600; }
+    .article-shell .tint-plum { color: var(--plum); font-weight: 600; }
+    .article-shell .tint-blue { color: var(--blue); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Intimacy · exchange</p>
+      <h1 id="article-title">Nobody keeps paying <em>the plumber</em></h1>
+      <p class="article-deck">Give someone exactly what they wanted and you may remove the reason they needed you. Wants shift as soon as they are met, and most of what two people trade is never said out loud.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>23 minute read</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">It is hard to know what we truly want. Wants are like an onion with many layers, and we only have a general idea of what we consciously desire. That idea becomes the target we place in the outside world and move towards. The frustrating thing about relationships is that what we want and need changes over time, and also as a result of getting what we want.</p>
+
+        <h2 id="the-plumber">The plumber</h2>
+        <p>This is one of the things that makes relationships so difficult in the long term. I move towards you because I sense that you have what I want. But if you give it to me, then on some level I no longer need you as much as I did before. By satisfying my need, you have undermined the basis of our relationship.</p>
+
+        <div class="pullquote">No one continues to pay the plumber after the job is done.</div>
+
+        <p>The plumber is in very high demand when the toilet is backed up. Once the problem is solved, nobody keeps paying him, and he goes on his way.</p>
+
+        <p>But the line to walk is thin. If I get the sense that I can never get what I want or need from you, I may put up with it for a while, but eventually I will get frustrated and storm out. If instead you give me everything I want and need right away, then on some level <strong>you are complicit in making yourself obsolete</strong>.</p>
+
+        <p>What is left is deep, abiding love or friendship, and those are, to put it mildly, rare. They take time to develop, and they are given from the free and spontaneous will of the giver, with no strings attached. In the vast majority of cases they are not something we can count on. People who do not love each other and are not friends can still do business with each other, just as you do not have to like your co-workers to get things done.</p>
+
+        <p>A long history of exchange has a good side too. People build habits that make the process pleasant for both, and they come to enjoy it. Offered a similar partner, a person could switch, the way one swaps a gray suit for a blue one. They would not, because the one in front of them delivers the most safety and stability, and they are used to them, like a toothbrush you finally broke in and that is now simply yours. Everyone is unique, in the dynamic that arises out of their mutual presence. And everyone is also replaceable.</p>
+
+        <h2 id="subscription">A subscription you cannot cancel</h2>
+        <p>More cynically, this is a healthy addiction. Closeness builds a habituation to the experience of a person's presence, and we suffer withdrawal when we are deprived of that person for a long time, so we have to top up our emotional equilibrium. That is not really controversial. For anyone who is not avoidantly attached, a part of the brain detects true social isolation and equates it with danger. It says: you are in danger, you need to connect. When oxytocin is low, GABA is low, the immune system crashes and the hormones crash. We have to co-regulate with other humans. It is not really a choice. <strong>It is a forced subscription, like car insurance.</strong></p>
+
+        <p>So we cannot choose whether to become attached, but we can choose to whom. Some people are addicted to the process of trauma bonding and on-again, off-again relationships. Others are addicted to secure, peaceful partners. <span class="tint-ochre">As the saying goes, health is getting better addictions.</span></p>
+
+        <p>It is certainly nicer to call it <em>falling in love</em> than becoming addicted to your own oxytocin. That is why so many people feel deeply uncomfortable when the biochemistry underneath is revealed. They do not want the magic stripped away, just as they do not want to see how a hot dog is made.</p>
+
+        <h2 id="better-addictions">Stop doing what hurts</h2>
+        <p>Where do you start if you have no healthy habits at all when it comes to relationships? Just as with drugs or certain foods, you first have to stop doing the bad thing. You may have to consciously abstain from the kind of relationship you feel most compelled to enter. A recovering addict in the early stages still feels very drawn to his drug of choice. If you do ten good things but stay involved in a dysfunctional relationship, that one thing cancels out the good of all ten new habits.</p>
+
+        <p>It is difficult, because if you are used to unhealthy relationships, even leaving your current partner for someone stable and securely attached will feel very boring and unsatisfying. <strong>Addicts without their drug find life intolerably dull or painful in the same way.</strong> That is part of the withdrawal, and there may be no way around it. But it should not last forever.</p>
+
+        <p>A person who is drawn to high-drama, chaotic relationships may have an unacknowledged need for excitement. There are other ways to meet that need than unstable, explosive relationships. Even then, a calm, peaceful relationship is a tough sell. The work is to put yourself in those contexts and manage, for longer and longer periods, the discomfort that comes up. This is the emotional gym. You do not grow a muscle until you move towards failure, until it really starts to give out, and you do not grow your emotional capacity until you are challenged to the point where you feel you are about to lose your mind. That is you becoming stronger and more resilient.</p>
+
+        <p>Tastes can change. At first the choice is between the icky broccoli and the warm embrace of heroin. As we change our health, our choices and our habits, the broccoli starts to taste better and the heroin does not feel as good as it used to. <strong>The brain releases dopamine in accordance with what is helpful over time.</strong> Take a couple of supplements and you start to feel better: ding, a little dopamine, and your brain says, remember my supplement. Relationships work the same way. If you chase wildly chaotic partners who overload you with sexual intimacy at the start and burn your house down three weeks in, and that is your type, you are benefiting from it. You are getting exactly what you actually want. What changes it is analysing what you actually want and pursuing someone else, in a different transaction that really gives you those benefits.</p>
+
+        <div class="pullquote">Not everyone should be in a relationship. Some people are hurt and need to focus on their healing.</div>
+
+        <p>If somebody breaks a leg, no one has a problem benching him. He is no longer on the starting lineup. He sits out, does his physical therapy, gets strong and comes back to the game. Many people do not see emotional and psychological wounds on the same level as a broken femur. But there is also a point at which you get better at relationships by being in relationships. You cannot do it by reading a book or watching videos. You have to take the actual supplement, not read about it. If you try your best and your partner says she cannot wait around for you, that is feedback. Maybe you got a little further than last time. And she was probably there because she saw you as her best perceived option. If she had a better one at the time, she would have pursued it.</p>
+
+        <h2 id="why-stay">Why people stay in bad investments</h2>
+        <p>Why do people keep investing in broken relationships? One reason is that people can become addicted even to dysfunctional relationships, and it may be easier to. The dysregulation of withdrawal and the satisfaction of the craving create a very powerful bond between two people, commonly called a trauma bond.</p>
+
+        <p>Another is the sunk cost fallacy. People think of all the time and energy they have put in, and the story they built together, such as it is. Leaving after ten years means going back to the dating market and starting from ground zero, which is really tough. <strong>After forty years, you will never have another forty-year relationship.</strong> Starting over at that stage of life with the available suitors in the sexual marketplace may be more distasteful than the current relationship. It may be dysfunctional, but <strong>it is their dysfunctional relationship</strong>.</p>
+
+        <p>Then there are people whose early experience was that their options were extremely limited. They could not get new caregivers, so they learned to make do. In a relationship they are grateful to have been, in effect, adopted by another person. This is the only person I can get. If I lose them, I may never connect to anyone again. It is a scarcity the brain created from infancy. It is probably not true, especially for younger people, but it is the lie that mentality tells.</p>
+
+        <p>That skews the transaction wildly, because the other person becomes the only dealer on the planet, with a full monopoly. It is supply and demand: if I am the only one selling, I can dictate my price, and if you are the only buyer, you can dictate yours. Healthy negotiation depends on competition, transparency and optionality. Someone with no other options is very easily taken advantage of, consciously or not. You sense the desperation in the other person, and it takes a strong, virtuous and conscious will not to exploit it to some degree. With an anxious person it is even worse: if I lose you I could die, so not only do I have no other options, being alone is not an option either. <em>Do whatever you will.</em></p>
+
+        <h2 id="never-said">Most of it is never said</h2>
+        <p>All relationships pass through three phases: <span class="tint-ochre">attraction, negotiation and maintenance</span>, whether that takes a single evening or the rest of one's life. People understand attraction. They understand maintenance, because relationships take work. But they do not consciously experience themselves as negotiating, and that is why negotiation is the hardest phase to sell people on. The vast majority of it happens non-verbally, behaviourally and tacitly.</p>
+
+        <div class="pullquote">In life we don't get what we deserve, we get what we negotiate.</div>
+
+        <p>There are four levels of negotiation. The most basic is the forceful one, an ultimatum: this or this. One step up is leverage-based: if you do this for me, I will do this for you. That is classical transactionality. Next comes the manipulative, which is the absence of trust: insinuation and implication, concealing parts of the transaction, being a little shady. At the top is the persuasive, where all the cards are on the table: let us make this a win-win-win, one for you, one for me, one for the relationship.</p>
+
+        <p>Asking is scary. The deeper the need, the more it hurts if it is frustrated or mocked, so it is more satisfying if I do not have to ask. And if I have to ask, how do I know you are giving it because you want to, and not because I told you to? I want you to want me. It is not enough that you want me. <span class="tint-ochre">You have to want to want me</span>, or the whole thing falls apart.</p>
+
+        <p>This leads to a relational dead end where one party, usually the woman, says: I just want you to know what I want. That is a cop-out, a way around the risk, insecurity and vulnerability of identifying and expressing needs. But it is understandable, because that is what good mothering is. The good mother anticipates when the baby will be hungry or tired and meets the need before it starts to cry. That attitude is infantile and narcissistic, and it still has its place in human psychology, because we do not always grow up entirely. In a healthier, securely attached woman it can also mean something else: she wants demonstrable proof that you are bonded to her, because that makes you less likely to walk away and makes her feel emotionally safe.</p>
+
+        <p>When a woman demands that proof, it is generally because she is no longer feeling emotionally addicted. Needs change as a function of attraction. The things a wife of ten years complains about were not on her mind in the early courtship. A man with a rational mind may conclude that she is dissatisfied because of the dishes, so if he loads the dishwasher the right way the problem is solved. That is usually not the case. <span class="tint-ochre">Picking at smaller and smaller problems is functionally a sign of feeling less attracted.</span> <strong>When we are very attracted, we are compensated just by being in the person's presence. When we do not have that, we need other things.</strong></p>
+
+        <div class="pullquote">All men pay, but the more she likes you, the greater the discount.</div>
+
+        <p>The bonding hormones act like shock absorbers. When she is fully satisfied and joyful, the dishes left in the sink again are a laugh: oh, that guy. When her oxytocin is low, it is: I can't stand him, he left the dishes in here again. Most therapists know that what couples argue about is not what they are really arguing about, but that is hard to see when you are wrapped up in the dynamic.</p>
+
+        <h2 id="what-is-traded">What is actually being traded</h2>
+        <p>When people hear "transaction", they think of sex for cash. Prostitution is a stark example, which is why it is so often used, but the exchange is not money for sex. It is resources broadly defined. They can be a sense of security, a therapeutic ear, attention, excitement. These are all things people pay for through various products and services. <strong>Men will do things for a woman they want to have sex with that they will not do for anybody else.</strong> He may love his friends, but he is not going to buy them a house. He may love his family, but he is not going to pay for all their meals.</p>
+
+        <p>And these do not have to be ugly things. A transaction can be: when I am around you, my nervous system is calm. Or: you are the best partner to help me build this life vision and co-create it. Or: near you I find success and solutions. Or the depth of a friendship. I will give you warmth and connection and help you craft the legacy you want to build, and in return I want the same. Many married women say they will not have sex with their husbands until they get emotional intimacy. That is a transactional way of thinking, and many would be horrified to hear it described that way. There is a price on sex in that relationship, and it happens to be emotional intimacy, which is more tolerable than cash. Validation and understanding are things many women will pay a premium for, which is why so many have long relationships with their therapists.</p>
+
+        <p>A mismatch in vision is as hard to navigate as one between an extrovert and an introvert, so it is important to work out who you are dealing with as early as possible. Take an entrepreneur, a go-getter and a hustler, trying to make it work with a woman who just wants to buy a little house somewhere and have babies. He has enough money. Why does he still need to work? Why is the little family dream not enough? She wants to live in the country and raise kids on a small farm. He wants to live in the city and make his fortune. It is difficult to compromise when visions are this desperate: <strong>you cannot have half a kid, and you cannot have half a picket fence</strong>. Tolerance, communication and understanding are all expensive, and people have them in limited quantities, because they take patience and energy. <span class="tint-ochre">It is much easier, and in a way more satisfying, to be with people already pointed in the same direction.</span></p>
+
+        <h2 id="price-changes">The price changes while nobody is looking</h2>
+        <p>Suppose five units of attention buy one sex today, and five units buy it again tomorrow. On day ten you arrive with your five units and they no longer get you the same, because your partner is tired, or something else has changed. This is part of the reason pricing is not disclosed. <strong>People get used to it very fast and then they demand it,</strong> and the price varies with the amount of resource one has. But the pricing is revealed in behaviour and in what we agree to, which is why most negotiation is behavioural and tacit.</p>
+
+        <p>Courtship is exactly this negotiation. How much do I have to give to have sex? How much time, how much understanding, how much effort in the date, how much money? You are an old-fashioned girl, so you need three of those dates, or five. That becomes the anchor point for sexual intimacy. And make no mistake, the man is there because he wants sex. That is why he takes the woman out, listens to her stories and buys her drinks. The question is how much he has to give to get access, and many men, if they could get it more cheaply, would agree to that.</p>
+
+        <p>Negotiation is not something you do once at a dinner table. It is constantly renegotiated behaviourally over the course of a relationship. One of the chronic dissatisfactions of men is that as the relationship progresses they invest far more resources than ever. At the beginning a couple of drinks bought a night of passion. Now he has bought her a car, paid for the wedding, takes care of the mortgage, and gets less sex than ever. It happened slowly. The price of her sexual opportunity was renegotiated behaviourally, and he went along, which is tacit consent to the exchange. Ten years later he says he has not had sex in a year and asks how this happened. It was renegotiated right under his nose.</p>
+
+        <p>Explicit conversation matters, and it is hard. Take a man who has been dating a woman casually and non-exclusively, having sex every day, just not with her. She says she wants to make things exclusive. He says he is open to that, but that if she is going to be his exclusive sex dealer, he wants sex with her every single day. She is so offended by this explicit statement of need that she storms out. She finds it base and crass that he would care about such a thing in an exclusive sexual relationship. Maybe a bullet dodged. His offer was also fair: people generally accept an offer that gives at least as much as they have now, just as a recruiter has to pay at least what you currently earn unless it is a dream job. And the more optionality someone has, the higher the offer must be. If everybody wants to sign a top athlete, he can pretty much dictate his price.</p>
+
+        <p>The people who cannot talk about these things explicitly are the ones to avoid. They do not have to be one hundred percent comfortable, but they should be able to manage their nervous system enough to say: okay, tell me more. Sex once a day, what does that look like? I want an exclusive relationship, so what do you need to be able to give that? Let us go back and forth until we build a negotiation that makes sense. It is the only way to a long-term monogamous bond that is really fulfilling. Otherwise it ends as suffering for one or both.</p>
+
+        <h2 id="market-value">What the market says you are worth</h2>
+
+        <p>People often get offended because they believe their own price is significantly higher than it is. How do you know your <strong><em>real</em></strong> market price? Sexual marketplace value comes in three types, and the third speaks most directly to objective value: transacted sexual marketplace value. Nobody knew how much an athlete's talent was worth until he signed a contract for $500 million, at which point he was worth $500 million. You might argue he should have been worth less, but he could get 500 million, so he was worth 500 million. If he had got 300, he would be worth 300. Everything is hypothetical until money changes hands. Transacted value looks at the kind of people and the quality of relationships you have been able to attract in the past. It is the closest metric we have to where someone stands.</p>
+
+        <p>A man who has improved himself shows it in the kind of woman he now attracts. Is she more beautiful? More stable? Is she giving him more of what he wants and less of what he does not? You cannot say: I went to the gym four times a week for four years, so I am this much higher. Remember:&nbsp;<strong>The cat decides what milk is good.</strong>&nbsp;It is for the women to decide that, in the heterosexual auction, and for the men to decide it of the women, and that makes people very uncomfortable. They would like to dictate their own price.</p>
+
+        <p>It works as it does with a house. You have it appraised and look at what similar homes in the area sell for. You identify your target audience, see what they are currently paying, and price yourself there, like marketing a product. If you have not received a single offer in a year, you are asking too much. If you list the house and are inundated with fifty cash offers at once, you could have charged a lot more, and the rational response is to raise your price. People find out where they stand by interacting with the market, which is why people generally end up with partners of about the same attractiveness. Looking at past relationships is like the comparables a realtor uses before a house goes on the market: a hypothesis. You cannot know where you stand until you put yourself out there, and many people are deluded today partly because they are putting themselves out there less than they used to.</p>
+
+        <h2 id="the-app">The only man on the app</h2>
+
+        <p>Dating apps make this much harder. A man on an app does not see his competition, so he thinks he is the only man, facing an apparently infinite supply of women. He is the only show in town. If men exchange resources for sexual opportunity, and he thinks he is the only buyer facing endless sellers, there will always be someone out there from whom he can get it more cheaply. That gives rise to <strong><em>fuckboys</em></strong>: the minimum effort for the maximum sexual opportunity. It is like a global economy. Somewhere there is someone who will work for three dollars an hour.</p>
+
+        <p>For the woman it is completely reversed. She does not see other women, so she has no competition, and she faces an endless supply of men eager for her sexual opportunity. She is the only seller facing infinite buyers, so why not raise her price as high as possible? That is why profiles say, before any conversation, that she is looking for a committed relationship and a life partner. It is like: hey, how are you, what is your name? She arrives with enormous asks, while the men are thinking that someone else will do the job more cheaply.</p>
+
+        <p>The valuations drift further and further apart. Men increasingly think women are delusional lunatics, and women think men are unscrupulous cads who just want sex for free. It becomes a double-blind auction. After swiping and talking to a hundred people you have to choose, and the other person has to choose, and you have chosen each other entirely on a misconception of your own values. Then you meet in a restaurant, a coffee shop, the bedroom, and there is an unwrapping: what did I actually buy, and at what price?</p>
+
+        <p>That may be inevitable on some level, because what works in the maintenance phase does not work in the attraction phase. If you do not get the interview, you do not get the job. Patience is not sexy. Kindness is not hot. The things that make for good long-term partners do not attract in the early stage of courtship. Add manipulative people on both sides, trying to get what they want while they still can, like late-stage capitalism, grabbing while the getting is good.</p>
+
+        <h2 id="disillusionment">When the fantasy wears off</h2>
+        <p>After the infatuation and attraction wear off, you finally get to see the person more or less as they truly are. This is the crisis of disillusionment, a difficult but necessary obstacle for any relationship, and it typically comes in the first six to twelve months, when you are probably not that invested. Maybe you jump ship, as people do, and chase the spark somewhere else. You were not who I thought you were. Maybe you were manipulating me. Maybe it was a job interview and you put your best foot forward. Now I see more of who you truly are, and I have to decide whether there is enough in reality, in you and in our dynamic, to go the distance. <strong>That is when the relationship truly begins.</strong> Until then you were in a relationship with a fantasy, a projected reality.</p>
+
+        <p>If you can project forward and know what you will need at the ten-, twenty- or forty-year mark, the things that were not sexy at first, the patience, the kindness, the attentiveness, suddenly become very valuable. But to many people they feel like rocking-chair love: companionate love after the passion has died, holding hands in nursing homes, the sweet love between grandma and grandpa. They are not ready for that yet. There will come a time when their needs and tastes shift, most likely, but it is not today. Am I going to forgo my needs for the next forty years, for the chance that if I get to eighty and we go the distance, she will be a good person to ride out the sunset with? So there is a bias towards short-term satisfaction. Who knows if I will get to the end?</p>
+
+        <h2 id="what-are-you-getting">What are you getting out of it?</h2>
+        <p>And bad transactions are often not what they seem. A transaction that is too desperate does not occur. Take a man drawn to very dramatic and unstable women. It is chaos, and he feels he is giving and giving and getting nothing in return, a bad transaction. What breaks the dynamic is seeing how deep his own need for excitement is: his need for someone to be a problem so that he can solve it, which makes him feel useful and reassured. He hates boredom, and with these women there was never a dull moment. They were meeting needs he was not willing to accept consciously, and that kept him there, seeing her as the problem. <span class="tint-ochre">In reality, people who truly give and give and receive nothing in return generally do not stick around.</span> The more conscious a person is of what they get in exchange, even when it is unpleasant to admit, the more they can get it in other ways, and the more agency they take back instead of saying: I am the victim of a bad transaction.</p>
+
+        <div class="pullquote">If you keep dating the same person and saying you deserve better, you don't want better. You want what you are getting.</div>
+
+        <p>If people really thought they could get better, they would leave. If I truly felt I could sell my labour on the open market for more money, I would not stay in an unsatisfying job where I am not paid what I deserve. <strong>But sometimes just the belief that we could get more if we wanted is enough to satisfy us emotionally in the moment.</strong> It is like the drunk in a bar whose friends hold him back: if my friends were not here, I would take you apart. But take the friends away. If no one had his back, would he be so aggressive? The things that hold us back make us feel stronger than we truly are.</p>
+
+        <h2 id="few-asks">Ask for little, offer something real</h2>
+        <p>A question that cuts through all this is: <strong>what would you need from me to want to stay?</strong> It is a much better question than how many times a week do I have to have sex with you. There can be character in the answer, trustworthiness, sex, fidelity, so many components. That is ultimately the question every couple has to answer. If you dream of rocking-chair love eventually but do not want to sacrifice passion now, what would you need from me to make it the next fifty years? That is many, many long conversations, and you need to find the one person who will have them with you. If you are looking for something shorter, a companion for a phase of life, say so clearly and have those conversations quickly with someone who wants the same. The worst thing you can do is walk into a relationship with one core absolute desire, hear the other person say they do not want that, and think: perhaps I can convince them over time.</p>
+
+        <p>People also price themselves out of the sexual marketplace by wanting too many things. One of the secrets of satisfying relationships is to want only a few things from your primary partner and to get everything else you can outside that relationship. This takes a lot of pressure off, because every time you say "and", you multiply probabilities, and they get smaller. A married man who was thinking of leaving his wife wanted to know how likely it was that he would find what he wanted. He wanted a beautiful young woman who was his intellectual equal, a good stepmother for his kids, open to a blended family, and able to speak Portuguese because he wanted to travel to Brazil. He listed ten things. She might exist among eight and a half billion people, but the chance of finding her in the next five years, and of her being attracted to him in return, is very low.</p>
+
+        <p>Most people are focused on what they are looking for and not on the other side: <span class="tint-ochre">for every ask, what complementary value will I provide?</span> A woman who asks for resources, commitment, sexual exclusivity, legal marriage, cohabitation, and the ability not to work and to raise children is asking for very expensive things, in money, but also in energy, time and opportunity. What is she prepared to offer in return? That question melts a lot of minds. What do you mean, what do I bring to the table? I am the table. People want the moon, but they do not ask whether they could buy it. <span class="tint-ochre">The moon is worth a lot of money. In the very next breath after saying what they want, a person should be able to say what they offer, and the offer should be as objective as possible.</span></p>
+
+        <p>If you are selling a house and part of your pitch is that it has a bathroom with a toilet, every house has one. This car has wheels. They all do. You have to know your market and your competition to know how your product stands out. And everyone thinks they are smarter, kinder, more patient and more attractive than they truly are, which is easier to believe when we are more isolated and alienated from each other every day.</p>
+
+        <div class="pullquote">We are legends in our own minds.</div>
+
+        <p>This is sobering, but in a positive way, because it helps you quit the game you are destined to lose and find one you are much more likely to win. We are not only trying to win. We are also trying not to lose. Stop playing the losing game. Find the right market and provide the right value, so that you can have the long-term relationship, or whatever else you are looking for, at a fair market price, and you will not have to worry about being undersold or taken advantage of. These are strategies for getting and keeping more of what you want and getting less of what you do not.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#the-plumber">The plumber</a>
+            <a href="#subscription">A subscription you cannot cancel</a>
+            <a href="#better-addictions">Stop doing what hurts</a>
+            <a href="#why-stay">Why people stay in bad investments</a>
+            <a href="#never-said">Most of it is never said</a>
+            <a href="#what-is-traded">What is actually being traded</a>
+            <a href="#price-changes">The price changes while nobody is looking</a>
+            <a href="#market-value">What the market says you are worth</a>
+            <a href="#the-app">The only man on the app</a>
+            <a href="#disillusionment">When the fantasy wears off</a>
+            <a href="#what-are-you-getting">What are you getting out of it?</a>
+            <a href="#few-asks">Ask for little, offer something real</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>What would you need from me to want to stay?</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Intimità · scambio</p>
+      <h1 id="it-article-title">Nessuno continua a pagare <em>l'idraulico</em></h1>
+      <p class="article-deck">Se dai a qualcuno esattamente ciò che voleva, puoi togliere il motivo per cui aveva bisogno di te. I desideri cambiano appena vengono soddisfatti, e quasi tutto ciò che due persone si scambiano non viene mai detto a voce alta.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>23 minuti di lettura</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">È difficile sapere che cosa vogliamo davvero. I desideri sono come una cipolla a molti strati, e di ciò che desideriamo consapevolmente abbiamo soltanto un'idea generale. Quell'idea diventa il bersaglio che mettiamo nel mondo esterno e verso cui ci muoviamo. La cosa frustrante delle relazioni è che ciò che vogliamo e di cui abbiamo bisogno cambia con il tempo, e cambia anche per il fatto di ottenere ciò che volevamo.</p>
+
+        <h2 id="it-the-plumber">L'idraulico</h2>
+        <p>È uno dei motivi per cui le relazioni sono così difficili sul lungo periodo. Mi avvicino a te perché sento che hai ciò che voglio. Ma se me lo dai, in un certo senso non ho più bisogno di te come prima. Soddisfacendo il mio bisogno, hai minato le basi della nostra relazione.</p>
+
+        <div class="pullquote">Nessuno continua a pagare l'idraulico dopo che il lavoro è stato completato.</div>
+
+        <p>L'idraulico è richiestissimo quando il water è intasato. Una volta risolto il problema, nessuno continua a pagarlo, e lui se ne va per la sua strada.</p>
+
+        <p>Attenzione però, la linea da percorrere è sottile. Se ho la sensazione di non poter mai ottenere da te ciò che voglio o di cui ho bisogno, posso sopportarlo per un po', ma alla fine mi frustro e me ne vado sbattendo la porta. Se invece mi dai subito tutto ciò che voglio e di cui ho bisogno, in un certo senso <strong>contribuisci a renderti superfluo</strong>.</p>
+
+        <p>Quello che resta è un amore profondo e duraturo, oppure un'amicizia, e sono cose, a dir poco, rare. Richiedono tempo per svilupparsi e vengono date per libera e spontanea volontà di chi dà, senza condizioni. Nella grande maggioranza dei casi non ci si può contare. Persone che non si amano e non sono amiche possono comunque fare affari tra loro, così come non serve che ti stiano simpatici i colleghi per portare a termine il lavoro.</p>
+
+        <p>Anche una lunga storia di scambi ha il suo lato buono. Le persone costruiscono abitudini che rendono lo scambio piacevole per entrambi, e finiscono per goderselo. Se gli si offrisse un partner simile, qualcuno potrebbe cambiare, come si cambia un completo grigio con uno blu. Non lo farebbe, perché quello che ha davanti gli dà più sicurezza e stabilità, e ci è abituato, come a uno spazzolino da denti che finalmente si è ammorbidito ed è ormai solo suo. Ognuno è unico, nella dinamica che nasce dalla presenza reciproca. Ed è anche sostituibile.</p>
+
+        <h2 id="it-subscription">Un abbonamento che non si può disdire</h2>
+        <p>In modo più cinico, questa è una dipendenza sana. La vicinanza crea un'abitudine all'esperienza della presenza di una persona, e quando ne restiamo privi a lungo andiamo in astinenza, quindi dobbiamo ricaricare il nostro equilibrio emotivo. Non è affatto controverso. In chi non ha uno stile di attaccamento evitante, una parte del cervello rileva il vero isolamento sociale e lo equipara a un pericolo. Dice: sei in pericolo, devi connetterti. Quando l'ossitocina è bassa, anche il GABA è basso, il sistema immunitario crolla e gli ormoni crollano. Dobbiamo regolarci insieme ad altri esseri umani. Non è davvero una scelta. <strong>È un abbonamento obbligatorio, come l'assicurazione dell'auto.</strong></p>
+
+        <p>Quindi non possiamo scegliere se affezionarci, ma possiamo scegliere a chi. Alcune persone sono dipendenti dal meccanismo dei legami traumatici e delle relazioni in cui ci si lascia e ci si riprende. Altre lo sono di partner sicuri e sereni. <span class="tint-ochre">Come si dice, la salute è avere dipendenze migliori.</span></p>
+
+        <p>Certo, è molto più bello chiamarlo <em>innamorarsi</em> che diventare dipendenti dalla propria ossitocina. Per questo tante persone provano un profondo disagio quando si svela la biochimica che c'è sotto. Non vogliono che la magia venga tolta di mezzo, allo stesso modo in cui non vogliono vedere come si fa un hot dog.</p>
+
+        <h2 id="it-better-addictions">Smettere di fare ciò che fa male</h2>
+        <p>Da dove si comincia, se nelle relazioni non si ha nessuna abitudine sana? Come con le droghe o certi cibi, bisogna prima di tutto smettere di fare la cosa dannosa. Può essere necessario astenersi consapevolmente dal tipo di relazione che si sente più urgente intraprendere. Chi è in recupero, nelle prime fasi, si sente ancora molto attratto dalla sua sostanza preferita. Se fai dieci cose buone ma resti coinvolto in una relazione disfunzionale, quell'unica cosa annulla il bene di tutte e dieci le nuove abitudini.</p>
+
+        <p>È difficile, perché se sei abituato a relazioni malsane, anche lasciando il tuo attuale partner per qualcuno di stabile e con un attaccamento sicuro, ti sembrerà tutto molto noioso e insoddisfacente. <strong>Chi è privato della propria droga trova la vita insopportabilmente piatta o dolorosa allo stesso modo.</strong> Fa parte dell'astinenza, e forse non c'è modo di evitarla. Ma non dovrebbe durare per sempre.</p>
+
+        <p>Una persona attratta da relazioni caotiche e piene di drammi può avere un bisogno di eccitazione che non ha mai riconosciuto. Esistono altri modi per soddisfarlo, senza passare per relazioni instabili ed esplosive. Anche così, una relazione calma e serena è difficile da accettare. Il lavoro consiste nel mettersi in quei contesti e gestire, per periodi sempre più lunghi, il disagio che affiora. È la palestra emotiva. Un muscolo non cresce finché non ci si avvicina al cedimento, finché non comincia davvero a mollare, e la capacità emotiva non cresce finché non si viene messi alla prova al punto di sentirsi sul punto di impazzire. Quello è il momento in cui si diventa più forti e più resilienti.</p>
+
+        <p>I gusti possono cambiare. All'inizio la scelta è tra i broccoli che sanno di poco e l'abbraccio caldo dell'eroina. Man mano che cambiamo salute, scelte e abitudini, i broccoli cominciano a piacerci di più e l'eroina non dà più la sensazione di prima. <strong>Il cervello rilascia dopamina in base a ciò che nel tempo si rivela utile</strong>. Prendi un paio di integratori e inizi a stare meglio: din, un po' di dopamina, e il cervello dice: ricordati del mio integratore. Con le relazioni funziona allo stesso modo. Se insegui partner imprevedibili che ti sommergono di intimità sessuale all'inizio e dopo tre settimane ti bruciano la casa, e quello è il tuo tipo, ne stai ricavando qualcosa. Stai ottenendo esattamente ciò che vuoi davvero. Quello che cambia le cose è analizzare che cosa si vuole davvero e cercare qualcun altro, con uno scambio diverso che dia davvero quei vantaggi.</p>
+
+        <div class="pullquote">Non tutti dovrebbero stare in una relazione. Alcune persone sono ferite e devono concentrarsi sulla guarigione.</div>
+
+        <p>Se uno si rompe una gamba, nessuno ha problemi a lasciarlo in panchina. Non fa più parte della formazione titolare. Resta fuori, fa la fisioterapia, si rafforza e rientra in squadra solo quando è guarito. Molti non mettono le ferite emotive e psicologiche sullo stesso piano di un femore rotto. Ma c'è anche un punto in cui si migliora nelle relazioni stando nelle relazioni. Non si può imparare leggendo un libro o guardando dei video. Bisogna prendere l'integratore vero, non leggere di lui. Se ci provi con tutte le tue forze e la tua partner dice che non può aspettarti, è un riscontro. Forse sei arrivato un po' più lontano dell'ultima volta. E lei probabilmente era lì perché ti vedeva come la sua migliore opzione, per quello che le sembrava allora. Se ne avesse avuta una migliore, avrebbe puntato su quella.</p>
+
+        <h2 id="it-why-stay">Perché si resta in cattivi investimenti</h2>
+        <p>Perché si continua a investire in relazioni rotte? Un motivo è che ci si può affezionare anche a relazioni disfunzionali, e forse è persino più facile. La disregolazione dell'astinenza e la soddisfazione della voglia creano un legame fortissimo tra due persone, che di solito si chiama legame traumatico.</p>
+
+        <p>Un altro è l'errore dei costi irrecuperabili. Si pensa a tutto il tempo e a tutta l'energia messi in quella storia, al racconto costruito insieme, qualunque cosa valga. Lasciarsi dopo dieci anni significa tornare sul mercato degli incontri e ripartire da zero, ed è davvero dura. <strong>Dopo quarant'anni, non si avrà mai più un'altra relazione di quarant'anni.</strong> Ricominciare a quell'età della vita con i pretendenti disponibili nel mercato sessuale può essere più sgradevole della relazione che si ha. Sarà anche disfunzionale, ma <strong>è la loro relazione disfunzionale</strong>.</p>
+
+        <p>Ci sono poi persone la cui esperienza precoce è stata di avere opzioni estremamente limitate. Non potevano avere altri adulti di riferimento, e hanno imparato ad arrangiarsi. In una relazione sono grate di essere state, di fatto, adottate da un'altra persona. È l'unica persona che posso avere. Se la perdo, forse non mi legherò più a nessuno. È una scarsità che il cervello ha creato fin dall'infanzia. Probabilmente non è vera, soprattutto per le persone più giovani, ma è la bugia che racconta quella mentalità.</p>
+
+        <p>Questo falsa lo scambio in modo enorme, perché l'altra persona diventa l'unico fornitore del pianeta, con un monopolio totale. È domanda e offerta: se sono l'unico a vendere, posso dettare il mio prezzo, e se tu sei l'unico acquirente, puoi dettare il tuo. Una buona negoziazione dipende dalla concorrenza, dalla trasparenza e dalla possibilità di scegliere. Chi non ha altre opzioni viene sfruttato con grande facilità, consapevolmente o no. Si percepisce la disperazione dell'altro, e serve una volontà forte, virtuosa e consapevole per non approfittarne almeno in parte. Con una persona ansiosa è ancora peggio: se ti perdo potrei morire, quindi non solo non ho altre opzioni, ma nemmeno stare da sola è un'opzione. <em>Fai di me quello che vuoi.</em></p>
+
+        <h2 id="it-never-said">La maggior parte non viene mai detta</h2>
+        <p>Tutte le relazioni attraversano tre fasi: <span class="tint-ochre">attrazione, negoziazione e mantenimento</span>, che duri una sera sola o il resto della vita. Le persone capiscono l'attrazione. Capiscono il mantenimento, perché le relazioni richiedono impegno. Ma non si vivono consapevolmente come persone che negoziano, ed è per questo che la negoziazione è la fase più difficile da far accettare. La grande maggioranza avviene in modo non verbale, attraverso i comportamenti e in modo tacito.</p>
+
+        <div class="pullquote">Nella vita non otteniamo ciò che meritiamo, otteniamo ciò che negoziamo.</div>
+
+        <p>Ci sono quattro livelli di negoziazione. Il più elementare è quello forzato, l'ultimatum: o questo o quello. Un gradino sopra c'è quello basato sulla leva: se fai questo per me, io faccio questo per te. È la transazione classica. Poi viene quello manipolatorio, che è assenza di fiducia: allusioni e sottintesi, parti dello scambio tenute nascoste, un po' di scorrettezza. In cima c'è quello persuasivo, in cui le carte sono tutte sul tavolo: facciamo in modo che vincano tutti e tre, uno tu, uno io, uno la relazione.</p>
+
+        <p>Chiedere fa paura. Più il bisogno è profondo, più fa male se viene frustrato o deriso, quindi è più appagante se non devo chiedere. E se devo chiedere, come faccio a sapere se me lo dai perché lo vuoi o perché te l'ho detto io? Voglio che tu mi voglia. Non basta che tu mi voglia. <span class="tint-ochre">Devi voler volermi</span>, altrimenti tutto crolla.</p>
+
+        <p>Si arriva così a un vicolo cieco relazionale in cui una delle due parti, di solito la donna, dice: vorrei solo che tu sapessi che cosa voglio. È una scappatoia, un modo per evitare il rischio, l'insicurezza e la vulnerabilità di individuare ed esprimere i propri bisogni. Ma si capisce, perché è così che funziona una buona maternità. La buona madre anticipa quando il bambino avrà fame o sonno e soddisfa il bisogno prima che cominci a piangere. Quell'atteggiamento è infantile e narcisistico, ma ha comunque il suo posto nella psicologia umana, perché non sempre cresciamo del tutto. In una donna più sana e con un attaccamento sicuro può voler dire anche altro: vuole una prova concreta che sei legato a lei, perché questo rende meno probabile che tu te ne vada e la fa sentire al sicuro sul piano emotivo.</p>
+
+        <p>Quando una donna pretende quella prova, di solito è perché non si sente più emotivamente dipendente. I bisogni cambiano al variare dell'attrazione. Le cose di cui si lamenta una moglie dopo dieci anni non le passavano per la testa nei primi tempi del corteggiamento. Un uomo con una mente razionale può concludere che è insoddisfatta per colpa dei piatti, e che se carica la lavastoviglie nel modo giusto il problema è risolto. Di solito non è così. <span class="tint-ochre">Soffermarsi su problemi sempre più piccoli è, di fatto, un segno di minore attrazione. </span><strong>Quando siamo molto attratti, ci basta stare in presenza della persona. Quando questo manca, dobbiamo compensare con altre cose.</strong></p>
+
+        <div class="pullquote">Gli uomini pagano tutti, ma più lei ti vuole, più lo sconto è grande.</div>
+
+        <p>Gli ormoni del legame funzionano da ammortizzatori. Quando lei è pienamente soddisfatta e felice, i piatti di nuovo lasciati nel lavello fanno ridere: ecco, quello lì. Quando l'ossitocina è bassa, invece è: non lo sopporto, ha lasciato di nuovo i piatti qui. La maggior parte dei terapeuti sa che ciò per cui le coppie litigano non è ciò per cui litigano davvero, ma è difficile vederlo quando si è dentro la dinamica.</p>
+
+        <h2 id="it-what-is-traded">Che cosa si scambia davvero</h2>
+        <p>Quando si sente la parola «transazione», si pensa a sesso in cambio di denaro. La prostituzione è un esempio estremo, ed è per questo che viene usata così spesso, ma lo scambio non è denaro contro sesso. Sono risorse intese in senso ampio. Possono essere un senso di sicurezza, un orecchio terapeutico, attenzione, eccitazione. Sono tutte cose per cui le persone pagano con vari prodotti e servizi. <strong>Un uomo fa per una donna con cui vuole avere rapporti cose che non farebbe per nessun altro.</strong> Può voler bene ai suoi amici, ma non comprerà loro una casa. Può voler bene alla sua famiglia, ma non pagherà tutti i loro pasti.</p>
+
+        <p>E non devono essere cose brutte. Uno scambio può essere: quando sono con te, il mio sistema nervoso è calmo. Oppure: sei la persona migliore per aiutarmi a costruire questa visione di vita e a realizzarla insieme. Oppure: vicino a te trovo successo e soluzioni. Oppure la profondità di un'amicizia. Ti darò calore e vicinanza e ti aiuterò a costruire l'eredità che vuoi lasciare, e in cambio voglio lo stesso. Molte donne sposate dicono che non faranno sesso con il marito finché non ricevono intimità emotiva. È un modo di pensare transazionale, e molte sarebbero inorridite a sentirselo descrivere così. C'è un prezzo sul sesso in quella relazione, ed in questo esempio è proprio l'intimità emotiva, che, nella maggior parte dei casi, si sopporta meglio di un pagamento in denaro. Conferma e comprensione sono cose per cui molte donne pagano volentieri un premio, ed è per questo che tante hanno relazioni lunghe con il loro terapeuta.</p>
+
+        <p>Una divergenza di visione è difficile da gestire quanto quella tra un estroverso e un introverso, quindi conviene capire il prima possibile con chi si ha a che fare. Prendiamo un imprenditore, uno intraprendente e grintoso, che cerca di far funzionare le cose con una donna che vuole solo comprare una casetta da qualche parte e avere dei figli. Lui ha abbastanza soldi. Perché deve ancora lavorare? Perché il sogno della famiglia non gli basta? Lei vuole vivere in campagna e crescere i figli in una piccola fattoria. Lui vuole vivere in città e fare fortuna. È difficile trovare un compromesso quando le visioni sono così disperate: <strong>non si può avere mezzo figlio, e non si può avere mezza staccionata</strong>. Tolleranza, comunicazione e comprensione costano tutte care, e le persone ne hanno quantità limitate, perché richiedono pazienza ed energia. <span class="tint-ochre">È molto più facile, e in un certo senso più appagante, stare con chi guarda già nella nostra stessa direzione.</span></p>
+
+        <h2 id="it-price-changes">Il prezzo cambia mentre nessuno guarda</h2>
+        <p>Supponiamo che cinque unità di attenzione comprino un rapporto oggi, e che cinque unità lo comprino anche domani. Il decimo giorno arrivi con le tue cinque unità e non ottengono più la stessa cosa, perché la partner è stanca o è cambiato qualcos'altro. È in parte per questo che il prezzo non si dichiara. <strong>Ci si abitua molto in fretta e poi lo si pretende,</strong> e il prezzo varia con la quantità di risorse che si ha. Ma il prezzo si rivela nel comportamento e in ciò che accettiamo, ed è per questo che la maggior parte della negoziazione è comportamentale e tacita.</p>
+
+        <p>Il corteggiamento è esattamente questa negoziazione. Quanto devo dare per avere un rapporto? Quanto tempo, quanta comprensione, quanto impegno nell'appuntamento, quanto denaro? Sei una ragazza all'antica, quindi servono tre di questi appuntamenti, o cinque. Quello diventa il punto di riferimento per l'intimità sessuale. E non c'è dubbio: l'uomo è lì perché vuole fare sesso. Per questo porta fuori alla donna, ascolta le sue storie e le offre da bere. La domanda è quanto deve dare per ottenere quello che vuole, e molti uomini, se potessero ottenerlo a minor prezzo, accetterebbero.</p>
+
+        <p>La negoziazione non si fa una volta sola a tavola. Viene rinegoziata di continuo, attraverso i comportamenti, nel corso della relazione. Una delle insoddisfazioni croniche degli uomini è che, andando avanti, investono molte più risorse di quante ne abbiano mai messe. All'inizio un paio di drink bastavano per una notte di passione. Ora le ha comprato un'auto, ha pagato il matrimonio, si occupa del mutuo, e fa meno sesso che mai. È successo lentamente. Il prezzo della disponibilità sessuale di lei è stato rinegoziato attraverso i comportamenti, e lui si è adeguato, il che equivale ad accettare tacitamente lo scambio. Dieci anni dopo dice che non ha rapporti da un anno e si chiede come sia successo. È stato rinegoziato sotto il suo naso.</p>
+
+        <p>La conversazione esplicita è importante, ed è difficile. Prendiamo un uomo che frequenta una donna in modo casuale e non esclusivo, e ha rapporti ogni giorno, solo non con lei. Lei dice che vuole renderla esclusiva. Lui risponde che è aperto all'idea, ma che se lei sarà la sua unica fornitrice di sesso, lo vuole con lei ogni singolo giorno. Lei si offende tanto per questa dichiarazione esplicita di un bisogno che se ne va sbattendo la porta. Trova volgare e sgradevole che a lui importi una cosa del genere in una relazione sessuale esclusiva. Forse lui l'ha scampata bella. La sua offerta, inoltre, era corretta: di solito si accetta un'offerta che dà almeno quanto si ha adesso, così come chi ti recluta deve offrirti almeno quanto guadagni, a meno che non sia il lavoro dei sogni. E più alternative ha una persona, più alta deve essere l'offerta. Se tutti vogliono ingaggiare un grande atleta, lui può praticamente dettare il suo prezzo.</p>
+
+        <p>Chi non riesce a parlare esplicitamente di queste cose è da evitare. Non serve che sia a proprio agio al cento per cento, ma deve saper gestire il proprio sistema nervoso quanto basta per dire: va bene, dimmi di più. Sesso una volta al giorno, che cosa significa per te? Voglio una relazione esclusiva, di che cosa hai bisogno per poterla dare? Andiamo avanti e indietro finché non costruiamo un accordo sensato. È l'unico modo per avere sul lungo periodo un legame monogamo davvero appagante. Altrimenti finisce in sofferenza per uno dei due, o per entrambi.</p>
+
+        <h2 id="it-market-value">Quanto vali per il mercato</h2>
+        <p>Spesso ci si offende perché si crede che il proprio prezzo sia molto più alto di quanto lo sia realmente. Come si fa a sapere il proprio <strong><em>vero</em></strong> prezzo di mercato? Il valore nel mercato sessuale è di tre tipi, e il terzo è quello che parla più direttamente di valore oggettivo: il valore nel mercato sessuale effettivamente scambiato. Nessuno sapeva quanto valesse il talento di un atleta finché non ha firmato un contratto da 500 milioni di dollari, e a quel punto valeva 500 milioni. Si può sostenere che avrebbe dovuto valere meno, ma ne poteva ottenere 500, quindi valeva 500. Se ne avesse ottenuti 300, ne varrebbe 300. Tutto è ipotetico finché non passa del denaro di mano. Il valore effettivamente scambiato guarda al tipo di persone e alla qualità delle relazioni che si è riusciti ad attrarre in passato. È la misura più vicina che abbiamo di dove si colloca qualcuno.</p>
+
+        <p>Un uomo che ha lavorato su di sé lo dimostra con il tipo di donna che ora attrae. È più bella? Più stabile? Gli dà più di ciò che vuole e meno di ciò che non vuole? Non si può dire: sono andato in palestra quattro volte a settimana per quattro anni, quindi valgo tanto di più. Ricorda:&nbsp;<strong>È il gatto a decidere quale latte è buono.</strong>&nbsp;In altre parole, spetta alle donne deciderlo per conto dell'uomo, nell'asta eterosessuale, e agli uomini deciderlo per conto delle donne, e questo mette le persone molto a disagio. Vorrebbero stabilire da sole il proprio prezzo.</p>
+
+        <p>Funziona come con una casa. La si fa valutare e si guarda a quanto sono state vendute le case simili della zona. Si individua il pubblico a cui ci si rivolge, si vede quanto sta pagando in questo momento, e ci si prezza lì, come per la promozione di un prodotto. Se in un anno non hai ricevuto nemmeno un'offerta, chiedi troppo. Se metti la casa in vendita e arrivano subito cinquanta offerte in contanti, potevi chiedere molto di più, e la risposta razionale è alzare il prezzo. Le persone scoprono dove si collocano interagendo con il mercato, ed è per questo che in genere si finisce con partner di attrattività simile. Guardare alle relazioni passate è come i confronti con immobili simili che l'agente usa prima di mettere una casa sul mercato: un'ipotesi. Non si può sapere dove ci si colloca finché non ci si espone, e molte persone oggi sono illuse anche perché si espongono meno di una volta.</p>
+
+        <h2 id="it-the-app">La visone egocentrica dell'uomo</h2>
+        <p>Le app di incontri rendono tutto molto più difficile. Un uomo su un'app non vede i suoi concorrenti, quindi pensa di essere l'unico uomo, davanti a una platea apparentemente infinita di donne. È l'unico spettacolo in città. Se gli uomini scambiano risorse in cambio di opportunità sessuali, e lui crede di essere l'unico acquirente davanti a un'offerta infinita, ci sarà sempre da qualche parte qualcuna da cui ottenerla a minor prezzo. Da qui nascono i <strong><em>fuckboys</em></strong>: il minimo sforzo per il massimo di opportunità sessuali. È come l'economia globale: da qualche parte c'è sempre chi lavora per tre dollari l'ora.</p>
+
+        <p>Per la donna è esattamente il contrario. Non vede le altre donne, quindi non ha concorrenza, e si trova davanti una scorta infinita di uomini ansiosi di ottenere la sua disponibilità sessuale. È l'unica venditrice davanti a infiniti acquirenti, quindi perché non alzare il prezzo il più possibile? Per questo nei profili c'è scritto, prima ancora di una conversazione, che cerca una relazione stabile e un compagno di vita. Si presenta con pretese enormi, mentre gli uomini pensano che qualcun altro farà quel lavoro a minor prezzo.</p>
+
+        <p>Le valutazioni si allontanano sempre di più. Gli uomini pensano sempre più spesso che le donne siano pazze deliranti, e le donne pensano che gli uomini siano mascalzoni senza scrupoli che vogliono solo scopare. Diventa un'asta alla cieca da entrambe le parti. Dopo aver fatto swipe e parlato con un centinaio di persone, bisogna scegliere, e anche l'altra persona deve scegliere, e vi siete scelti del tutto sulla base di un equivoco sul vostro valore. Poi vi incontrate in un ristorante, in un bar, in camera da letto, e arriva il momento di scartare il pacco: che cosa ho comprato davvero, e a che prezzo?</p>
+
+        <p>Forse è inevitabile, perché ciò che funziona nella fase di mantenimento non funziona in quella di attrazione. Se non ottieni il colloquio, non ottieni il lavoro. La pazienza non è sexy. La gentilezza non è attraente. Le qualità che rendono buoni partner a lungo termine non attirano nella fase iniziale del corteggiamento. Aggiungiamo persone manipolatrici da entrambe le parti, che cercano di ottenere ciò che vogliono finché possono, come nel tardo capitalismo: prendere finché c'è da prendere.</p>
+
+        <h2 id="it-disillusionment">Quando la fantasia svanisce</h2>
+        <p>Quando l'infatuazione e l'attrazione si spengono, si arriva finalmente a vedere la persona più o meno com'è davvero. È la crisi della disillusione, un ostacolo difficile ma necessario per ogni relazione, e di solito arriva nei primi sei-dodici mesi, quando probabilmente non si è ancora molto coinvolti. Forse si molla, come fanno molti, e si rincorre la scintilla da un'altra parte. Non eri quello che pensavo. Forse mi stavi manipolando. Forse era un colloquio di lavoro e ti sei mostrato al meglio. Ora vedo di più di chi sei davvero, e devo decidere se in te e nella nostra dinamica ci sia abbastanza realtà per arrivare fino in fondo. <strong>È allora che la relazione comincia davvero.</strong> Fino a quel momento si stava in una relazione con una fantasia, con una realtà proiettata.</p>
+
+        <p>Se si riesce a proiettarsi in avanti e a sapere di che cosa si avrà bisogno a dieci, venti o quarant'anni di distanza, le qualità che all'inizio non erano sexy, la pazienza, la gentilezza, l'attenzione, diventano all'improvviso molto preziose. Ma per molti somigliano all'amore da sedia a dondolo: l'amore di compagnia di quando la passione è finita, tenersi per mano nelle case di riposo, il dolce affetto tra nonna e nonno. Non sono ancora pronti. Verrà il momento in cui i loro bisogni e i loro gusti cambieranno, molto probabilmente, ma non è oggi. Devo rinunciare ai miei bisogni per i prossimi quarant'anni, sperando che, se arrivo a ottant'anni e andiamo fino in fondo, lei sarà una brava persona con cui andare incontro al tramonto? C'è quindi una tendenza a preferire la soddisfazione immediata. Chi sa se arriverò alla fine?</p>
+
+        <h2 id="it-what-are-you-getting">Che cosa ci guadagni?</h2>
+        <p>E gli scambi sbagliati spesso non sono quello che sembrano. Uno scambio troppo disperato non avviene. Prendiamo un uomo attratto da donne molto drammatiche e instabili. È il caos, e lui sente di dare e dare senza ricevere nulla in cambio, uno scambio sbagliato. Quello che spezza la dinamica è capire quanto sia profondo il proprio bisogno di eccitazione: il bisogno che qualcuno sia un problema da risolvere, cosa che lo fa sentire utile e rassicurato. Odia la noia, e con quelle donne non c'era mai un momento di calma. Soddisfacevano bisogni che lui non voleva accettare consapevolmente, e questo lo teneva lì, a vedere in lei il problema. <span class="tint-ochre">In realtà, chi dà e dà davvero senza ricevere nulla in cambio di solito non resta.</span> Più una persona è consapevole di ciò che riceve in cambio, anche se ammetterlo è spiacevole, più può ottenerlo in altri modi, e più riprende il controllo, invece di dire: sono la vittima di uno scambio sbagliato.</p>
+
+        <div class="pullquote">Se continui a frequentare lo stesso tipo di persona e a dire che meriti di meglio, non vuoi di meglio. Vuoi ciò che stai ottenendo.</div>
+
+        <p>Se le persone credessero davvero di poter ottenere di meglio, se ne andrebbero. Se fossi davvero convinto di poter vendere il mio lavoro sul mercato per più soldi, non resterei in un lavoro insoddisfacente in cui non sono pagato come merito. <strong>Ma a volte la sola convinzione di poter ottenere di più, se volessimo, basta a soddisfarci emotivamente sul momento.</strong> È come l'ubriaco al bar che i suoi amici trattengono: se i miei amici non ci fossero, ti farei a pezzi. Ma se si tolgano gli amici e nessuno lo coprisse, sarebbe così aggressivo? Ciò che ci frena ci fa sentire più forti di quanto siamo davvero.</p>
+
+        <h2 id="it-few-asks">Chiedere poco, offrire qualcosa di vero</h2>
+        <p>Una domanda che taglia corto con tutto questo è: <strong>di che cosa avresti bisogno da me per voler restare?</strong> È molto meglio di: quante volte a settimana devo fare sesso con te? Nella risposta ci possono essere il carattere, l'affidabilità, il sesso, la fedeltà, tantissimi elementi. In fondo è la domanda a cui ogni coppia deve rispondere. Se sogni prima o poi l'amore da sedia a dondolo ma non vuoi rinunciare alla passione adesso, di che cosa avresti bisogno da me per arrivare ai prossimi cinquant'anni? Sono moltissime, lunghissime conversazioni, e bisogna trovare l'unica persona disposta ad averle con te. Se cerchi qualcosa di più breve, una compagnia per una fase della vita, dillo chiaramente e fai quelle conversazioni in fretta con qualcuno che vuole la stessa cosa. La cosa peggiore che si possa fare è entrare in una relazione con un desiderio centrale e irrinunciabile, sentirsi dire dall'altra persona che non lo vuole, e pensare: forse col tempo la convincerò.</p>
+
+        <p>Molte persone si tolgono dal mercato sessuale da sole, perché vogliono troppe cose. Uno dei segreti delle relazioni appaganti è volere poche cose dal proprio partner principale e ottenere tutto il resto che si può fuori da quella relazione. Questo toglie molta pressione, perché ogni volta che si dice «e», si moltiplicano le probabilità, e diventano più piccole (moltiplicare numeri tra 0 e 1 tra loro riduce il risultato). Un uomo sposato che pensava di lasciare la moglie voleva sapere quante probabilità avesse di trovare ciò che voleva. Voleva una bella donna giovane, sua pari dal punto di vista intellettuale, una buona matrigna per i suoi figli, disponibile a una famiglia allargata, e che parlasse portoghese perché lui voleva viaggiare in Brasile. Elencò dieci cose. Quella donna potrebbe esistere tra otto miliardi e mezzo di persone, ma la probabilità di trovarla nei prossimi cinque anni, e che a sua volta sia attratta da lui, è molto bassa.</p>
+
+        <p>Quasi tutti si concentrano su ciò che cercano e non sull'altro lato: <span class="tint-ochre">per ogni richiesta, quale valore complementare darò in cambio?</span> Una donna che chiede risorse, impegno, esclusività sessuale, matrimonio legale, convivenza, e la possibilità di non lavorare e di crescere i figli sta chiedendo cose molto costose, in denaro ma anche in energia, tempo e opportunità. Che cosa è disposta a offrire in cambio? Quella domanda manda in tilt molte persone. In che senso, che cosa porto? Porto me stessa. Si vuole la luna, ma non ci si chiede se ce la possiamo permettere. <span class="tint-ochre">La luna vale molto, quindi si deve dare molto in cambio, ed il valore di quello che dai è deciso da chi lo riceve</span></p>
+
+        <p>Subito dopo aver detto che cosa vuole, una persona dovrebbe saper dire che cosa offre, e l'offerta dovrebbe essere il più oggettiva possibile. Se vendi una casa e tra i punti di forza c'è un bagno con il water, tutte le case ce l'hanno. Questa auto ha le ruote. Le hanno tutte. Bisogna conoscere il proprio mercato e la concorrenza per sapere in che cosa il proprio prodotto si distingue. E tutti si credono più intelligenti, più gentili, più pazienti e più attraenti di quanto siano davvero, ed è più facile crederlo quando siamo ogni giorno più isolati e più estranei gli uni agli altri.</p>
+
+        <div class="pullquote">Ognuno è una leggenda nella propria testa.</div>
+
+        <p>È un pensiero che fa riflettere, ma in senso positivo, perché aiuta a uscire dal gioco che si è destinati a perdere e a trovarne uno che si ha molte più probabilità di vincere. Non si cerca soltanto di vincere. Si cerca anche di non perdere. Smetti di giocare una partita persa. Trova il mercato giusto e offri il valore giusto, così da avere la relazione duratura, o qualunque altra cosa si cerchi, a un prezzo di mercato equo, e non dovrai preoccuparti di essere svenduto o sfruttato. Sono strategie per ottenere e mantenere di più ciò che si vuole e meno ciò che non si vuole.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-the-plumber">L'idraulico</a>
+            <a href="#it-subscription">Un abbonamento che non si può disdire</a>
+            <a href="#it-better-addictions">Smettere di fare ciò che fa male</a>
+            <a href="#it-why-stay">Perché si resta in cattivi investimenti</a>
+            <a href="#it-never-said">La maggior parte non viene mai detta</a>
+            <a href="#it-what-is-traded">Che cosa si scambia davvero</a>
+            <a href="#it-price-changes">Il prezzo cambia mentre nessuno guarda</a>
+            <a href="#it-market-value">Quanto vali per il mercato</a>
+            <a href="#it-the-app">La visone egocentrica dell'uomo</a>
+            <a href="#it-disillusionment">Quando la fantasia svanisce</a>
+            <a href="#it-what-are-you-getting">Che cosa ci guadagni?</a>
+            <a href="#it-few-asks">Chiedere poco, offrire qualcosa di vero</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Di che cosa avresti bisogno da me per voler restare?</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Nobody keeps paying the plumber · Inner Atlas",
+              desc: "Why giving someone exactly what they wanted can remove the reason they needed you, how relationships run on addiction and unspoken pricing, and the question that replaces the haggling: what would you need from me to want to stay?" },
+        it: { title: "Nessuno continua a pagare l'idraulico · Inner Atlas",
+              desc: "Perché dare a qualcuno esattamente ciò che voleva può togliere il motivo per cui aveva bisogno di te, come le relazioni si reggono su dipendenza e prezzi taciuti, e la domanda che sostituisce la contrattazione: di che cosa avresti bisogno da me per voler restare?" }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
