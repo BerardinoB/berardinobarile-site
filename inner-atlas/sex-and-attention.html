@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sex and attention · Inner Atlas</title>
+  <meta name="description" content="Sex is the most reinforcing thing you can give to a man, attention the most reinforcing thing you can give to a woman: how that difference shapes dating, exclusivity and power in committed relationships.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Sex and attention · Inner Atlas">
+  <meta property="og:description" content="A woman who receives attention outside her relationship is comparable to a man who gets sex outside his.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://berardinobarile.it/inner-atlas/sex-and-attention.html">
+  <link rel="alternate" hreflang="en" href="https://berardinobarile.it/inner-atlas/sex-and-attention.html?lang=en">
+  <link rel="alternate" hreflang="it" href="https://berardinobarile.it/inner-atlas/sex-and-attention.html?lang=it">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Long-form article layer: the shared Inner Atlas palette remains the source of truth. */
+    .article-shell { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) 80px; }
+    .article-hero { position: relative; overflow: hidden; padding: clamp(68px, 10vw, 128px) 0 74px; border-bottom: 1px solid var(--line); }
+    .article-hero::before, .article-hero::after { content: ""; position: absolute; border: 1px solid rgba(164, 71, 42, .24); border-radius: 50%; pointer-events: none; }
+    .article-hero::before { width: 560px; height: 560px; right: -180px; top: -270px; }
+    .article-hero::after { width: 780px; height: 780px; right: -290px; top: -380px; border-color: rgba(95, 127, 99, .22); }
+    .article-kicker { position: relative; margin: 0 0 18px; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--terracotta); }
+    .article-hero h1 { position: relative; max-width: 850px; margin: 0; font-size: clamp(48px, 8vw, 94px); line-height: .96; text-align: left; }
+    .article-hero h1 em { color: var(--sage); }
+    .article-deck { position: relative; max-width: 680px; margin: 28px 0 0; color: var(--ink-2); font: 400 clamp(19px, 2vw, 23px)/1.48 var(--serif); }
+    .article-meta { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .article-meta span { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); background: rgba(251, 248, 242, .65); font-size: 12px; letter-spacing: .05em; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(34px, 7vw, 94px); align-items: start; padding-top: 64px; }
+    .article-body { max-width: 730px; }
+    .article-body > p, .article-body li { color: var(--ink-2); font-size: 17px; line-height: 1.78; }
+    .article-body > p { margin: 0 0 25px; }
+    .article-body h2 { margin: 70px 0 18px; font: 400 clamp(32px, 4vw, 51px)/1.05 var(--serif); letter-spacing: -.025em; }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 { margin: 38px 0 10px; font: 500 25px/1.2 var(--serif); }
+    .article-body strong { color: var(--ink); font-weight: 600; }
+    .article-body em { font-family: var(--serif); }
+    .dropcap:first-letter { float: left; padding: 7px 10px 0 0; color: var(--terracotta); font: 400 68px/.75 var(--serif); }
+    .pullquote { margin: 42px 0; padding: 25px 28px 27px; border-left: 4px solid var(--ochre); background: rgba(201, 142, 43, .1); border-radius: 0 16px 16px 0; color: var(--ink); font: italic 400 clamp(23px, 3vw, 31px)/1.28 var(--serif); }
+    .pullquote cite { display: block; margin-top: 13px; color: var(--ink-3); font: 600 11px/1.3 var(--sans); letter-spacing: .15em; text-transform: uppercase; font-style: normal; }
+    .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 30px 0 36px; counter-reset: cycle; }
+    .cycle-step { position: relative; min-height: 208px; padding: 20px 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .cycle-step::after { content: ""; position: absolute; right: -25px; bottom: -30px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--step-color) 32%, transparent); border-radius: 50%; }
+    .cycle-step:nth-child(1) { --step-color: var(--terracotta); }
+    .cycle-step:nth-child(2) { --step-color: var(--ochre); }
+    .cycle-step:nth-child(3) { --step-color: var(--plum); }
+    .cycle-step:nth-child(4) { --step-color: var(--blue); }
+    .cycle-number { display: block; color: var(--step-color); font: italic 400 32px/1 var(--serif); }
+    .cycle-step h3 { margin: 20px 0 8px; font-size: 20px; }
+    .cycle-step p { position: relative; z-index: 1; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.52; }
+    .callout { margin: 34px 0; padding: 24px 25px; border: 1px solid rgba(95, 127, 99, .35); border-radius: 17px; background: rgba(95, 127, 99, .09); }
+    .callout h3 { margin: 0 0 7px; color: var(--sage); font-size: 22px; }
+    .callout p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+    .signal-list, .defense-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+    .signal-list li, .defense-list li { position: relative; padding: 15px 17px 15px 46px; border: 1px solid var(--line); border-radius: 13px; background: rgba(251, 248, 242, .65); }
+    .signal-list li::before, .defense-list li::before { position: absolute; left: 17px; top: 14px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--paper); background: var(--terracotta); font: 600 12px/1 var(--sans); }
+    .signal-list li::before { content: "?"; }
+    .defense-list li::before { content: "✓"; background: var(--sage); }
+    .comparison { width: 100%; margin: 25px 0 34px; border-collapse: collapse; font-size: 15px; }
+    .comparison th, .comparison td { padding: 15px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    .comparison th { color: var(--ink); font: 500 20px/1.2 var(--serif); }
+    .comparison thead th { border-bottom: 2px solid var(--ink); }
+    .comparison td { color: var(--ink-2); line-height: 1.55; }
+    .healthy { color: var(--sage) !important; }
+    .warning { color: var(--terracotta) !important; }
+    .reflection { margin-top: 45px; padding: 28px; border-radius: 18px; background: var(--ink); color: var(--paper); }
+    .reflection h3 { margin: 0 0 12px; color: #fff; font-size: 27px; }
+    .reflection p, .reflection li { color: #dcd4cb; font-size: 15.5px; line-height: 1.65; }
+    .reflection ul { margin: 0; padding-left: 20px; }
+    .article-aside { position: sticky; top: 88px; }
+    .aside-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(251, 248, 242, .72); }
+    .aside-card + .aside-card { margin-top: 14px; }
+    .aside-label { margin: 0 0 13px; color: var(--sage); font: 600 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .article-aside nav { display: grid; gap: 9px; }
+    .article-aside nav a { color: var(--ink-2); font: 500 14px/1.35 var(--sans); text-decoration: none; }
+    .article-aside nav a:hover { color: var(--terracotta); }
+    .aside-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+    .back-link { display: inline-flex; margin-top: 25px; color: var(--ink-2); font-size: 14px; text-decoration: none; }
+    .back-link:hover { color: var(--terracotta); }
+    .article-footnote { margin-top: 45px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+    .article-footnote strong { color: var(--ink-2); }
+    .cycle.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 860px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .article-aside { position: static; order: -1; }
+      .article-aside nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .article-aside .aside-card:not(:first-child) { display: none; }
+    }
+    @media (max-width: 650px) {
+      .article-hero { padding-top: 62px; }
+      .article-hero::before { width: 350px; height: 350px; right: -190px; top: -160px; }
+      .article-hero::after { width: 490px; height: 490px; right: -250px; top: -240px; }
+      .article-layout { padding-top: 42px; }
+      .article-body > p, .article-body li { font-size: 16px; }
+      .cycle { grid-template-columns: 1fr 1fr; }
+      .cycle.three { grid-template-columns: 1fr; }
+      .cycle.three .cycle-step { min-height: 0; }
+      .cycle-step { min-height: 190px; }
+      .comparison { display: block; overflow-x: auto; white-space: normal; }
+      .comparison th, .comparison td { min-width: 180px; }
+      .pullquote { margin-left: -4px; margin-right: -4px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#article" data-en="Skip to the article" data-it="Vai all'articolo">Skip to the article</a>
+
+  <header class="top">
+    <a class="brand" href="index.html" data-home aria-label="Inner Atlas, home" data-en-aria="Inner Atlas, home" data-it-aria="Inner Atlas, pagina principale">
+      <img src="assets/mark.svg" alt="" width="30" height="30">
+      <span>Inner <em>Atlas</em></span>
+    </a>
+    <div class="top-right">
+      <nav aria-label="Sections" data-en-aria="Sections" data-it-aria="Sezioni">
+        <a href="index.html#ask" data-home data-en="Ask" data-it="Chiedi">Ask</a>
+        <a href="index.html#territories" data-home data-en="Territories" data-it="Territori">Territories</a>
+        <a href="index.html#how" data-home data-en="How it works" data-it="Come funziona">How it works</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language" data-en-aria="Language" data-it-aria="Lingua">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en" title="English">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article" class="article-shell">
+   <div data-lang-block="en" lang="en">
+    <section class="article-hero" aria-labelledby="article-title">
+      <p class="article-kicker">Sexual marketplace · power</p>
+      <h1 id="article-title">Sex and <em>attention</em></h1>
+      <p class="article-deck">Sex is the most reinforcing thing you can give to a man, and attention is the most reinforcing thing you can give to a woman. That one difference changes dating, and it decides who holds the power in most committed relationships.</p>
+      <div class="article-meta" aria-label="Article information">
+        <span>7 minute read</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">In the economic model of relationships, people enter into relationships when they exchange unequal goods of comparable value. When it comes to sexual relationships between men and women, what typically occurs in the value exchange is that <strong>men trade resources for sexual opportunity, and women trade sexual opportunity for resources</strong>.</p>
+
+        <h2 id="more-than-money">Resources are more than money</h2>
+        <p>People sometimes interpret the word "resources" very rigidly, as if it were simply another word for money. This leads them to conclude that all women are gold diggers, or that all women are just interested in designer handbags and the soft life. That is not the case.</p>
+
+        <p>Certainly, these women exist, and sexual relationships between men and women are enthusiastically transacted every day for these things. But this is only the narrowest interpretation of the word "resources" possible. Frankly, it suffers from a lack of imagination. There are many, many different kinds of resources, and most of the important ones, at least when it comes to transacting sexual relationships, are not material resources at all.</p>
+
+        <p>To wit, one of the most important resources for which women transact their sexual opportunity is <strong>attention</strong>. And this particular resource leads to all kinds of strange power dynamics in modern relationships.</p>
+
+        <h2 id="most-reinforcing">The most reinforcing goods</h2>
+        <p>To put it as clearly and directly as possible:</p>
+
+        <div class="pullquote">Sex is the most reinforcing thing you can give to a man, and attention is the most reinforcing thing you can give to a woman.</div>
+
+        <p>It cannot be made any simpler than that. And it is really important to consider it deeply, because it means that each sex has the ability to really influence the behavior of the other.</p>
+
+        <p>For instance, women could actually change male behavior significantly at the population level. They would just have to sleep with the men who do the things women insist they want men to do. You hear this all the time in modern culture: women want men who are emotionally available, men with green flags, men who make an effort. But here is the thing. <strong>Women don't sleep with these men.</strong></p>
+
+        <p>And men know this. Most men start out in the sexual marketplace as good-faith actors. That is, they listen to women and try to give them what they say they want, in order to receive what they want in return. But they eventually realize that this does not work, and they are forced to acknowledge that other men, who don't do these things, get laid.</p>
+
+        <p>Women might complain about narcissistic men and fuckboys, but despite their complaining, they sleep with them. So these types of men, or really this type of behavior, is not going away anytime soon. This is because sex is the most reinforcing thing you can give to a man.</p>
+
+        <h2 id="unequal-exchange">An unequal exchange</h2>
+        <p>By the same token, the most reinforcing thing you can give to a woman is attention. And this inequality, the fact that the most reinforcing thing is not the same for both sexes, leads to a lot of asymmetrical value exchange in sexual relationships.</p>
+
+        <p>Take the fuckboys women complain about. Why do they complain? Because these men get away with receiving their most reinforcing good, sex, without giving the woman her most reinforcing good in return: attention, and the validation, consideration and commitment that often come with it. This rankles women, because they feel they got the fuzzy end of the lollipop in that exchange. But they still sleep with fuckboys. How else could they be fuckboys? That is what keeps them around.</p>
+
+        <p>As common as this transaction may have become today, it is not nearly as widespread as the opposite: <strong>men giving women their most reinforcing good, attention, without receiving their own most reinforcing good, sex, in return</strong>. Men are giving women attention, validation and consideration without receiving sex in return on the scale of billions of people every day.</p>
+
+        <p>This has radically changed the shape of the sexual marketplace, and it does not just change dating. After all, if a woman is already receiving her most reinforcing good from hundreds or thousands of other people, why does she need to transact with any particular man? It fundamentally changes committed sexual relationships between men and women as well.</p>
+
+        <h2 id="boundaries">Boundaries and power</h2>
+        <p>A lot of what is negotiated in committed relationships are the boundaries that separate the couple from the rest of the world. Individual organisms have to be set apart from the rest of the universe in order to exist as individuals, and good fences make good neighbors. But what is rarely discussed is how often, and to what extent, these boundaries have more to do with <strong>power and control</strong> than with protecting the relationship.</p>
+
+        <p>If I am able to eliminate your options, which are my competition, while preserving my own options, which are your competition, then I am definitely going to be the more powerful player in the relationship.</p>
+
+        <p>This has a lot to do with the fact that in the vast majority of committed relationships, women are the more powerful players. To understand why, we have to move away from a very rigid idea of equality, one that expects perfect symmetry between what a man does and what a woman does. That would make sense if men and women were the same. That is what the last sixty years of social programming have encouraged us to believe. But they are not.</p>
+
+        <p>Men and women are different, and they want and need different things from each other in relationships. One of these important differences is the asymmetry between their most reinforcing goods.</p>
+
+        <h2 id="company-store">The company store</h2>
+        <p>Women tend to be the more powerful players in committed relationships because the general expectation is that a committed relationship means <strong>symmetrical sexual exclusivity</strong>. And this would be fair if both parties valued sex equally. But they don't. Sex is a far more important and reinforcing good for men than it is for women.</p>
+
+        <p>So what is the problem? In a relationship where both partners are sexually exclusive, both agree to give up their options and become each other's exclusive sex dealers. But the power in that exclusivity depends directly on how much the good in question is valued.</p>
+
+        <p>Nobody minds much if there is only one yarn store in town, because people don't really need to knit. But look at what happens when there is only one gas station or one supermarket. The prices are always higher.</p>
+
+        <div class="pullquote">Women in sexually exclusive relationships are like the company store. Her monopoly on a desired good tends to inflate prices.</div>
+
+        <p>Women might object and say: "Well, I'm sexually exclusive too. Whatever inconvenience or expense the man experiences, I experience as well. It's equal." No, it is not equal. The exclusivity in question concerns his most reinforcing good, the main thing he is in a sexual relationship with a woman to obtain. So goods of comparable value are not usually exchanged in these arrangements.</p>
+
+        <h2 id="what-equal">What would be equal</h2>
+        <p>So what would be equal? If appropriate boundaries in a relationship rest on each partner becoming the only dealer of the other partner's most reinforcing good, then an equal arrangement would be this: <strong>a woman becomes a particular man's exclusive sex dealer, and a man becomes a particular woman's exclusive attention dealer.</strong></p>
+
+        <p>To review: the most reinforcing good for a woman is attention, in the sense of being seen, being heard, being emotionally valued and validated. That is like sex to a woman. And women will do all kinds of things, including offering sex, to secure that attention from the men they want it from.</p>
+
+        <p>However, when a woman does not give up her other sources of attention in a committed relationship, what she has done, in practice, is <strong>eliminate the man's options while keeping her own</strong>. The man is barred from seeking sex elsewhere, but the woman remains free to receive attention and validation from other sources.</p>
+
+        <div class="pullquote">A woman who receives validation and attention outside of her relationship is comparable to a man who gets sex outside of his relationship.</div>
+
+        <p>This asymmetry in options feeds directly into the asymmetry of power in the relationship.</p>
+
+        <h2 id="entitlement">An asymmetry protected by entitlement</h2>
+        <p>This asymmetry is protected by a good deal of entitlement. A woman's attempt to stop a man from having sex outside a committed relationship is considered healthy, justified and appropriate boundary setting. But any attempt by a man to stop a woman from receiving attention and validation outside a committed relationship is considered toxic, controlling and manipulative. It is taken as a sign of his insecurity, and of his fragile masculinity to boot.</p>
+
+        <p>In the wake of this shaming, many men quietly accept the asymmetry in options, and this keeps women the more powerful players in the majority of relationships.</p>
+
+        <h2 id="hard-to-fix">Why it is hard to fix</h2>
+        <p>This is actually very difficult to fix. Most women receive attention and validation passively, simply by moving through the world. But they can also seek attention actively, through social media, nights out clubbing with the girls, entertaining their orbiters and so on.</p>
+
+        <p>It is very difficult, if not impossible, to limit a woman's ability to receive attention and validation from society at large. What would that look like? It would sound like: "Why is your account public? Why are you going out dressed like that? Why are you spending time with those men?" These are all attempts by men to control their exclusive access to the resource for which she is mainly transacting the relationship.</p>
+
+        <p>It might sound nutty, but some cultures have gone so far as to cover women in a literal sheet from head to toe, so that they cannot receive passive attention and validation from outside sources as they move through the world. Western women are about as likely to give up their social media accounts as they are to wear a burka. And why would they? After all, <strong>no one surrenders power willingly</strong>.</p>
+
+        <div class="pullquote">What is equal isn't always fair. And what is fair isn't always equal.</div>
+
+        <p>As long as men's sexuality in committed relationships is constrained but women's attention-seeking is not, women on the whole will continue to be the more powerful players in their sexual relationships.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="On this page">
+        <div class="aside-card">
+          <p class="aside-label">On this page</p>
+          <nav>
+            <a href="#more-than-money">Resources are more than money</a>
+            <a href="#most-reinforcing">The most reinforcing goods</a>
+            <a href="#unequal-exchange">An unequal exchange</a>
+            <a href="#boundaries">Boundaries and power</a>
+            <a href="#company-store">The company store</a>
+            <a href="#what-equal">What would be equal</a>
+            <a href="#entitlement">Protected by entitlement</a>
+            <a href="#hard-to-fix">Why it is hard to fix</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Remember</p>
+          <p>A woman who receives attention and validation outside her relationship is comparable to a man who gets sex outside his.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Back to the Atlas</a>
+      </aside>
+    </div>
+   </div>
+
+   <div data-lang-block="it" lang="it" hidden>
+    <section class="article-hero" aria-labelledby="it-article-title">
+      <p class="article-kicker">Mercato sessuale · potere</p>
+      <h1 id="it-article-title">Sesso e <em>attenzione</em></h1>
+      <p class="article-deck">Il sesso è il rinforzo più potente che si possa dare a un uomo, l'attenzione è il rinforzo più potente che si possa dare a una donna. Questa sola differenza cambia il modo di frequentarsi e decide chi ha il potere nella maggior parte delle relazioni stabili.</p>
+      <div class="article-meta" aria-label="Informazioni sull'articolo">
+        <span>7 minuti di lettura</span>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <article class="article-body">
+        <p class="dropcap">Nel modello economico delle relazioni, le persone entrano in una relazione quando si scambiano beni diversi ma di valore paragonabile. Nelle relazioni sessuali tra uomini e donne, lo scambio di solito funziona così: <strong>l'uomo offre risorse in cambio di un'opportunità sessuale, la donna offre un'opportunità sessuale in cambio di risorse</strong>.</p>
+
+        <h2 id="it-more-than-money">Le risorse non sono solo denaro</h2>
+        <p>A volte la parola «risorse» viene intesa in modo molto rigido, come se fosse soltanto un altro modo per dire denaro. Da qui si arriva a concludere che tutte le donne stiano con un uomo per i soldi, o che a tutte interessino soltanto le borse firmate e una vita comoda. Non è così.</p>
+
+        <p>Certo, queste donne esistono, e ogni giorno, con grande entusiasmo, uomini e donne avviano relazioni sessuali basate proprio su queste cose. Ma questa è l'interpretazione più ristretta possibile della parola «risorse». A dirla tutta, pecca di fantasia. Le risorse sono di moltissimi tipi diversi, e la maggior parte di quelle importanti, almeno quando si parla di relazioni sessuali, non sono affatto materiali.</p>
+
+        <p>Una delle risorse più importanti per cui una donna offre la propria disponibilità sessuale è infatti <strong>l'attenzione</strong>. Ed è proprio questa risorsa a creare ogni sorta di strane dinamiche di potere nelle relazioni di oggi.</p>
+
+        <h2 id="it-most-reinforcing">I rinforzi più potenti</h2>
+        <p>Per dirlo nel modo più chiaro e diretto possibile:</p>
+
+        <div class="pullquote">Il sesso è il rinforzo più potente che si possa dare a un uomo, e l'attenzione è il rinforzo più potente che si possa dare a una donna.</div>
+
+        <p>Più semplice di così non si può. Ed è un punto su cui vale la pena riflettere a fondo, perché significa che ciascun sesso ha un forte potere di influenzare il comportamento dell'altro.</p>
+
+        <p>Le donne, per esempio, potrebbero cambiare in modo profondo il comportamento maschile su scala di intera popolazione. Basterebbe che andassero a letto con gli uomini che fanno proprio ciò che loro stesse dicono di volere. Lo si sente ripetere di continuo: le donne vogliono uomini emotivamente disponibili, uomini con i «green flag», uomini che si impegnano. Ma il punto è questo: <strong>le donne non vanno a letto con questi uomini.</strong></p>
+
+        <p>E gli uomini lo sanno. Quasi tutti entrano nel mercato sessuale in buona fede: ascoltano le donne e cercano di dare loro ciò che dicono di volere, per ricevere in cambio ciò che vogliono loro. Prima o poi, però, si rendono conto che non funziona e sono costretti ad ammettere che altri uomini, che non fanno niente di tutto questo, fanno sesso.</p>
+
+        <p>Le donne possono lamentarsi dei narcisisti e dei fuckboy, ma nonostante le lamentele ci vanno a letto. Per questo quel tipo di uomo, o meglio quel tipo di comportamento, non sparirà tanto presto. Il motivo è che il sesso è il rinforzo più potente che si possa dare a un uomo.</p>
+
+        <h2 id="it-unequal-exchange">Uno scambio diseguale</h2>
+        <p>Allo stesso modo, il rinforzo più potente che si possa dare a una donna è l'attenzione. E questa disparità, il fatto che il rinforzo più potente non sia lo stesso per i due sessi, produce molti scambi sbilanciati nelle relazioni sessuali.</p>
+
+        <p>Prendiamo i fuckboy di cui le donne si lamentano. Perché se ne lamentano? Perché questi uomini riescono a ottenere il loro rinforzo più potente, il sesso, senza dare in cambio alla donna il suo: l'attenzione, e insieme a essa la conferma, la considerazione e l'impegno che spesso l'accompagnano. Alle donne questo brucia, perché sentono di aver avuto la parte peggiore dello scambio. Eppure le donne continuano ad andare a letto con i fuckboy. Altrimenti come potrebbero esserlo? È proprio questo a farli restare in circolazione.</p>
+
+        <p>Per quanto questo scambio sia diventato comune, non è neanche lontanamente diffuso quanto il suo opposto: <strong>uomini che danno alle donne il loro rinforzo più potente, l'attenzione, senza ricevere in cambio il proprio, il sesso</strong>. Ogni giorno, su una scala di miliardi di persone, gli uomini danno alle donne attenzione, conferme e considerazione senza ricevere sesso in cambio.</p>
+
+        <p>Questo ha cambiato radicalmente la forma del mercato sessuale, e non cambia soltanto il modo di frequentarsi. Se una donna riceve già il suo rinforzo più potente da centinaia o migliaia di altre persone, perché dovrebbe aver bisogno di uno scambio con un uomo in particolare? Cambia profondamente anche le relazioni stabili tra uomini e donne.</p>
+
+        <h2 id="it-boundaries">Confini e potere</h2>
+        <p>Buona parte di ciò che si negozia in una relazione stabile riguarda i confini che separano la coppia dal resto del mondo. Ogni organismo deve distinguersi dal resto dell'universo per esistere come individuo, e i buoni recinti fanno i buoni vicini. Quello di cui si parla poco, però, è quanto spesso, e fino a che punto, questi confini abbiano più a che fare con <strong>il potere e il controllo</strong> che con la tutela della relazione.</p>
+
+        <p>Se io riesco a eliminare le tue alternative, che sono i miei concorrenti, e allo stesso tempo conservo le mie, che sono i tuoi concorrenti, allora sarò sicuramente io ad avere più potere nella relazione.</p>
+
+        <p>Questo spiega in buona parte perché, nella grande maggioranza delle relazioni stabili, sia la donna ad avere più potere. Per capirlo bisogna abbandonare un'idea molto rigida di uguaglianza, quella che si aspetta una simmetria perfetta tra ciò che fa l'uomo e ciò che fa la donna. Avrebbe senso se uomini e donne fossero uguali. È ciò che sessant'anni di condizionamento sociale ci hanno spinto a credere. Ma non lo sono.</p>
+
+        <p>Uomini e donne sono diversi, e in una relazione vogliono e hanno bisogno di cose diverse l'uno dall'altra. Una di queste differenze importanti è proprio la disparità tra i rispettivi rinforzi più potenti.</p>
+
+        <h2 id="it-company-store">Lo spaccio aziendale</h2>
+        <p>La donna tende ad avere più potere in una relazione stabile perché, di norma, ci si aspetta che una relazione stabile preveda <strong>un'esclusività sessuale reciproca</strong>. E sarebbe giusto, se entrambi dessero al sesso lo stesso valore. Ma non è così. Per l'uomo il sesso è un bene molto più importante e gratificante che per la donna.</p>
+
+        <p>Dov'è allora il problema? In una relazione in cui entrambi sono sessualmente esclusivi, i due partner accettano di rinunciare alle proprie alternative e diventano l'uno per l'altra gli unici fornitori di sesso. Ma il potere che nasce da questa esclusività dipende direttamente da quanto è apprezzato il bene in questione.</p>
+
+        <p>A nessuno importa granché se in città c'è un solo negozio di lana, perché nessuno ha davvero bisogno di lavorare a maglia. Ma si guardi cosa succede quando c'è un solo distributore di benzina o un solo supermercato: i prezzi sono sempre più alti.</p>
+
+        <div class="pullquote">In una relazione sessualmente esclusiva la donna è come lo spaccio aziendale: il monopolio su un bene desiderato tende a gonfiare i prezzi.</div>
+
+        <p>Una donna potrebbe obiettare: «Ma anch'io sono sessualmente esclusiva. Qualunque disagio o costo affronti lui, lo affronto anch'io. È uguale». No, non è uguale. L'esclusività in questione riguarda il rinforzo più potente dell'uomo, la cosa principale per cui sta in una relazione sessuale con una donna. Per questo, in questi accordi, di solito non ci si scambiano beni di valore paragonabile.</p>
+
+        <h2 id="it-what-equal">Che cosa sarebbe alla pari</h2>
+        <p>Che cosa sarebbe alla pari, allora? Se i confini giusti in una relazione si basano sul fatto che ciascun partner diventi l'unico fornitore del rinforzo più potente dell'altro, un accordo alla pari sarebbe questo: <strong>la donna diventa l'unica fornitrice di sesso di un uomo, e l'uomo diventa l'unico fornitore di attenzione di quella donna.</strong></p>
+
+        <p>Ricapitolando: per una donna il rinforzo più potente è l'attenzione, cioè essere vista, essere ascoltata, sentirsi apprezzata e confermata sul piano emotivo. Per una donna questo equivale a ciò che il sesso è per un uomo. E le donne sono disposte a fare di tutto, anche a offrire sesso, pur di ottenere questa attenzione dagli uomini da cui la desiderano.</p>
+
+        <p>Quando però una donna, in una relazione stabile, non rinuncia alle altre fonti di attenzione, di fatto è riuscita a <strong>eliminare le alternative dell'uomo conservando le proprie</strong>. Lui non può cercare sesso altrove, mentre lei resta libera di ricevere attenzione e conferme da altre fonti.</p>
+
+        <div class="pullquote">Una donna che riceve conferme e attenzione fuori dalla relazione è paragonabile a un uomo che fa sesso fuori dalla relazione.</div>
+
+        <p>Questa disparità di alternative alimenta direttamente la disparità di potere all'interno della coppia.</p>
+
+        <h2 id="it-entitlement">Uno squilibrio difeso come un diritto</h2>
+        <p>Questo squilibrio è difeso da un forte senso di diritto. Se una donna cerca di impedire a un uomo di fare sesso fuori da una relazione stabile, la cosa viene considerata un modo sano, giustificato e corretto di porre dei confini. Se invece un uomo cerca di impedire a una donna di ricevere attenzione e conferme fuori dalla relazione, viene considerato tossico, controllante e manipolatore. Lo si prende come un segno della sua insicurezza e, per giunta, di una mascolinità fragile.</p>
+
+        <p>Sotto il peso di questa vergogna, molti uomini accettano in silenzio la disparità di alternative, e così nella maggior parte delle relazioni il potere resta alla donna.</p>
+
+        <h2 id="it-hard-to-fix">Perché è difficile rimediare</h2>
+        <p>Rimediare è davvero molto difficile. Quasi tutte le donne ricevono attenzione e conferme in modo passivo, semplicemente muovendosi nel mondo. Ma possono anche cercarle in modo attivo: sui social, nelle serate in discoteca con le amiche, dando corda agli uomini che girano loro intorno, e così via.</p>
+
+        <p>È molto difficile, se non impossibile, limitare la possibilità di una donna di ricevere attenzione e conferme dalla società in generale. Come sarebbe, in pratica? Suonerebbe così: «Perché il tuo profilo è pubblico? Perché esci vestita così? Perché passi il tempo con quegli uomini?». Sono tutti tentativi dell'uomo di controllare il proprio accesso esclusivo alla risorsa per cui lei, prima di tutto, sta in quella relazione.</p>
+
+        <p>Può sembrare assurdo, ma alcune culture sono arrivate a coprire le donne con un vero e proprio telo dalla testa ai piedi, perché non potessero ricevere attenzione e conferme passive da fonti esterne mentre si muovono nel mondo. Le donne occidentali sono disposte a rinunciare ai propri profili social più o meno quanto a indossare il burqa. E perché dovrebbero? Dopotutto, <strong>nessuno rinuncia al potere di sua spontanea volontà</strong>.</p>
+
+        <div class="pullquote">Ciò che è uguale non è sempre equo. E ciò che è equo non è sempre uguale.</div>
+
+        <p>Finché in una relazione stabile la sessualità dell'uomo sarà limitata e la ricerca di attenzione della donna no, nel complesso saranno le donne ad avere più potere nelle relazioni sessuali.</p>
+      </article>
+
+      <aside class="article-aside" aria-label="In questa pagina">
+        <div class="aside-card">
+          <p class="aside-label">In questa pagina</p>
+          <nav>
+            <a href="#it-more-than-money">Le risorse non sono solo denaro</a>
+            <a href="#it-most-reinforcing">I rinforzi più potenti</a>
+            <a href="#it-unequal-exchange">Uno scambio diseguale</a>
+            <a href="#it-boundaries">Confini e potere</a>
+            <a href="#it-company-store">Lo spaccio aziendale</a>
+            <a href="#it-what-equal">Che cosa sarebbe alla pari</a>
+            <a href="#it-entitlement">Uno squilibrio difeso come un diritto</a>
+            <a href="#it-hard-to-fix">Perché è difficile rimediare</a>
+          </nav>
+        </div>
+        <div class="aside-card">
+          <p class="aside-label">Da ricordare</p>
+          <p>Una donna che riceve attenzione e conferme fuori dalla relazione è paragonabile a un uomo che fa sesso fuori dalla relazione.</p>
+        </div>
+        <a class="back-link" href="index.html" data-home>← Torna all'Atlante</a>
+      </aside>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot">
+    <p><span data-en="Inner Atlas · made by" data-it="Inner Atlas · realizzato da">Inner Atlas · made by</span> <a href="https://berardinobarile.it">Berardino Barile</a></p>
+    <p class="muted" data-en="Ideas are general information. They describe tendencies, not rules about any one person." data-it="Le idee sono informazioni generali. Descrivono tendenze, non regole valide per ogni singola persona.">Ideas are general information. They describe tendencies, not rules about any one person.</p>
+  </footer>
+
+  <script>
+    // Same language choice as the home page: ?lang= wins, otherwise the browser language.
+    (function () {
+      var META = {
+        en: { title: "Sex and attention · Inner Atlas",
+              desc: "Sex is the most reinforcing thing you can give to a man, attention the most reinforcing thing you can give to a woman: how that difference shapes dating, exclusivity and power in committed relationships." },
+        it: { title: "Sesso e attenzione · Inner Atlas",
+              desc: "Il sesso è il rinforzo più potente per un uomo, l'attenzione per una donna: come questa differenza cambia il modo di frequentarsi, l'esclusività e il potere nelle relazioni stabili." }
+      };
+      function pick() {
+        var asked = new URLSearchParams(location.search).get("lang");
+        if (asked === "en" || asked === "it") return asked;
+        return (navigator.language || "").toLowerCase().indexOf("it") === 0 ? "it" : "en";
+      }
+      function apply(lang, keepHash) {
+        document.documentElement.lang = lang;
+        document.title = META[lang].title;
+        document.querySelector('meta[name="description"]').setAttribute("content", META[lang].desc);
+        document.querySelectorAll("[data-lang-block]").forEach(function (b) { b.hidden = b.dataset.langBlock !== lang; });
+        document.querySelectorAll("[data-en]").forEach(function (n) { n.textContent = n.dataset[lang]; });
+        document.querySelectorAll("[data-en-aria]").forEach(function (n) { n.setAttribute("aria-label", n.dataset[lang + "Aria"]); });
+        document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+        document.querySelectorAll("a[data-home]").forEach(function (a) {
+          var u = new URL(a.getAttribute("href"), location.href);
+          u.searchParams.set("lang", lang);
+          a.href = u.pathname.split("/").pop() + u.search + u.hash;
+        });
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        if (!keepHash) url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.dataset.lang, false); window.scrollTo(0, 0); });
+      });
+      apply(pick(), true);
+      // the target section may have been hidden when the browser tried to jump to it
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) window.addEventListener("load", function () { target.scrollIntoView({ behavior: "instant" }); });
+      }
+    })();
+  </script>
+</body>
+</html>
